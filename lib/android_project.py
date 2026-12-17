@@ -156,6 +156,8 @@ def manifest_xml(android_meta):
         )
         if application.get(key) is not None
     ]
+    if "request_legacy_external_storage" not in application:
+        app_attrs.append('android:requestLegacyExternalStorage="true"')
     if "hardware_accelerated" in application:
         app_attrs.append(f'android:hardwareAccelerated="{"true" if application["hardware_accelerated"] else "false"}"')
     else:
