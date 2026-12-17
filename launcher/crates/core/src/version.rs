@@ -102,9 +102,31 @@ pub fn is_stable(v: &Version) -> bool {
     v.pre.is_empty()
 }
 
-/// Orders by precedence, ignoring build metadata.
+fn strip_android_suffix(v: &Version) -> (Version, u64) {
+    let pre = v.pre.as_str();
+    let rev = if pre == "android" {
+        Some(0)
+    } else if let Some(rest) = pre.strip_prefix("android.") {
+        rest.parse::<u64>().ok()
+    } else {
+        None
+    };
+    if let Some(rev) = rev {
+        let mut base = v.clone();
+        base.pre = semver::Prerelease::EMPTY;
+        (base, rev)
+    } else {
+        (v.clone(), 0)
+    }
+}
+
+/// Orders by precedence, ignoring build metadata, and treating `-android[.N]` as an
+/// Android-only revision on top of the same upstream version (so `0.21.1-android == 0.21.1`
+/// and `0.21.1-android.1 > 0.21.1-android`, while `0.21.2-android > 0.21.1-android.1`).
 pub fn compare(a: &Version, b: &Version) -> Ordering {
-    a.cmp_precedence(b)
+    let (base_a, rev_a) = strip_android_suffix(a);
+    let (base_b, rev_b) = strip_android_suffix(b);
+    base_a.cmp_precedence(&base_b).then_with(|| rev_a.cmp(&rev_b))
 }
 
 /// True when `latest` is newer than `installed`.
