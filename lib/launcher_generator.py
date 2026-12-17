@@ -36,7 +36,7 @@ marker = android_dir / ".artcraft-android-builder-generated"
 # Bump this whenever the generated launcher template changes so stale wrappers (which live in the
 # source checkout and would otherwise be preserved forever) are regenerated automatically instead
 # of failing against a newer app API.
-GENERATOR_VERSION = "98"
+GENERATOR_VERSION = "99"
 
 # A complete adapter supplied by the user wins over auto-detection. This folder is maintained
 # inside the builder, while its contents are copied into this source checkout.
@@ -4473,6 +4473,8 @@ try:
         craft_dep = 'craft = { workspace = true, features = ["ui", "window", "platform"] }\n'
     elif deckcraft_platform_new:
         craft_dep = 'craft = { workspace = true, features = ["ui", "window", "platform", "settings", "automation"] }\n'
+    elif app == "filmcraft" and re.search(r"pub fn install_headless\b", ui_text):
+        craft_dep = 'craft = { workspace = true }\n'
     else:
         craft_dep = ''
     if wordcraft_islahi_recipe:
@@ -5969,7 +5971,154 @@ impl eframe::App for AndroidShell {{
             else ""
         ),
         "filmcraft": (
-            "            filmcraft_ui_egui::framework::install_headless(&cc.egui_ctx);\n"
+            """            {
+                struct AndroidSafFiles {
+                    bridge: saf::Bridge,
+                    state: std::sync::Arc<SafState>,
+                    ctx: egui::Context,
+                    next_id: std::sync::atomic::AtomicU64,
+                    pending: std::sync::Arc<std::sync::Mutex<std::collections::VecDeque<(u64, craft::host::PendingPick)>>>,
+                    answers: std::sync::Arc<std::sync::Mutex<std::collections::HashMap<u64, craft::host::Picked>>>,
+                }
+                impl AndroidSafFiles {
+                    fn new(bridge: saf::Bridge, state: std::sync::Arc<SafState>, ctx: egui::Context) -> Self {
+                        Self {
+                            bridge,
+                            state,
+                            ctx,
+                            next_id: std::sync::atomic::AtomicU64::new(1),
+                            pending: std::sync::Arc::new(std::sync::Mutex::new(std::collections::VecDeque::new())),
+                            answers: std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashMap::new())),
+                        }
+                    }
+                    fn complete(
+                        ticket: u64,
+                        picked: craft::host::Picked,
+                        pending: &std::sync::Mutex<std::collections::VecDeque<(u64, craft::host::PendingPick)>>,
+                        answers: &std::sync::Mutex<std::collections::HashMap<u64, craft::host::Picked>>,
+                        ctx: &egui::Context,
+                    ) {
+                        if let Ok(mut p) = pending.lock() {
+                            p.retain(|(id, _)| *id != ticket);
+                        }
+                        if let Ok(mut a) = answers.lock() {
+                            a.insert(ticket, picked);
+                        }
+                        ctx.request_repaint();
+                    }
+                }
+                impl craft::host::Files for AndroidSafFiles {
+                    fn pick(&self, request: craft::host::PickRequest) -> craft::host::PickId {
+                        let ticket = self.next_id.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        if let Ok(mut p) = self.pending.lock() {
+                            p.push_back((ticket, craft::host::PendingPick { request: request.clone(), sheet: false }));
+                        }
+                        let bridge = self.bridge.clone_ref();
+                        let state = std::sync::Arc::clone(&self.state);
+                        let ctx = self.ctx.clone();
+                        let pending = std::sync::Arc::clone(&self.pending);
+                        let answers = std::sync::Arc::clone(&self.answers);
+                        std::thread::spawn(move || {
+                            let picked = match request.kind {
+                                craft::host::PickKind::Open | craft::host::PickKind::OpenMany => {
+                                    let paths: Vec<std::path::PathBuf> = saf_open_paths(&bridge, &state)
+                                        .into_iter()
+                                        .map(std::path::PathBuf::from)
+                                        .collect();
+                                    if paths.is_empty() {
+                                        craft::host::Picked::Cancelled
+                                    } else {
+                                        craft::host::Picked::Paths(paths)
+                                    }
+                                }
+                                craft::host::PickKind::Folder => match saf_folder_path(&bridge, &state) {
+                                    Some(p) => craft::host::Picked::Paths(vec![std::path::PathBuf::from(p)]),
+                                    None => craft::host::Picked::Cancelled,
+                                },
+                                craft::host::PickKind::Save => {
+                                    let name = request.file_name.as_deref().unwrap_or("untitled");
+                                    match saf_save_path(&bridge, &state, name) {
+                                        Some(p) => craft::host::Picked::Saved { path: std::path::PathBuf::from(p), file_type: None },
+                                        None => craft::host::Picked::Cancelled,
+                                    }
+                                }
+                            };
+                            Self::complete(ticket, picked, &pending, &answers, &ctx);
+                        });
+                        craft::host::PickId(ticket)
+                    }
+                    fn take_answer(&self, id: craft::host::PickId) -> Option<craft::host::Picked> {
+                        self.answers.lock().ok().and_then(|mut a| a.remove(&id.0))
+                    }
+                    fn forget(&self, id: craft::host::PickId) {
+                        if let Ok(mut p) = self.pending.lock() {
+                            p.retain(|(pid, _)| *pid != id.0);
+                        }
+                        if let Ok(mut a) = self.answers.lock() {
+                            a.remove(&id.0);
+                        }
+                    }
+                    fn pending_pick(&self) -> Option<craft::host::PendingPick> {
+                        self.pending.lock().ok().and_then(|p| p.front().map(|(_, item)| item.clone()))
+                    }
+                    fn read(&self, path: &std::path::Path) -> Result<Vec<u8>, craft::host::FileError> {
+                        std::fs::read(path).map_err(Into::into)
+                    }
+                    fn write(&self, path: &std::path::Path, bytes: &[u8], _intent: craft::host::WriteIntent) -> Result<bool, craft::host::FileError> {
+                        std::fs::write(path, bytes).map(|()| false).map_err(Into::into)
+                    }
+                    fn exists(&self, path: &std::path::Path) -> bool {
+                        path.exists()
+                    }
+                    fn last_folder(&self, _purpose: &str) -> Option<std::path::PathBuf> {
+                        None
+                    }
+                    fn save(&self, request: craft::host::PickRequest, bytes: Vec<u8>) -> craft::host::PickId {
+                        let ticket = self.next_id.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        if let Ok(mut p) = self.pending.lock() {
+                            p.push_back((ticket, craft::host::PendingPick { request: request.clone(), sheet: false }));
+                        }
+                        let bridge = self.bridge.clone_ref();
+                        let state = std::sync::Arc::clone(&self.state);
+                        let ctx = self.ctx.clone();
+                        let pending = std::sync::Arc::clone(&self.pending);
+                        let answers = std::sync::Arc::clone(&self.answers);
+                        std::thread::spawn(move || {
+                            let name = request.file_name.as_deref().unwrap_or("untitled");
+                            let picked = match saf_save_path(&bridge, &state, name) {
+                                Some(p) => {
+                                    let pb = std::path::PathBuf::from(&p);
+                                    match std::fs::write(&pb, &bytes) {
+                                        Ok(()) => craft::host::Picked::Saved { path: pb, file_type: None },
+                                        Err(e) => craft::host::Picked::Failed(e.to_string()),
+                                    }
+                                }
+                                None => craft::host::Picked::Cancelled,
+                            };
+                            Self::complete(ticket, picked, &pending, &answers, &ctx);
+                        });
+                        craft::host::PickId(ticket)
+                    }
+                    fn can_pick(&self) -> bool {
+                        true
+                    }
+                    fn browser_saves(&self) -> bool {
+                        false
+                    }
+                }
+                craft::host::Host::builder(craft::host::AppInfo {
+                    id: "filmcraft",
+                    name: "FilmCraft",
+                    version: env!("CARGO_PKG_VERSION"),
+                })
+                .files(std::sync::Arc::new(AndroidSafFiles::new(
+                    saf_bridge.clone_ref(),
+                    std::sync::Arc::clone(&saf_state),
+                    cc.egui_ctx.clone(),
+                )))
+                .install(&cc.egui_ctx);
+            }
+            filmcraft_ui_egui::framework::install_headless(&cc.egui_ctx);\n"""
             if re.search(r"pub fn install_headless\b", ui_text)
             else ""
         ),
