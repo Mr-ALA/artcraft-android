@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       apps:
-        description: 'Apps to check/build ("auto" for outdated tracked apps, or comma-separated e.g. "pdfcraft,designcraft")'
+        description: 'Apps to check/build ("auto" for outdated tracked apps, "all" for all 40 apps, or comma-separated)'
         required: false
         default: 'auto'
         type: string
@@ -38,7 +38,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Compare upstream storytold releases vs published APKs
+      - name: Compare upstream releases vs published APKs
         id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -53,18 +53,50 @@ jobs:
           import urllib.error
 
           TRACKED_APPS = {
-              "filmcraft": "storytold/filmcraft",
-              "effectcraft": "storytold/effectcraft",
+              # Official Storytold suite (16)
               "photocraft": "storytold/photocraft",
-              "lightcraft": "storytold/lightcraft",
               "vectorcraft": "storytold/vectorcraft",
+              "filmcraft": "storytold/filmcraft",
+              "lightcraft": "storytold/lightcraft",
+              "pdfcraft": "storytold/pdfcraft",
+              "effectcraft": "storytold/effectcraft",
+              "designcraft": "storytold/designcraft",
+              "figcraft": "storytold/figcraft",
+              "wordcraft": "storytold/wordcraft",
               "soundcraft": "storytold/soundcraft",
+              "deckcraft": "storytold/deckcraft",
+              "cadcraft": "storytold/cadcraft",
+              "gridcraft": "storytold/gridcraft",
+              "materialcraft": "storytold/materialcraft",
+              "texturecraft": "storytold/texturecraft",
+              "anicraft": "storytold/AniCraft",
+              # Community suite (24)
+              "subcraft": "Aalzard/subcraft",
+              "solidcraft": "tangency-labs/solidcraft",
+              "notecraft": "AlienTechSoftware/notecraft",
+              "diagramcraft": "baradhili/DiagramCraft",
+              "paintcraft": "replicraft/PaintCraft",
+              "bimcraft": "IPedrax/BIMCraft",
+              "tracedraw": "tracedraw/tracedraw",
+              "picassosuite": "fabox-os/Picasso-Suite",
+              "capsulecraft": "kostyk348/CapsuleCraft",
+              "humanmotioncraft": "YalKouassi/HumanMotionCraft",
+              "rustgis": "opengeos/RustGIS",
+              "earthcraft": "therichronicles/EarthCraft",
+              "mapcraft": "bearlikelion/MapCraft",
+              "prowave": "fabox-os/Pro-Wave",
+              "transit": "transit-audio/transit",
+              "coiman-tablet": "ManuelCoimbra/coiman-ide",
+              "coiman-mobile": "ManuelCoimbra/coiman-ide",
+              "pcbcraft": "tangency-labs/pcbcraft",
+              "fieldcraft": "tangency-labs/fieldcraft",
+              "papercraft": "slyim/papercraft",
+              "ferrite": "OlaProeis/Ferrite",
+              "pixelcraft": "asad-albadi/PixelCraft",
+              "clothcraft": "erythrofr/ClothCraft",
+              "rscode": "rokartur/rscode",
           }
-          ALL_OFFICIAL = [
-              "photocraft", "vectorcraft", "filmcraft", "lightcraft", "pdfcraft",
-              "effectcraft", "designcraft", "figcraft", "wordcraft", "soundcraft",
-              "deckcraft", "cadcraft", "gridcraft", "materialcraft", "texturecraft", "anicraft",
-          ]
+          ALL_APPS = list(TRACKED_APPS.keys())
 
           token = os.environ["GH_TOKEN"]
           repo = os.environ["REPO"]
@@ -88,7 +120,7 @@ jobs:
                   raise
 
           latest_rel = gh_get(f"https://api.github.com/repos/{repo}/releases/latest")
-          current_tag = (latest_rel or {}).get("tag_name") or "v0.7.10"
+          current_tag = (latest_rel or {}).get("tag_name") or "v0.7.11"
           m = re.match(r"^v?(\d+)\.(\d+)\.(\d+)$", current_tag)
           if m:
               next_tag = f"v{m.group(1)}.{m.group(2)}.{int(m.group(3)) + 1}"
@@ -98,7 +130,7 @@ jobs:
           published = {}
           for asset in (latest_rel or {}).get("assets", []):
               name = asset.get("name", "")
-              am = re.match(r"^([a-z0-9-]+)-(\d+\.\d+\.\d+.*?)\.apk$", name)
+              am = re.match(r"^([a-z0-9-]+?)-(\d+\.\d+\.\d+.*?)\.apk$", name)
               if am:
                   published[am.group(1)] = am.group(2)
 
@@ -108,11 +140,13 @@ jobs:
           if raw_apps not in ("", "auto"):
               tokens = [t.strip().lstrip("-") for t in re.split(r"[\s,;]+", raw_apps) if t.strip()]
               if "all" in tokens:
-                  to_build = ALL_OFFICIAL
+                  to_build = [a for a in ALL_APPS if a not in published]
+                  for app in to_build:
+                      notes.append(f"- **{app}**: initial build")
               else:
-                  to_build = [t for t in tokens if t in ALL_OFFICIAL]
-              for app in to_build:
-                  notes.append(f"- **{app}**: manual build requested")
+                  to_build = [t for t in tokens if t in ALL_APPS]
+                  for app in to_build:
+                      notes.append(f"- **{app}**: manual build requested")
           else:
               for app, upstream in TRACKED_APPS.items():
                   rel = gh_get(f"https://api.github.com/repos/{upstream}/releases/latest")
@@ -130,6 +164,7 @@ jobs:
               f.write(f"next_tag={next_tag}\n")
               f.write("changelog<<EOF\n" + ("\n".join(notes) if notes else "No updates.") + "\nEOF\n")
 
+          print("Already published:", sorted(published.keys()))
           print("To build:", to_build)
           print("Next tag:", next_tag)
           PY
@@ -142,6 +177,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      max-parallel: 5
       matrix:
         app: ${{ fromJson(needs.detect.outputs.apps) }}
     steps:
@@ -203,7 +239,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    name: Publish Release or Open Failure Issue
+    name: Publish Release & Report Any Failures
     needs: [detect, build]
     if: always() && needs.detect.outputs.has_apps == 'true'
     runs-on: ubuntu-latest
@@ -225,25 +261,27 @@ jobs:
           APPS: ${{ needs.detect.outputs.apps }}
         run: |
           gh issue create -R "$REPO" \
-            --title "Upstream sync build failed (${{ needs.detect.outputs.next_tag }})" \
-            --body "One or more upstream app builds failed during automated sync.
+            --title "Upstream sync build had failures (${{ needs.detect.outputs.next_tag }})" \
+            --body "One or more app builds failed during automated sync (succeeded APKs were still published if any built).
 
           **Target apps:** \`$APPS\`
           **Workflow run:** $RUN_URL
 
-          ### Upstream changes detected
+          ### Details
           ${{ needs.detect.outputs.changelog }}"
 
       - name: Carry forward unchanged APKs & publish release
-        if: needs.build.result == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           NEXT_TAG: ${{ needs.detect.outputs.next_tag }}
         run: |
+          if ! ls new-apks/*.apk >/dev/null 2>&1; then
+            echo "No new APKs were built; skipping release."
+            exit 0
+          fi
           mkdir -p release-apks
           cp -f new-apks/*.apk release-apks/
-          # Carry forward existing APKs from previous latest release unless replaced
           mkdir -p prev-apks
           gh release download -R "$REPO" --dir prev-apks --pattern '*.apk' || true
           for f in prev-apks/*.apk; do
@@ -255,7 +293,7 @@ jobs:
             fi
           done
           gh release create "$NEXT_TAG" release-apks/*.apk -R "$REPO" \
-            --title "$NEXT_TAG — Automated Upstream Sync" \
-            --notes "Automated upstream sync & rebuild:
+            --title "$NEXT_TAG — Automated Suite Build & Sync" \
+            --notes "Automated upstream sync & build:
 
           ${{ needs.detect.outputs.changelog }}"
