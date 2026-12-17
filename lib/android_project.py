@@ -210,7 +210,7 @@ def manifest_xml(android_meta):
     return "\n".join(lines) + "\n"
 
 
-def build_gradle(namespace, min_sdk, target_sdk, code, version, legacy_packaging=False, root=None):
+def build_gradle(namespace, min_sdk, target_sdk, code, version, legacy_packaging=False, root=None, compile_sdk=34):
     """The single-module root build.gradle (see the module docstring for the layout)."""
     packaging_note = (
         # The app bundles an executable next to its native library (an ffmpeg program, for
@@ -240,7 +240,7 @@ plugins {{
 
 android {{
     namespace '{_groovy(namespace)}'
-    compileSdk {target_sdk}
+    compileSdk {compile_sdk}
 
     defaultConfig {{
         applicationId '{_groovy(namespace)}'
@@ -276,10 +276,14 @@ android {{
             def keyPass = System.getenv('ARTCRAFT_KEY_PASSWORD') ?: pass
             def rootDir = {fallback_root}
             if ((keystore == null || !file(keystore).exists()) && rootDir != null) {{
-                def fallback = file(rootDir + '/keys/artcraft-builder.jks')
+                def releaseKeystore = file(rootDir + '/keystore/artcraft-release.jks')
+                def fallback = releaseKeystore.exists() ? releaseKeystore : file(rootDir + '/keys/artcraft-builder.jks')
                 if (fallback.exists()) {{
                     keystore = fallback.absolutePath
-                    def passFile = file(rootDir + '/keys/.keystore-password')
+                    def passFile = file(rootDir + (releaseKeystore.exists() ? '/keystore/.keystore-password' : '/keys/.keystore-password'))
+                    if (!passFile.exists()) {{
+                        passFile = file(rootDir + '/keys/.keystore-password')
+                    }}
                     if (pass == null && passFile.exists()) {{
                         pass = passFile.text.trim()
                         keyPass = pass
@@ -363,8 +367,9 @@ def main(argv):
     cargo_meta = tomllib.loads((android_dir / "Cargo.toml").read_text())
     android_meta = cargo_meta["package"]["metadata"]["android"]
     sdk = android_meta.get("sdk") or {}
-    min_sdk = int(sdk.get("min_sdk_version", 21))
-    target_sdk = int(sdk.get("target_sdk_version", min_sdk))
+    min_sdk = max(31, int(sdk.get("min_sdk_version", 31)))
+    target_sdk = min(33, int(sdk.get("target_sdk_version", 33)))
+    compile_sdk = int(sdk.get("compile_sdk_version", 34))
     code = version_code(version)
 
     (android_dir / "AndroidManifest.xml").write_text(manifest_xml(android_meta))
@@ -382,7 +387,7 @@ def main(argv):
     extra_jni = android_dir / "extra-jniLibs"
     legacy_packaging = extra_jni.is_dir() and any(extra_jni.rglob("*"))
     (gradle_dir / "build.gradle").write_text(
-        build_gradle(android_meta["package"], min_sdk, target_sdk, code, version, legacy_packaging, root=root)
+        build_gradle(android_meta["package"], min_sdk, target_sdk, code, version, legacy_packaging, root=root, compile_sdk=compile_sdk)
     )
     (gradle_dir / "gradle.properties").write_text(GRADLE_PROPERTIES)
 

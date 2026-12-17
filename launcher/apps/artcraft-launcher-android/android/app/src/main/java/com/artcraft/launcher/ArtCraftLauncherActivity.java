@@ -173,12 +173,29 @@ public class ArtCraftLauncherActivity extends GameActivity {
         // The soft keyboard needs a real view to type into; winit's Android backend never
         // delivers IME text, so the Rust UI drains this queue every frame.
         inputView = ArtCraftInputView.install(this, imeQueue);
-        // Draw under a front camera's cutout on every Android version
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        // Draw under a front camera's cutout and prefer highest refresh rate (120Hz)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
             android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
-            lp.layoutInDisplayCutoutMode = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R
-                    ? android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                    : android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                lp.layoutInDisplayCutoutMode = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R
+                        ? android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                        : android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            }
+            try {
+                android.view.Display display = getDisplay();
+                if (display != null) {
+                    android.view.Display.Mode current = display.getMode();
+                    android.view.Display.Mode best = current;
+                    for (android.view.Display.Mode m : display.getSupportedModes()) {
+                        if (m.getPhysicalWidth() == current.getPhysicalWidth()
+                                && m.getPhysicalHeight() == current.getPhysicalHeight()
+                                && m.getRefreshRate() > best.getRefreshRate()) {
+                            best = m;
+                        }
+                    }
+                    lp.preferredDisplayModeId = best.getModeId();
+                }
+            } catch (Throwable ignored) {}
             getWindow().setAttributes(lp);
         }
     }

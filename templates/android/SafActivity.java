@@ -1383,7 +1383,28 @@ public final class __CLASS__ extends NativeActivity {
         Window window = getWindow();
         if (window != null) {
             window.setFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
-        window.getDecorView().post(this::applyImmersiveFullscreen);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                try {
+                    android.view.Display display = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                            ? getDisplay()
+                            : getWindowManager().getDefaultDisplay();
+                    if (display != null) {
+                        android.view.Display.Mode current = display.getMode();
+                        android.view.Display.Mode best = current;
+                        for (android.view.Display.Mode m : display.getSupportedModes()) {
+                            if (m.getPhysicalWidth() == current.getPhysicalWidth()
+                                    && m.getPhysicalHeight() == current.getPhysicalHeight()
+                                    && m.getRefreshRate() > best.getRefreshRate()) {
+                                best = m;
+                            }
+                        }
+                        WindowManager.LayoutParams lp = window.getAttributes();
+                        lp.preferredDisplayModeId = best.getModeId();
+                        window.setAttributes(lp);
+                    }
+                } catch (Throwable ignored) {}
+            }
+            window.getDecorView().post(this::applyImmersiveFullscreen);
         }
         // Keep the interface below a desktop window's title bar, driven by the window's own inset
         // dispatches so a resize, a windowing-mode change or a title bar coming and going all

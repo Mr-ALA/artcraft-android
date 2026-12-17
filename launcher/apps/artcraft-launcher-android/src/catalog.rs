@@ -533,7 +533,7 @@ pub fn app_by_id(id: &str) -> Option<&'static CraftApp> {
 }
 
 /// The shared repository most Android APKs come from.
-pub const ANDROID_REPO: &str = "MostafaXS1/artcraft-android";
+pub const ANDROID_REPO: &str = "Mr-ALA/artcraft-android";
 
 /// Where this app's APK comes from. Apps without an override use the shared release.
 pub fn release_source_for(app: &CraftApp) -> ReleaseSource {

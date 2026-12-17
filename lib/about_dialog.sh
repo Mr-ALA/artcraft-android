@@ -28,8 +28,8 @@ DISCLAIMER_P2 = (
     "Do NOT go asking for help in the official ArtCraft discord server, "
     "Mailing list, or GitHub. They don't maintain mobile apps. Don't waste their time"
 )
-DISCLAIMER_URL = "https://github.com/MostafaXS1/artcraft-android"
-DISCLAIMER_LINK_TEXT = "Source code: github.com/MostafaXS1/artcraft-android"
+DISCLAIMER_URL = "https://github.com/Mr-ALA/artcraft-android"
+DISCLAIMER_LINK_TEXT = "Source code: github.com/Mr-ALA/artcraft-android"
 
 MARKER = "You are using an unofficial android port of"
 MARKER_P2 = "Do NOT go asking for help in the official ArtCraft discord server"

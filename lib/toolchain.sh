@@ -94,6 +94,9 @@ bootstrap_gradle_jdk() {
 # storeFile, so verify the finished APK instead of trusting the build type.
 verify_apk_signature() {
     local apk="$1" certs
+    if [[ -d "$ROOT/.cache/jdk/temurin-21/bin" ]]; then
+        export PATH="$ROOT/.cache/jdk/temurin-21/bin:$PATH"
+    fi
     if ! command -v apksigner >/dev/null 2>&1; then
         echo "  -> apksigner not found; skipping the APK signature check" >&2
         return 0
@@ -191,7 +194,7 @@ find_android_sdk() {
 find_android_ndk() {
     local dir
     for dir in "${ANDROID_NDK_HOME:-}" "${ANDROID_NDK_ROOT:-}" "${NDK_HOME:-}" \
-               "$ROOT/android-sdk/ndk"/* /opt/android-sdk/ndk/* "$HOME"/Android*/Sdk/ndk/*; do
+               "$HOME/android-ndk-root/ndk"/* "$ROOT/android-sdk/ndk"/* /opt/android-sdk/ndk/* "$HOME"/Android*/Sdk/ndk/*; do
         [[ -n "$dir" && -d "$dir/toolchains/llvm/prebuilt" ]] || continue
         printf '%s\n' "$dir"
         return 0
@@ -282,8 +285,8 @@ ensure_zig_for_rscode() {
 init_toolchain() {
     check_cargo_ndk
     say 2 "Finding Android SDK and NDK (the builder's own SDK lives in $ROOT/android-sdk)..."
-    TARGET_SDK="${ARTCRAFT_TARGET_SDK:-35}"
-    BUILD_TOOLS_VERSION="${ARTCRAFT_BUILD_TOOLS_VERSION:-37.0.0}"
+    TARGET_SDK="${ARTCRAFT_TARGET_SDK:-34}"
+    BUILD_TOOLS_VERSION="${ARTCRAFT_BUILD_TOOLS_VERSION:-34.0.0}"
     NDK_VERSION="${ARTCRAFT_NDK_VERSION:-27.2.12479018}"
     SDK="$(find_android_sdk)"
     NDK="$(find_android_ndk || true)"

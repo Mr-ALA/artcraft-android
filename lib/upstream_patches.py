@@ -2793,6 +2793,25 @@ elif app == "filmcraft":
         '    surface: Option<wgpu::Surface<\'static>>,\n'
         '    surface_format: Option<wgpu::TextureFormat>,\n'
         '}\n',
+    ) or fix(
+        "crates/gpu/src/export_renderer.rs",
+        'pub struct ExportRenderer {\n'
+        '    _instance: wgpu::Instance,\n'
+        '    device: wgpu::Device,\n'
+        '    queue: wgpu::Queue,\n'
+        '    shared_with_encoder: bool,\n'
+        '    compositor: GpuCompositor,\n'
+        '}\n',
+        'pub struct ExportRenderer {\n'
+        '    instance: wgpu::Instance,\n'
+        '    adapter: wgpu::Adapter,\n'
+        '    device: wgpu::Device,\n'
+        '    queue: wgpu::Queue,\n'
+        '    shared_with_encoder: bool,\n'
+        '    compositor: GpuCompositor,\n'
+        '    surface: Option<wgpu::Surface<\'static>>,\n'
+        '    surface_format: Option<wgpu::TextureFormat>,\n'
+        '}\n',
     ):
         fixed.append("crates/gpu/src/export_renderer.rs (ExportRenderer surface field)")
 
@@ -2802,6 +2821,12 @@ elif app == "filmcraft":
         '        let (instance, device, queue) = SHARED\n',
         '        static SHARED: std::sync::OnceLock<Option<(wgpu::Instance, wgpu::Adapter, wgpu::Device, wgpu::Queue)>> = std::sync::OnceLock::new();\n'
         '        let (instance, adapter, device, queue) = SHARED\n',
+    ) or fix(
+        "crates/gpu/src/export_renderer.rs",
+        '        static SHARED: std::sync::OnceLock<Option<(wgpu::Instance, wgpu::Device, wgpu::Queue, bool, bool)>> = std::sync::OnceLock::new();\n'
+        '        let (instance, device, queue, shared_with_encoder, offered) = SHARED\n',
+        '        static SHARED: std::sync::OnceLock<Option<(wgpu::Instance, wgpu::Adapter, wgpu::Device, wgpu::Queue, bool, bool)>> = std::sync::OnceLock::new();\n'
+        '        let (instance, adapter, device, queue, shared_with_encoder, offered) = SHARED\n',
     ):
         fixed.append("crates/gpu/src/export_renderer.rs (ExportRenderer shared adapter)")
 
@@ -2811,6 +2836,12 @@ elif app == "filmcraft":
         '            })\n',
         '                Some((instance, adapter, device, queue))\n'
         '            })\n',
+    ) or fix(
+        "crates/gpu/src/export_renderer.rs",
+        '                Some((instance, device, queue, shared_with_encoder, open.is_some()))\n'
+        '            })\n',
+        '                Some((instance, adapter, device, queue, shared_with_encoder, open.is_some()))\n'
+        '            })\n',
     ):
         fixed.append("crates/gpu/src/export_renderer.rs (ExportRenderer shared return adapter)")
 
@@ -2819,6 +2850,12 @@ elif app == "filmcraft":
         '        Some(Self { _instance: instance, device, queue, compositor })\n'
         '    }\n',
         '        Some(Self { instance, adapter, device, queue, compositor, surface: None, surface_format: None })\n'
+        '    }\n',
+    ) or fix(
+        "crates/gpu/src/export_renderer.rs",
+        '        Some(Self { _instance: instance, device, queue, shared_with_encoder, compositor })\n'
+        '    }\n',
+        '        Some(Self { instance, adapter, device, queue, shared_with_encoder, compositor, surface: None, surface_format: None })\n'
         '    }\n',
     ):
         fixed.append("crates/gpu/src/export_renderer.rs (ExportRenderer new with adapter)")

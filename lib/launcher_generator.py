@@ -4612,8 +4612,9 @@ build_targets = ["aarch64-linux-android"]
 resources = "res"
 {java_sources}
 [package.metadata.android.sdk]
-min_sdk_version = 28
-target_sdk_version = {target_sdk}
+min_sdk_version = 31
+target_sdk_version = 33
+compile_sdk_version = {target_sdk}
 
 # Let the app's own file browsers read and write files on the device (see
 # templates/android/SafActivity.java: safRequestStoragePermission). Legacy permissions cover
@@ -4624,7 +4625,7 @@ max_sdk_version = 32
 
 [[package.metadata.android.uses_permission]]
 name = "android.permission.WRITE_EXTERNAL_STORAGE"
-max_sdk_version = 29
+max_sdk_version = 32
 
 [[package.metadata.android.uses_permission]]
 name = "android.permission.MANAGE_EXTERNAL_STORAGE"

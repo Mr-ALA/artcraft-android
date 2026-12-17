@@ -3,6 +3,7 @@
 # Reduced from 8,322 lines to a concise modular driver (issue #73).
 set -Eeuo pipefail
 
+export PATH="$HOME/.cargo/bin:/home/linuxbrew/.linuxbrew/bin:$PATH"
 MODE="${1:-release}"
 shift || true
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -142,8 +143,8 @@ APP="${RAW_APP#-}"
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILDER_VERSION="0.7.45"
-UPDATE_API_URL="https://api.github.com/repos/MostafaXS1/artcraft-android/releases/latest"
-UPDATE_PAGE_URL="https://github.com/MostafaXS1/artcraft-android/releases/latest"
+UPDATE_API_URL="https://api.github.com/repos/Mr-ALA/artcraft-android/releases/latest"
+UPDATE_PAGE_URL="https://github.com/Mr-ALA/artcraft-android/releases/latest"
 
 mkdir -p "$ROOT/source" "$ROOT/build" "$ROOT/output" "$ROOT/logs" "$ROOT/keys" "$ROOT/adapters"
 

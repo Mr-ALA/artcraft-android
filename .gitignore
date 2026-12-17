@@ -53,9 +53,12 @@ artcraft-android-launcher/launcher/apps/artcraft-launcher-android/android/app/sr
 artcraft-android-launcher/launcher/vendor-egui-winit-*/
 artcraft-android-launcher/launcher/apps/artcraft-launcher-android/target/
 
-# Launcher output (built APKs)
+# Launcher output (built APKs) and local signing keys
 output/Artcraft-launcher.apk
 output/*.apk
+dist-apk/
+keystore/
+keys/
 
 # IDE and editor files
 .idea/

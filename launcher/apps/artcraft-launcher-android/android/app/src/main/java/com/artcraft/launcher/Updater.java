@@ -73,7 +73,7 @@ final class Updater {
     }
     private static final String TAG = "ArtCraftLauncher";
     /** The repository for launcher self-updates. */
-    static final String LAUNCHER_REPO = "MostafaXS1/artcraft-android";
+    static final String LAUNCHER_REPO = "Mr-ALA/artcraft-android";
     private static final String LAUNCHER_API = "https://api.github.com/repos/" + LAUNCHER_REPO + "/releases?per_page=20";
     private static final Pattern LAUNCHER_TAG_VERSION = Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-(\\d+))?$");
     private static final Pattern NAME_VERSION = Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-(\\d+))?(?:-android)?");

@@ -3,11 +3,19 @@
 # Extracted from lib/build-common.sh as part of modularization (issue #73).
 
 prepare_signing_key() {
-    say 5 "Preparing a builder-owned signing key..."
-    KEY="$ROOT/keys/artcraft-builder.jks"
-    KEY_PASSWORD_FILE="$ROOT/keys/.keystore-password"
-    mkdir -p "$ROOT/keys"
-    chmod 700 "$ROOT/keys"
+    say 5 "Preparing persistent release signing key..."
+    KEY="$ROOT/keystore/artcraft-release.jks"
+    KEY_PASSWORD_FILE="$ROOT/keystore/.keystore-password"
+    LEGACY_KEY="$ROOT/keys/artcraft-builder.jks"
+    LEGACY_PASS_FILE="$ROOT/keys/.keystore-password"
+    mkdir -p "$ROOT/keystore" "$ROOT/keys"
+    chmod 700 "$ROOT/keystore" "$ROOT/keys"
+
+    if [[ ! -f "$KEY" && -f "$LEGACY_KEY" ]]; then
+        cp -f "$LEGACY_KEY" "$KEY"
+        chmod 600 "$KEY"
+        [[ -f "$LEGACY_PASS_FILE" && ! -f "$KEY_PASSWORD_FILE" ]] && cp -f "$LEGACY_PASS_FILE" "$KEY_PASSWORD_FILE"
+    fi
 
     if [[ -n "${ARTCRAFT_KEYSTORE_BASE64:-}" && ! -f "$KEY" ]]; then
         echo "$ARTCRAFT_KEYSTORE_BASE64" | base64 -d > "$KEY"
@@ -38,10 +46,12 @@ prepare_signing_key() {
         keytool -genkeypair -noprompt -v \
             -keystore "$KEY" -storetype JKS \
             -storepass "$KEY_PASSWORD" -keypass "$KEY_PASSWORD" \
-            -alias artcraftbuilder -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=ArtCraft Android Builder, OU=Local Builds, O=ArtCraft, C=US"
         chmod 600 "$KEY"
     fi
+    cp -f "$KEY" "$LEGACY_KEY" && chmod 600 "$LEGACY_KEY"
+    cp -f "$KEY_PASSWORD_FILE" "$LEGACY_PASS_FILE" && chmod 600 "$LEGACY_PASS_FILE"
 
     # A keystore whose password or alias does not match would leave Gradle unable to sign,
     # which is exactly how an APK with "no certificates" reaches a device. Check the key

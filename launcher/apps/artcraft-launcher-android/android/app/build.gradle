@@ -62,13 +62,13 @@ def computedVersionCode = 200000 + major * 10000 + minor * 100 + patch * 10 + re
 
 android {
     namespace 'com.artcraft.launcher'
-    compileSdk 35
-    compileSdkVersion 35
+    compileSdk 34
+    compileSdkVersion 34
 
     defaultConfig {
         applicationId 'com.artcraft.launcher'
-        minSdk 24
-        targetSdk 35
+        minSdk 31
+        targetSdk 33
         versionCode computedVersionCode
         versionName appVersionName
         ndk {

@@ -16,7 +16,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 PROFILE="${PROFILE:-release}"
-API="${ANDROID_API:-24}"
+API="${ANDROID_API:-31}"
 
 : "${ANDROID_HOME:?set ANDROID_HOME to the Android SDK}"
 : "${ANDROID_NDK_HOME:?set ANDROID_NDK_HOME to the Android NDK (r27 or newer)}"
@@ -79,22 +79,33 @@ fi
 cd "$HERE/android"
 
 # Connect builder's signing keystore if available and not explicitly overridden
+RELEASE_KEYSTORE_PATH="$(cd "$ROOT/.." && pwd)/keystore/artcraft-release.jks"
 BUILDER_KEYSTORE="$(cd "$ROOT/.." && pwd)/keys/artcraft-builder.jks"
-if [[ -z "${ARTCRAFT_KEYSTORE:-}" && -f "$BUILDER_KEYSTORE" ]]; then
-    export ARTCRAFT_KEYSTORE="$BUILDER_KEYSTORE"
-    export ARTCRAFT_KEY_ALIAS="artcraftbuilder"
+if [[ -z "${ARTCRAFT_KEYSTORE:-}" ]]; then
+    if [[ -f "$RELEASE_KEYSTORE_PATH" ]]; then
+        export ARTCRAFT_KEYSTORE="$RELEASE_KEYSTORE_PATH"
+        export ARTCRAFT_KEY_ALIAS="${ARTCRAFT_KEY_ALIAS:-artcraftbuilder}"
+    elif [[ -f "$BUILDER_KEYSTORE" ]]; then
+        export ARTCRAFT_KEYSTORE="$BUILDER_KEYSTORE"
+        export ARTCRAFT_KEY_ALIAS="${ARTCRAFT_KEY_ALIAS:-artcraftbuilder}"
+    fi
 fi
 # The builder keystore's password is kept beside it (lib/signing.sh). Use it whenever that keystore
 # is the one in use and no password was given in any variable Gradle reads (app/build.gradle):
 # CI sets ARTCRAFT_KEYSTORE itself, and on a fork without signing secrets the password variables
 # are empty, so Gradle fell back to "android".
-if [[ -z "${ARTCRAFT_KEYSTORE_PASSWORD:-}${ARTCRAFT_KEY_PASSWORD:-}${RELEASE_KEYSTORE_PASSWORD:-}${RELEASE_KEY_PASSWORD:-}" \
-    && -f "$ROOT/../keys/.keystore-password" \
-    && -f "${ARTCRAFT_KEYSTORE:-}" && -f "$BUILDER_KEYSTORE" \
-    && "${ARTCRAFT_KEYSTORE:-}" -ef "$BUILDER_KEYSTORE" ]]; then
-    ARTCRAFT_KEYSTORE_PASSWORD="$(tr -d '\r\n' <"$ROOT/../keys/.keystore-password")"
-    export ARTCRAFT_KEYSTORE_PASSWORD
-    export ARTCRAFT_KEY_PASSWORD="$ARTCRAFT_KEYSTORE_PASSWORD"
+RELEASE_PASS_FILE="$(cd "$ROOT/.." && pwd)/keystore/.keystore-password"
+BUILDER_PASS_FILE="$(cd "$ROOT/.." && pwd)/keys/.keystore-password"
+if [[ -z "${ARTCRAFT_KEYSTORE_PASSWORD:-}${ARTCRAFT_KEY_PASSWORD:-}${RELEASE_KEYSTORE_PASSWORD:-}${RELEASE_KEY_PASSWORD:-}" ]]; then
+    if [[ -f "$RELEASE_PASS_FILE" && -f "${ARTCRAFT_KEYSTORE:-}" && "${ARTCRAFT_KEYSTORE:-}" -ef "$RELEASE_KEYSTORE_PATH" ]]; then
+        ARTCRAFT_KEYSTORE_PASSWORD="$(tr -d '\r\n' <"$RELEASE_PASS_FILE")"
+        export ARTCRAFT_KEYSTORE_PASSWORD
+        export ARTCRAFT_KEY_PASSWORD="$ARTCRAFT_KEYSTORE_PASSWORD"
+    elif [[ -f "$BUILDER_PASS_FILE" && -f "${ARTCRAFT_KEYSTORE:-}" && -f "$BUILDER_KEYSTORE" && "${ARTCRAFT_KEYSTORE:-}" -ef "$BUILDER_KEYSTORE" ]]; then
+        ARTCRAFT_KEYSTORE_PASSWORD="$(tr -d '\r\n' <"$BUILDER_PASS_FILE")"
+        export ARTCRAFT_KEYSTORE_PASSWORD
+        export ARTCRAFT_KEY_PASSWORD="$ARTCRAFT_KEYSTORE_PASSWORD"
+    fi
 fi
 
 # Set the version for Gradle

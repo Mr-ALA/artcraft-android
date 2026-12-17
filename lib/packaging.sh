@@ -213,6 +213,9 @@ package_and_sign_apk() {
         fail "Gradle reported success but the APK artifact was not found. Log: $ROOT/$LOG"
     }
     cp -f "$built_apk" "${final_apk}.tmp" && mv -f "${final_apk}.tmp" "$final_apk"
+    mkdir -p "$ROOT/dist-apk"
+    local dist_apk="$ROOT/dist-apk/$(basename "$final_apk")"
+    cp -f "$final_apk" "${dist_apk}.tmp" && mv -f "${dist_apk}.tmp" "$dist_apk"
 
     say 7 "Verifying the Android file bridge and signature in the built APK..."
     verify_apk_signature "$final_apk"
@@ -222,10 +225,11 @@ package_and_sign_apk() {
     echo "App: $TITLE"
     echo "Mode: $MODE"
     echo "APK: $final_apk"
+    echo "Dist APK: $dist_apk"
     echo "Size: $(du -h "$final_apk" | awk '{print $1}')"
     echo "SHA-256: $(sha256sum "$final_apk" | awk '{print $1}')"
     echo "Log: $ROOT/$LOG"
     echo
-    echo "This is a locally signed build. Keep keys/artcraft-builder.jks for compatible future updates."
+    echo "This is a locally signed build. Keep keystore/artcraft-release.jks (and keys/artcraft-builder.jks) for compatible future updates."
     echo "Public distribution should use a separately managed signing key."
 }

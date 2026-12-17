@@ -235,7 +235,7 @@ pub static ABOUT: &[AppDetails] = &[
         platforms: "Windows, macOS, Linux, Android",
     },
     AppDetails {
-        id: "coiman-tablet",
+        id: "coimanide",
         headline: "A lightweight code editor and IDE in Rust.",
         about: "A lightweight code editor and IDE written in Rust with egui: language servers, debugging, Git, run configurations, Maven, and the VS Code themes, snippets and language servers you already have.\n\nNo telemetry, no network access, no account and no AI. The config folder lives next to Windows' %APPDATA% or the XDG config directory.",
         features: &[
@@ -247,33 +247,6 @@ pub static ABOUT: &[AppDetails] = &[
         ],
         shots: &[],
         platforms: "Windows, Linux, Android",
-    },
-    AppDetails {
-        id: "coiman-mobile",
-        headline: "A lightweight code editor and IDE in Rust, with a phone-sized interface.",
-        about: "The phone build of Coiman IDE: the same editor, language servers, debugging and Git, with the compact touch interface, the on-screen keyboard and Termux-backed tools and terminal.\n\nNo telemetry, no network access, no account and no AI.",
-        features: &[
-            Feature { title: "Phone-sized interface", text: "Compact panels, an on-screen keyboard, tap-to-place cursor and selection, and the system file chooser for files anywhere on the device." },
-            Feature { title: "Language servers", text: "Language servers for a dozen languages, with the VS Code extensions and snippets you already have." },
-            Feature { title: "Termux tools and terminal", text: "Git, compilers and the terminal run through Termux when it is installed, with a readable message in the terminal when it is not." },
-            Feature { title: "Familiar environment", text: "Cargo and Maven support, Vim and Helix modes, local history and live previews." },
-            Feature { title: "Private and offline", text: "No telemetry, no network access, no account and no AI; settings open in a window or as a TOML file." },
-        ],
-        shots: &[],
-        platforms: "Windows, Linux, Android",
-    },
-    AppDetails {
-        id: "rscode",
-        headline: "Visual Studio Code, rebuilt in Rust.",
-        about: "RSCode is VS Code rebuilt as a native Rust app on GPUI: the workbench, editor and services are Rust, extensions run in VS Code's own extension host, and it keeps VS Code's look, keyboard, mouse, settings and extension API.\n\nNo Electron: opening the VS Code source tree takes under a second and the idle memory footprint is a fraction of VS Code's. On Android it runs the workbench natively; extensions need the desktop build for now.",
-        features: &[
-            Feature { title: "Native workbench", text: "The editor, explorer, search, SCM, settings and keybindings are native Rust on GPUI - no Electron, no webview." },
-            Feature { title: "VS Code extensions", text: "Extensions run unchanged in VS Code's own extension host, with Open VSX as the gallery (desktop build)." },
-            Feature { title: "Same look and keys", text: "Checked part by part against upstream VS Code 1.150.0: themes, keybindings, settings and layout match 1:1." },
-            Feature { title: "Lightweight", text: "Around 200 MiB footprint with a large folder open, and 0% CPU at idle." },
-        ],
-        shots: &[],
-        platforms: "Windows, macOS, Linux, Android",
     },
     AppDetails {
         id: "keydeck",

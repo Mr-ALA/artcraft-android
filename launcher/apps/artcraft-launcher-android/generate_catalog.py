@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CATALOG_JSON = os.path.join(HERE, "app-catalog.json")
 CATALOG_RS = os.path.join(HERE, "src", "catalog.rs")
 MANIFEST = os.path.join(HERE, "android", "app", "src", "main", "AndroidManifest.xml")
-SHARED_REPO = "MostafaXS1/artcraft-android"
+SHARED_REPO = "Mr-ALA/artcraft-android"
 
 with open(CATALOG_JSON, "r") as f:
     cat = json.load(f)
