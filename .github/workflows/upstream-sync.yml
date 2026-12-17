@@ -1,0 +1,261 @@
+name: Upstream Sync & Auto-Release
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Apps to check/build ("auto" for outdated tracked apps, or comma-separated e.g. "pdfcraft,designcraft")'
+        required: false
+        default: 'auto'
+        type: string
+      source_version:
+        description: 'Upstream source version'
+        required: false
+        default: 'stable'
+        type: choice
+        options:
+          - stable
+          - main
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  detect:
+    name: Check Upstream Releases
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.check.outputs.apps }}
+      has_apps: ${{ steps.check.outputs.has_apps }}
+      next_tag: ${{ steps.check.outputs.next_tag }}
+      changelog: ${{ steps.check.outputs.changelog }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Compare upstream storytold releases vs published APKs
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_APPS: ${{ github.event.inputs.apps || 'auto' }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.request
+          import urllib.error
+
+          TRACKED_APPS = {
+              "filmcraft": "storytold/filmcraft",
+              "effectcraft": "storytold/effectcraft",
+              "photocraft": "storytold/photocraft",
+              "lightcraft": "storytold/lightcraft",
+              "vectorcraft": "storytold/vectorcraft",
+              "soundcraft": "storytold/soundcraft",
+          }
+          ALL_OFFICIAL = [
+              "photocraft", "vectorcraft", "filmcraft", "lightcraft", "pdfcraft",
+              "effectcraft", "designcraft", "figcraft", "wordcraft", "soundcraft",
+              "deckcraft", "cadcraft", "gridcraft", "materialcraft", "texturecraft", "anicraft",
+          ]
+
+          token = os.environ["GH_TOKEN"]
+          repo = os.environ["REPO"]
+          raw_apps = (os.environ.get("INPUT_APPS") or "auto").strip().lower()
+
+          def gh_get(url):
+              req = urllib.request.Request(
+                  url,
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "Authorization": f"Bearer {token}",
+                      "User-Agent": "artcraft-android-upstream-sync",
+                  },
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      return json.loads(resp.read().decode("utf-8"))
+              except urllib.error.HTTPError as e:
+                  if e.code == 404:
+                      return None
+                  raise
+
+          latest_rel = gh_get(f"https://api.github.com/repos/{repo}/releases/latest")
+          current_tag = (latest_rel or {}).get("tag_name") or "v0.7.10"
+          m = re.match(r"^v?(\d+)\.(\d+)\.(\d+)$", current_tag)
+          if m:
+              next_tag = f"v{m.group(1)}.{m.group(2)}.{int(m.group(3)) + 1}"
+          else:
+              next_tag = f"{current_tag}-sync"
+
+          published = {}
+          for asset in (latest_rel or {}).get("assets", []):
+              name = asset.get("name", "")
+              am = re.match(r"^([a-z0-9-]+)-(\d+\.\d+\.\d+.*?)\.apk$", name)
+              if am:
+                  published[am.group(1)] = am.group(2)
+
+          to_build = []
+          notes = []
+
+          if raw_apps not in ("", "auto"):
+              tokens = [t.strip().lstrip("-") for t in re.split(r"[\s,;]+", raw_apps) if t.strip()]
+              if "all" in tokens:
+                  to_build = ALL_OFFICIAL
+              else:
+                  to_build = [t for t in tokens if t in ALL_OFFICIAL]
+              for app in to_build:
+                  notes.append(f"- **{app}**: manual build requested")
+          else:
+              for app, upstream in TRACKED_APPS.items():
+                  rel = gh_get(f"https://api.github.com/repos/{upstream}/releases/latest")
+                  if not rel:
+                      continue
+                  up_tag = (rel.get("tag_name") or "").lstrip("v")
+                  pub_ver = published.get(app)
+                  if up_tag and up_tag != pub_ver:
+                      to_build.append(app)
+                      notes.append(f"- **{app}**: `{pub_ver or 'none'}` → `{up_tag}` ({rel.get('html_url', '')})")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"apps={json.dumps(to_build)}\n")
+              f.write(f"has_apps={'true' if to_build else 'false'}\n")
+              f.write(f"next_tag={next_tag}\n")
+              f.write("changelog<<EOF\n" + ("\n".join(notes) if notes else "No updates.") + "\nEOF\n")
+
+          print("To build:", to_build)
+          print("Next tag:", next_tag)
+          PY
+
+  build:
+    name: Build ${{ matrix.app }}
+    needs: [detect]
+    if: needs.detect.outputs.has_apps == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.detect.outputs.apps) }}
+    steps:
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk/25.* /usr/local/lib/android/sdk/ndk/26.*
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Restore signing keystore
+        env:
+          ARTCRAFT_KEYSTORE_BASE64: ${{ secrets.ARTCRAFT_KEYSTORE_BASE64 }}
+          ARTCRAFT_KEYSTORE_PASSWORD: ${{ secrets.ARTCRAFT_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p keystore keys
+          echo "$ARTCRAFT_KEYSTORE_BASE64" | base64 -d > keystore/artcraft-release.jks
+          echo "$ARTCRAFT_KEYSTORE_PASSWORD" > keystore/.keystore-password
+          cp -f keystore/artcraft-release.jks keys/artcraft-builder.jks
+          cp -f keystore/.keystore-password keys/.keystore-password
+          chmod 700 keystore keys
+          chmod 600 keystore/artcraft-release.jks keystore/.keystore-password keys/artcraft-builder.jks keys/.keystore-password
+
+      - name: Set up Python & Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --upgrade pillow
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Rust & cargo-ndk
+        run: |
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --locked
+
+      - name: Build ${{ matrix.app }}
+        env:
+          CARGO_BUILD_JOBS: "4"
+          SOURCE_VERSION: ${{ github.event.inputs.source_version || 'stable' }}
+        run: |
+          if [ "$SOURCE_VERSION" = "main" ] || [ "${{ matrix.app }}" = "filmcraft" ]; then
+            bash ./build.sh -${{ matrix.app }} -main
+          else
+            bash ./build.sh -${{ matrix.app }}
+          fi
+
+      - name: Upload built APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.app }}
+          path: dist-apk/*.apk
+          if-no-files-found: error
+
+  publish:
+    name: Publish Release or Open Failure Issue
+    needs: [detect, build]
+    if: always() && needs.detect.outputs.has_apps == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download newly built APKs
+        id: dl
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          path: new-apks
+          merge-multiple: true
+
+      - name: Open issue if any build failed
+        if: needs.build.result != 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          APPS: ${{ needs.detect.outputs.apps }}
+        run: |
+          gh issue create -R "$REPO" \
+            --title "Upstream sync build failed (${{ needs.detect.outputs.next_tag }})" \
+            --body "One or more upstream app builds failed during automated sync.
+
+          **Target apps:** \`$APPS\`
+          **Workflow run:** $RUN_URL
+
+          ### Upstream changes detected
+          ${{ needs.detect.outputs.changelog }}"
+
+      - name: Carry forward unchanged APKs & publish release
+        if: needs.build.result == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          NEXT_TAG: ${{ needs.detect.outputs.next_tag }}
+        run: |
+          mkdir -p release-apks
+          cp -f new-apks/*.apk release-apks/
+          # Carry forward existing APKs from previous latest release unless replaced
+          mkdir -p prev-apks
+          gh release download -R "$REPO" --dir prev-apks --pattern '*.apk' || true
+          for f in prev-apks/*.apk; do
+            [ -f "$f" ] || continue
+            base="$(basename "$f")"
+            app_prefix="${base%%-*}"
+            if ! ls release-apks/"${app_prefix}"-*.apk >/dev/null 2>&1 && [ ! -f "release-apks/$base" ]; then
+              cp -f "$f" "release-apks/$base"
+            fi
+          done
+          gh release create "$NEXT_TAG" release-apks/*.apk -R "$REPO" \
+            --title "$NEXT_TAG — Automated Upstream Sync" \
+            --notes "Automated upstream sync & rebuild:
+
+          ${{ needs.detect.outputs.changelog }}"
