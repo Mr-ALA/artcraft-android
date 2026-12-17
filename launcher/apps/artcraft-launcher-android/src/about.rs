@@ -16,7 +16,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "anicraft",
         headline: "2D vector animation studio, rebuilt in Rust.",
-        about: "A native 2D vector animation editor in the spirit of Adobe Animate, written from scratch in pure Rust: timeline, layers, keyframes, classic and shape tweens, onion skinning and an egui stage. Open source, and built by the ArtCraft team.\n\nEarly alpha: not yet for production animation work. Audio layers, motion tweens and the macOS and Linux CI runners are still to come.",
+        about: "A native 2D vector animation editor in the spirit of Adobe Animate, written from scratch in pure Rust: timeline, layers, keyframes, classic and shape tweens, onion skinning and an egui stage. Open source, and originally built by the ArtCraft / Storytold team for desktop.\n\nEarly alpha: not yet for production animation work. Audio layers, motion tweens and the macOS and Linux CI runners are still to come.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Classic and shape tweens", text: "Tweens with 8 easing presets plus custom ease curves, stage-aware in-betweening, onion skinning and frame management across layers (F6 keyframes, F7 blanks, multi-frame selection)." },
             Feature { title: "Stage tools", text: "Pen with smooth handles and corner conversion (P), Pencil with Schneider curve fitting and smoothing (Shift+Y), Rectangle with corner radii, Oval, PolyStar, Line and Text (T), Free Transform (Q) and Subselection (A)." },
@@ -31,7 +31,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "subcraft",
         headline: "A 3D texture painting app in the spirit of Substance Painter.",
-        about: "Paint directly on 3D models with layered PBR materials, masks, generators and smart materials, bake mesh maps and export game-ready textures. Open source, and written in Rust.\n\nEarly but usable: painting, layers, baking, smart materials, save and load are covered by tests. The project file format may change between releases.",
+        about: "Paint directly on 3D models with layered PBR materials, masks, generators and smart materials, bake mesh maps and export game-ready textures. Open source, and written in Rust.\n\nEarly but usable: painting, layers, baking, smart materials, save and load are covered by tests. The project file format may change between releases.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Paint on the model", text: "Brush, eraser, clone, smudge, stencils, polygon fill and editable pen paths, with symmetry, lazy mouse, tips and saveable presets." },
             Feature { title: "A layer stack like Painter", text: "Paint and fill layers, folders, masks, 32 blend modes, generators and filters, smart materials and smart masks." },
@@ -45,7 +45,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "solidcraft",
         headline: "Parametric 3D CAD, with editable sketches and solids.",
-        about: "An open-source parametric solid modeller by Tangency Labs. Sketch, constrain and build solids on an editable feature timeline: change a dimension and the model rebuilds. Early, but usable for simple parts. Open source, and it can be driven by AI agents through its MCP server.",
+        about: "An open-source parametric solid modeller by Tangency Labs. Sketch, constrain and build solids on an editable feature timeline: change a dimension and the model rebuilds. Early, but usable for simple parts. Open source, and it can be driven by AI agents through its MCP server.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Sketches and constraints", text: "Lines, arcs, splines and text, solved by its own constraint solver, with parameter-driven dimensions." },
             Feature { title: "Features", text: "Extrude, revolve, sweep, loft, fillet, chamfer, shell, draft, holes, threads and patterns on a parametric timeline." },
@@ -58,7 +58,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "bimcraft",
         headline: "An open-source, clean-room take on the Revit workflow.",
-        about: "Model a building the way Revit does: levels, walls, doors and windows, floors and ceilings, rooms, columns, stairs, ramps and railings, roofs and shafts that know about each other. Draw plans, sections, elevations and a 3D view from them, lay them out on sheets, and read and write IFC. Every action is a command, so agents can drive it as well as you can.\n\nBy IPedrax. Early development, and written in pure Rust.",
+        about: "Model a building the way Revit does: levels, walls, doors and windows, floors and ceilings, rooms, columns, stairs, ramps and railings, roofs and shafts that know about each other. Draw plans, sections, elevations and a 3D view from them, lay them out on sheets, and read and write IFC. Every action is a command, so agents can drive it as well as you can.\n\nBy IPedrax. Early development, and written in pure Rust.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "A real building model", text: "Doors and windows live in their walls, rooms find their boundaries from the walls around them, and views follow the model." },
             Feature { title: "Views and sheets", text: "Floor plans with Revit's view range, sections and elevations, a 3D view, ceiling plans, schedules and sheets printed to PDF." },
@@ -72,7 +72,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "capsulecraft",
         headline: "Your knowledge base is a folder of emails.",
-        about: "A local-first note editor and planner with no database, no cloud and no accounts: every note, task and dataset is a plain, RFC 5322 .eml file on your disk. Your knowledge base is a folder you can open in Thunderbird, search with grep, diff in git and back up with rsync.",
+        about: "A local-first note editor and planner with no database, no cloud and no accounts: every note, task and dataset is a plain, RFC 5322 .eml file on your disk. Your knowledge base is a folder you can open in Thunderbird, search with grep, diff in git and back up with rsync.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Zero database", text: "A folder of .eml files is the entire knowledge base; nothing is locked in a container." },
             Feature { title: "Block editor", text: "Headings, paragraphs, task lists, callouts, code blocks, CSV datagrids and wiki links with a live backlink index." },
@@ -86,7 +86,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "diagramcraft",
         headline: "Visio, rebuilt from scratch in Rust.",
-        about: "A reimplementation of the Visio 2016 drawing experience in Rust: read and write .vsdx/.vstx/.vssx packages, render them to SVG/PNG, edit them through an undoable command layer, and work in a native desktop GUI with the Visio shell (ribbon, stencils, ShapeSheet).\n\nBuilt clean-room from file-format and behavior observations. No Microsoft code, content or assets.",
+        about: "A reimplementation of the Visio 2016 drawing experience in Rust: read and write .vsdx/.vstx/.vssx packages, render them to SVG/PNG, edit them through an undoable command layer, and work in a native desktop GUI with the Visio shell (ribbon, stencils, ShapeSheet).\n\nBuilt clean-room from file-format and behavior observations. No Microsoft code, content or assets.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Real .vsdx files", text: "Reads and writes Visio packages (.vsdx, .vstx, .vssx) with lossless round-trip verification." },
             Feature { title: "A Visio shell", text: "A ribbon, QAT, status bar, canvas with rulers, grid and zoom, the Shapes pane with stencils, and a ShapeSheet inspector for every shape." },
@@ -99,7 +99,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "earthcraft",
         headline: "A 3D globe explorer in the spirit of Google Earth.",
-        about: "A 3D globe explorer written in pure Rust with a CPU ray-casting renderer (and optional experimental GPU acceleration). Satellite imagery, streets and topography, day and night lighting, and your own placemarks and rulers. No account and no copy of your data.\n\nAn internet connection is required for map tiles. Tile and layer providers are credited in the app.",
+        about: "A 3D globe explorer written in pure Rust with a CPU ray-casting renderer (and optional experimental GPU acceleration). Satellite imagery, streets and topography, day and night lighting, and your own placemarks and rulers. No account and no copy of your data.\n\nAn internet connection is required for map tiles. Tile and layer providers are credited in the app.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "A fast globe", text: "A high-performance optimized 3D globe renderer with multi-level cached tiles." },
             Feature { title: "Layers and overlays", text: "Satellite (Esri), streets (OSM), topography (OpenTopoMap), plus live AIS ship, aircraft, precipitation radar and traffic congestion layers." },
@@ -113,7 +113,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "humanmotioncraft",
         headline: "Humanoid keyframe animation, for games and film.",
-        about: "A pure-Rust humanoid keyframe animation application with a native wgpu + egui UI: a 104-bone humanoid rig, two-bone and full-body IK, timeline layers and motion-matching travel, a physics-assisted solver and a pure-Rust learned in-betweener.\n\nThe releases are Windows builds for now; command-first design means it is also drivable headlessly and by agents over MCP.",
+        about: "A pure-Rust humanoid keyframe animation application with a native wgpu + egui UI: a 104-bone humanoid rig, two-bone and full-body IK, timeline layers and motion-matching travel, a physics-assisted solver and a pure-Rust learned in-betweener.\n\nThe releases are Windows builds for now; command-first design means it is also drivable headlessly and by agents over MCP.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "One rig, done right", text: "A calibrated 104-bone humanoid rig and mannequin, with Z-up metres and radians, and glTF export." },
             Feature { title: "IK and physics", text: "Analytical two-bone IK and full-body IK with pinned hands and flat feet, plus a physics solver for floor contact, balance and jump arcs." },
@@ -127,7 +127,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "mapcraft",
         headline: "A level editor in the style of Hammer and TrenchBroom.",
-        about: "A free, open-source level editor for brush-based maps, with a Godot-style scene tree, inspector and prefabs. Games are SDKs: entity definitions, compile profiles and sandboxed WebAssembly plugins, so anyone can teach it their game.\n\nEarly development; runs on Windows, macOS and Linux.",
+        about: "A free, open-source level editor for brush-based maps, with a Godot-style scene tree, inspector and prefabs. Games are SDKs: entity definitions, compile profiles and sandboxed WebAssembly plugins, so anyone can teach it their game.\n\nEarly development; runs on Windows, macOS and Linux.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Brush-based mapping", text: "Brush editing with a Godot-style scene tree, inspector and prefabs, written in pure Rust." },
             Feature { title: "SDKs and plugins", text: "Each game is an SDK: FGD entity definitions, material locations, compile profiles and Wasm plugins in any language that compiles to a component." },
@@ -140,7 +140,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "notecraft",
         headline: "A clean-room OneNote for local files and your own sync.",
-        about: "An open-source, clean-room recreation of the OneNote notebook experience, built around local files. Keep notebooks, sections, pages, pictures and attachments as ordinary folders and files on your device, and sync or back them up with the tools you already trust — no NoteCraft server and no account.",
+        about: "An open-source, clean-room recreation of the OneNote notebook experience, built around local files. Keep notebooks, sections, pages, pictures and attachments as ordinary folders and files on your device, and sync or back them up with the tools you already trust — no NoteCraft server and no account.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Real notebooks", text: "Coloured notebooks, section groups and sections, pages with checklists, quotes, tables and equations, just like OneNote." },
             Feature { title: "Two page formats", text: "Pages as HTML or CommonMark, kept in their own format while the editor stays the same." },
@@ -153,7 +153,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "paintcraft",
         headline: "A familiar place to draw, paint and edit images.",
-        about: "A painting and image editing app built in Rust, with a classic Windows 7/10/11 look, a Studio mode with tabs and floating panels, and a Win95-inspired Retro mode. Nine brushes with pen-pressure support, layers, filters, selections and MCP support so AI assistants can paint too.",
+        about: "A painting and image editing app built in Rust, with a classic Windows 7/10/11 look, a Studio mode with tabs and floating panels, and a Win95-inspired Retro mode. Nine brushes with pen-pressure support, layers, filters, selections and MCP support so AI assistants can paint too.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Three workspaces", text: "Classic (Windows 7, 10 or 11 skins), Studio (tabs, Save All, floating panels) and Retro (Win95-inspired)." },
             Feature { title: "Familiar tools", text: "Nine brushes, pencil, eraser, fill and colour picker; shapes, curves, text, selections, layers, undo/redo and flip/rotate/crop." },
@@ -167,7 +167,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "picassosuite",
         headline: "A cross-platform video editor in the shape of DaVinci Resolve.",
-        about: "A cross-platform video editor written in Rust, laid out like DaVinci Resolve: Media, Photo, Cut, Edit, Fusion, Color, Fairlight and Deliver pages, with timelines that travel to and from other editors.\n\nBefore 1.0: about 95% of the menu entries work and the rest are shown disabled. Keep copies of projects you care about.",
+        about: "A cross-platform video editor written in Rust, laid out like DaVinci Resolve: Media, Photo, Cut, Edit, Fusion, Color, Fairlight and Deliver pages, with timelines that travel to and from other editors.\n\nBefore 1.0: about 95% of the menu entries work and the rest are shown disabled. Keep copies of projects you care about.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Eight pages, one window", text: "Media, Photo, Cut, Edit, Fusion, Color, Fairlight and Deliver, in Resolve's order and proportions, with resizable panels." },
             Feature { title: "A professional timeline", text: "Blade, trim, ripple, roll, slip and slide, Dynamic Trim, compound clips, multicam, speed ramps, keyframes and transitions." },
@@ -181,7 +181,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "prowave",
         headline: "Music production with the look and workflow of Logic Pro.",
-        about: "An open-source music production app in pure Rust, following Logic Pro's workflow: tracks, MIDI and audio, a Piano Roll, a Mixer with real effects and automation, and a lock-free real-time engine. No Electron and no JUCE.\n\nAlpha software: the project format may change, so keep backups.",
+        about: "An open-source music production app in pure Rust, following Logic Pro's workflow: tracks, MIDI and audio, a Piano Roll, a Mixer with real effects and automation, and a lock-free real-time engine. No Electron and no JUCE.\n\nAlpha software: the project format may change, so keep backups.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "A real-time engine", text: "Sample-accurate transport with cycle, metronome and a tempo map, with no allocation, locks or disk I/O on the audio thread." },
             Feature { title: "Tracks and instruments", text: "Audio, Instrument, Drummer, Pattern, Aux, VCA and Folder tracks, SoundFonts, Hydrogen drum kits and a 48-voice subtractive synth." },
@@ -195,7 +195,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "rustgis",
         headline: "A fast, free GIS for mapping, analyzing and sharing.",
-        about: "A fast, free and open-source GIS in pure Rust for mapping, analyzing and sharing geospatial data. Native on Windows, macOS and Linux, and in your browser. Your data stays on your machine unless you send it to an AI model you choose, and every action is a command you can script.",
+        about: "A fast, free and open-source GIS in pure Rust for mapping, analyzing and sharing geospatial data. Native on Windows, macOS and Linux, and in your browser. Your data stays on your machine unless you send it to an AI model you choose, and every action is a command you can script.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Fast and native", text: "One native program drawn on the GPU, with no runtime and no server to run, plus a WebAssembly build at web.rustgis.app." },
             Feature { title: "1,000+ analysis tools", text: "GeoLibre and Whitebox tools for terrain, hydrology, LiDAR and remote sensing, in a tool gallery and the Tools pane." },
@@ -209,7 +209,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "tracedraw",
         headline: "Vector illustration, page layout and print.",
-        about: "An open-source, clean-room vector editor written from scratch in pure Rust: pages and layers, curves and nodes, text, fills and outlines, live effects and symbols, and real .cdr files. In one native program for Windows, macOS and Linux, and in the browser.\n\nAlpha: expect bugs.",
+        about: "An open-source, clean-room vector editor written from scratch in pure Rust: pages and layers, curves and nodes, text, fills and outlines, live effects and symbols, and real .cdr files. In one native program for Windows, macOS and Linux, and in the browser.\n\nAlpha: expect bugs.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "A full workspace", text: "Menu bar, context-sensitive property bar, toolbox with flyouts, 41 dockable panels, palette, rulers, guides and a page navigator." },
             Feature { title: "Your files", text: "A clean-room .cdr reader (versions 1–27) and writer (versions 7–27), plus SVG, PDF, AI, EPS, DXF, PSD, EMF, WMF, HPGL and text documents." },
@@ -223,7 +223,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "transit",
         headline: "A DAW with native ASIO and measured latency.",
-        about: "An open-source DAW in pure Rust with Ableton/Logic-style ergonomics and its own audio engine, device layer and egui UI. It has a native ASIO backend written from the protocol up, latency you can measure in the app, and plug-in loading that cannot freeze the window.\n\nAlpha software under active development; releases are frequent and list known issues.",
+        about: "An open-source DAW in pure Rust with Ableton/Logic-style ergonomics and its own audio engine, device layer and egui UI. It has a native ASIO backend written from the protocol up, latency you can measure in the app, and plug-in loading that cannot freeze the window.\n\nAlpha software under active development; releases are frequent and list known issues.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Native ASIO", text: "An ASIO backend written from the protocol up, without the Steinberg SDK, plus native WASAPI." },
             Feature { title: "Measured latency", text: "Latency you can measure in the app, not just read off a box, checked against reference hardware." },
@@ -237,7 +237,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "coimanide",
         headline: "A lightweight code editor and IDE in Rust.",
-        about: "A lightweight code editor and IDE written in Rust with egui: language servers, debugging, Git, run configurations, Maven, and the VS Code themes, snippets and language servers you already have.\n\nNo telemetry, no network access, no account and no AI. The config folder lives next to Windows' %APPDATA% or the XDG config directory.",
+        about: "A lightweight code editor and IDE written in Rust with egui: language servers, debugging, Git, run configurations, Maven, and the VS Code themes, snippets and language servers you already have.\n\nNo telemetry, no network access, no account and no AI. The config folder lives next to Windows' %APPDATA% or the XDG config directory.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Language servers", text: "Language servers for a dozen languages, with the VS Code extensions and snippets you already have." },
             Feature { title: "Debugging", text: "CodeLLDB, debugpy, Delve, js-debug and gdb integration, run configurations and tests for every language." },
@@ -251,7 +251,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "keydeck",
         headline: "Open and edit Keynote presentations.",
-        about: "Free desktop apps that open, edit and save Apple Keynote files — and work with PowerPoint too. Presentations on your computer with no account, no subscription and no tracking. Part of Bramble Office, alongside Values and Letters.\n\nOn Android 8+, beta.",
+        about: "Free desktop apps that open, edit and save Apple Keynote files — and work with PowerPoint too. Presentations on your computer with no account, no subscription and no tracking. Part of Bramble Office, alongside Values and Letters.\n\nOn Android 8+, beta.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Real .key files", text: "Opens and saves Keynote presentations, and PowerPoint .pptx too." },
             Feature { title: "Present like Keynote", text: "Transitions and builds including Magic Move, dynamic backgrounds, a presenter display, recorded slideshows and 18 built-in themes." },
@@ -265,7 +265,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "values",
         headline: "Open and edit Numbers spreadsheets.",
-        about: "Free desktop apps that open, edit and save Apple Numbers files — and work with Excel too. Spreadsheets on your computer with no account, no subscription and no tracking. Part of Bramble Office, alongside Keydeck and Letters.\n\nOn Android 8+, beta.",
+        about: "Free desktop apps that open, edit and save Apple Numbers files — and work with Excel too. Spreadsheets on your computer with no account, no subscription and no tracking. Part of Bramble Office, alongside Keydeck and Letters.\n\nOn Android 8+, beta.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Real .numbers files", text: "Opens and saves Numbers spreadsheets, and Microsoft Excel .xlsx too — formulas and formatting kept as Excel." },
             Feature { title: "Full spreadsheet power", text: "Formulas, charts, pivot tables, categories, filters and conditional highlighting." },
@@ -278,7 +278,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "letters",
         headline: "Open and edit Pages documents.",
-        about: "Free desktop apps that open, edit and save Apple Pages files — and work with Word too. Word processing and page layout on your computer with no account, no subscription and no tracking. Part of Bramble Office, alongside Keydeck and Values.\n\nOn Android 8+, beta.",
+        about: "Free desktop apps that open, edit and save Apple Pages files — and work with Word too. Word processing and page layout on your computer with no account, no subscription and no tracking. Part of Bramble Office, alongside Keydeck and Values.\n\nOn Android 8+, beta.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Real .pages files", text: "Opens and saves Pages documents, and Word .docx, RTF, HTML, Markdown and text too." },
             Feature { title: "Word processing", text: "Styles, tables, lists, sections, live text wrap around pictures and shapes, and a page layout mode for designed documents." },
@@ -291,7 +291,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "procraft",
         headline: "Painting for tablets, with its own Rust engine.",
-        about: "An open-source painting app for Android tablets (and Windows and Linux), with its own Rust engine and GPU renderer: a Kotlin/Jetpack Compose UI on Android, and the same interface in egui on the desktop. Pressure-sensitive brushes, layers with blend modes, adjustments, selection and transform, animation and 3D painting — written from scratch.",
+        about: "An open-source painting app for Android tablets (and Windows and Linux), with its own Rust engine and GPU renderer: a Kotlin/Jetpack Compose UI on Android, and the same interface in egui on the desktop. Pressure-sensitive brushes, layers with blend modes, adjustments, selection and transform, animation and 3D painting — written from scratch.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Painting", text: "Eleven sets of brushes written from scratch, pen pressure for size and opacity, and a Brush Studio to shape tips, wet mix, grain and colour dynamics." },
             Feature { title: "Layers", text: "Blend modes, opacity, alpha lock, clipping masks, masks and groups; artworks with hundreds of layers stay fluid, kept compressed off the GPU." },
@@ -305,7 +305,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "capcraft",
         headline: "Mobile video editing, open source.",
-        about: "CapCraft is an open-source reimplementation of the CapCut experience for Android, written in Rust with a Kotlin/Jetpack Compose UI. Timeline editing with keyframes, 100+ filters, transitions, text templates, captions and sound — no account and no watermark.\n\nA beta, built by Bearinmind. Not affiliated with or endorsed by the makers of CapCut.",
+        about: "CapCraft is an open-source reimplementation of the CapCut experience for Android, written in Rust with a Kotlin/Jetpack Compose UI. Timeline editing with keyframes, 100+ filters, transitions, text templates, captions and sound — no account and no watermark.\n\nA beta, built by Bearinmind. Not affiliated with or endorsed by the makers of CapCut.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Timeline editing", text: "Cut, split, trim, ripple, speed ramps, keyframes and a multi-track timeline with stickers, effects and sound rows." },
             Feature { title: "Filters and effects", text: "80+ filters previewed on the clip itself, video effects on shelves of motion, light, distort, retro, stylize and blur, and animated transitions." },
@@ -318,7 +318,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "concat",
         headline: "The free, open-source, local-first video editor.",
-        about: "A free, open-source video editor for macOS, Windows, Linux and Android. It covers what most edits need: auto-captions, text-to-speech, background removal, keyframe animation, effects and titles, multi-track cutting, 4K export — with none of the catches: no watermark, no account, no subscription, no upload.\n\nEverything runs on your machine, and the AI models download once and work offline after that.",
+        about: "A free, open-source video editor for macOS, Windows, Linux and Android. It covers what most edits need: auto-captions, text-to-speech, background removal, keyframe animation, effects and titles, multi-track cutting, 4K export — with none of the catches: no watermark, no account, no subscription, no upload.\n\nEverything runs on your machine, and the AI models download once and work offline after that.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Local AI", text: "Auto-captions, text-to-speech with voice cloning, and background removal — all on your machine, offline after the models download once." },
             Feature { title: "Cut fast", text: "Split, trim, ripple, merge, freeze frame and speed changes on a magnetic timeline, with multi-track overlays and picture-in-picture." },
@@ -332,7 +332,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "shapecraft",
         headline: "Direct-modeling CAD, open source and local-first.",
-        about: "An open-source, local-first direct-modeling CAD app for macOS, Windows, Linux and Android. It opens STEP, IGES, STL, OBJ and .shapr files, with a Rust engine and a GPU renderer.",
+        about: "An open-source, local-first direct-modeling CAD app for macOS, Windows, Linux and Android. It opens STEP, IGES, STL, OBJ and .shapr files, with a Rust engine and a GPU renderer.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Direct modeling", text: "Push and pull faces, edges and vertices; build models directly, without a feature tree." },
             Feature { title: "File formats", text: "Open STEP, IGES, STL, OBJ and .shapr files, and export for 3D printing and manufacturing." },
@@ -345,7 +345,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "pcbcraft",
         headline: "Modern printed circuit board design and layout, local-first and open source.",
-        about: "An open-source PCB design and layout tool by Tangency Labs. Schematic capture, multi-layer board layout, DRC rules and Gerber/KiCad interoperability. Written in Rust with high-performance graphics and MCP automation support.",
+        about: "An open-source PCB design and layout tool by Tangency Labs. Schematic capture, multi-layer board layout, DRC rules and Gerber/KiCad interoperability. Written in Rust with high-performance graphics and MCP automation support.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Schematic and layout", text: "Integrated schematic capture and multi-layer printed circuit board routing." },
             Feature { title: "Interoperability", text: "Import and export packed projects (.pc), KiCad files (.kicad_pcb, .kicad_sch), and manufacturing outputs." },
@@ -358,7 +358,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "fieldcraft",
         headline: "Finite element analysis and physics simulation on your device.",
-        about: "An open-source multiphysics finite element simulation environment by Tangency Labs. Structural mechanics, thermal analysis, and fluid dynamics with intuitive 3D visualization, GPU-accelerated solvers, and SolidCraft CAD integration.",
+        about: "An open-source multiphysics finite element simulation environment by Tangency Labs. Structural mechanics, thermal analysis, and fluid dynamics with intuitive 3D visualization, GPU-accelerated solvers, and SolidCraft CAD integration.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Multiphysics simulation", text: "Structural stress, modal analysis, thermal distribution, and fluid flow." },
             Feature { title: "CAD integration", text: "Directly loads FieldCraft models, SolidCraft designs, 3MF and Gmsh meshes." },
@@ -371,7 +371,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "papercraft",
         headline: "A local design canvas built in Rust and egui.",
-        about: "An open-source local design canvas and vector editor by slyim. Fast vector tools, artboards, SVG export, and Figma document import.",
+        about: "An open-source local design canvas and vector editor by slyim. Fast vector tools, artboards, SVG export, and Figma document import.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Local design canvas", text: "Intuitive vector drawing with bezier paths, shapes, and typography." },
             Feature { title: "Figma import", text: "Directly opens .fig files into native editable papercraft documents." },
@@ -383,7 +383,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "ferrite",
         headline: "Fast, lightweight text editor for Markdown and JSON.",
-        about: "A fast, lightweight text editor for Markdown, JSON, and more by OlaProeis. Built with pure Rust and egui with syntax highlighting, live preview, and vim modes.",
+        about: "A fast, lightweight text editor for Markdown, JSON, and more by OlaProeis. Built with pure Rust and egui with syntax highlighting, live preview, and vim modes.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Markdown with live preview", text: "Real-time side-by-side or tabbed markdown rendering with syntect highlighting." },
             Feature { title: "Lightweight & responsive", text: "Near-instant startup and minimal memory footprint on mobile devices." },
@@ -395,7 +395,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "pixelcraft",
         headline: "Fast, native pixel art editor and animator.",
-        about: "An open-source pixel art editor and animation studio by Asad. Built in Rust and egui with onion skinning, tilesets, color management, and Aseprite interchange.",
+        about: "An open-source pixel art editor and animation studio by Asad. Built in Rust and egui with onion skinning, tilesets, color management, and Aseprite interchange.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "Pixel art & animation", text: "Multi-layer editing, timeline animation, onion skinning, and playback." },
             Feature { title: "Tileset & tilemap tools", text: "Integrated tileset creation, auto-tiling, and tilemap export." },
@@ -408,7 +408,7 @@ pub static ABOUT: &[AppDetails] = &[
     AppDetails {
         id: "clothcraft",
         headline: "Native garment editor with CPU FEM drape simulation.",
-        about: "An open-source garment editor and drape simulator by erythrofr. Features 2D pattern authoring, 3D fitting, double-precision CPU FEM reference, VBD solver, and OGC contact detection.",
+        about: "An open-source garment editor and drape simulator by erythrofr. Features 2D pattern authoring, 3D fitting, double-precision CPU FEM reference, VBD solver, and OGC contact detection.\n\nAndroid build compiled and maintained by Mr-ALA (github.com/Mr-ALA/artcraft-android · mrala@duck.com) from upstream open-source code.",
         features: &[
             Feature { title: "2D Pattern Authoring", text: "Parametric drafting, seams, darts, and pattern import from SVG and DXF." },
             Feature { title: "3D Fitting & Drape", text: "Interactive 3D garment fitting on OBJ mannequins and animated avatars." },

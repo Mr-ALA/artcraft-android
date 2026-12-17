@@ -388,8 +388,9 @@ def main(argv):
     # of the APK.
     extra_jni = android_dir / "extra-jniLibs"
     legacy_packaging = extra_jni.is_dir() and any(extra_jni.rglob("*"))
+    version_name = version if str(version).endswith("-android") else f"{version}-android"
     (gradle_dir / "build.gradle").write_text(
-        build_gradle(android_meta["package"], min_sdk, target_sdk, code, version, legacy_packaging, root=root, compile_sdk=compile_sdk)
+        build_gradle(android_meta["package"], min_sdk, target_sdk, code, version_name, legacy_packaging, root=root, compile_sdk=compile_sdk)
     )
     (gradle_dir / "gradle.properties").write_text(GRADLE_PROPERTIES)
 
