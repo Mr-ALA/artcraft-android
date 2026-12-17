@@ -196,8 +196,9 @@ jobs:
           ARTCRAFT_KEYSTORE_PASSWORD: ${{ secrets.ARTCRAFT_KEYSTORE_PASSWORD }}
         run: |
           mkdir -p keystore keys
-          printf '%s' "$ARTCRAFT_KEYSTORE_BASE64" | tr -d '\r\n \t' | base64 -d > keystore/artcraft-release.jks
-          printf '%s\n' "${ARTCRAFT_KEYSTORE_PASSWORD//$'\r'/}" > keystore/.keystore-password
+          python3 -c "import base64, os; data = ''.join(os.environ['ARTCRAFT_KEYSTORE_BASE64'].split()); open('keystore/artcraft-release.jks','wb').write(base64.b64decode(data))"
+          printf '%s\n' "${ARTCRAFT_KEYSTORE_PASSWORD//$'\r'/}" | tr -d '\n' > keystore/.keystore-password
+          echo "" >> keystore/.keystore-password
           cp -f keystore/artcraft-release.jks keys/artcraft-builder.jks
           cp -f keystore/.keystore-password keys/.keystore-password
           chmod 700 keystore keys
