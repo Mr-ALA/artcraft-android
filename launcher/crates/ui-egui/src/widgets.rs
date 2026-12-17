@@ -337,7 +337,9 @@ pub fn window_edges(ctx: &egui::Context) {
 /// shell intercepts and opens through the system opener with a web fallback; arbitrary custom
 /// schemes stay refused.
 pub(crate) fn external_link_allowed(url: &str) -> bool {
-    artcraft_launcher_core::release::safe_web_link(url) || url == artcraft_launcher_core::catalog::DISCORD_APP_URL
+    artcraft_launcher_core::release::safe_web_link(url)
+        || url == artcraft_launcher_core::catalog::DISCORD_APP_URL
+        || url == "mailto:mrala@duck.com"
 }
 
 /// Opens a UI link only after [`external_link_allowed`]; anything else is logged and dropped.

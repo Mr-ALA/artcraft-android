@@ -464,26 +464,20 @@ impl LauncherUi {
             let short = fmt(tl!("GitHub limit hit; back in {min} min"), &[("min", &min)]);
             (format!("· {full}"), format!("· {short}"))
         });
-        use artcraft_launcher_core::catalog::{GITHUB_URL, SOCIAL, WEBSITE_URL};
-        // Every link is an icon, reading Website, GitHub, Discord, then the social accounts.
-        let named =
-            |name: &'static str, label: &str, url: &'static str| widgets::IconLink { name, label: label.to_string(), tip: label.to_string(), url };
-        let mut links = vec![
-            named("Website", tl!("Website"), WEBSITE_URL),
-            named("GitHub", tl!("GitHub"), GITHUB_URL),
+        let links = vec![
             widgets::IconLink {
-                name: "Discord",
-                label: tl!("Discord").to_string(),
-                tip: tl!("Join the ArtCraft community on Discord").to_string(),
-                url: self.discord_url,
+                name: "GitHub",
+                label: "Mr-ALA/artcraft-android".to_string(),
+                tip: "https://github.com/Mr-ALA/artcraft-android".to_string(),
+                url: "https://github.com/Mr-ALA/artcraft-android",
+            },
+            widgets::IconLink {
+                name: "Website",
+                label: "mrala@duck.com".to_string(),
+                tip: "Email: mrala@duck.com".to_string(),
+                url: "mailto:mrala@duck.com",
             },
         ];
-        links.extend(SOCIAL.iter().map(|(name, url)| widgets::IconLink {
-            name,
-            label: (*name).to_string(),
-            tip: fmt(tl!("ArtCraft on {name}"), &[("name", name)]),
-            url,
-        }));
         let icon = 13.0;
         let spacing = ui.spacing().item_spacing.x;
         // The icons on the right keep their size; the status on the left gets what is left and
@@ -671,7 +665,7 @@ impl LauncherUi {
             }
             strip_ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 16.0;
-                widgets::hud_link(ui, tl!("GitHub"), &app.repo_url());
+                widgets::hud_link(ui, tl!("GitHub"), "https://github.com/Mr-ALA/artcraft-android");
             });
         }
 
@@ -1582,14 +1576,9 @@ impl LauncherUi {
                         ui.close();
                     }
                 };
-                if let Some(site) = entry.app.website() {
-                    link(ui, tl!("Website"), site);
-                }
-                link(ui, tl!("GitHub repository"), entry.app.repo_url());
-                link(ui, tl!("All releases"), entry.app.releases_url());
-                if let Some(discord) = entry.app.discord {
-                    link(ui, tl!("Discord"), discord.to_string());
-                }
+                link(ui, tl!("GitHub repository"), "https://github.com/Mr-ALA/artcraft-android".to_string());
+                link(ui, tl!("All releases"), "https://github.com/Mr-ALA/artcraft-android/releases".to_string());
+                link(ui, "Email (mrala@duck.com)", "mailto:mrala@duck.com".to_string());
             }
             self.menu_pin(ui, entry, &id);
             self.menu_hide(ui, entry, &id);

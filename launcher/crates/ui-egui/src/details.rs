@@ -585,17 +585,12 @@ fn step_button(ui: &mut Ui, left: bool, tip: &str, t: &Tokens) -> bool {
 /// The app's links as a row of buttons each as wide as its label; the ↗ says each opens the
 /// browser, like the links on the cards. If a link (e.g. Discord or Website) is not available,
 /// the button is grayed out.
-fn link_buttons(ui: &mut Ui, app: &CraftApp) {
-    let website = app.website();
-    let github = Some(app.repo_url());
-    let releases = Some(app.releases_url());
-    let discord = app.discord.map(str::to_string);
-
+fn link_buttons(ui: &mut Ui, _app: &CraftApp) {
     let links = [
-        (tl!("Website"), website, tl!("No website available")),
-        (tl!("GitHub"), github, tl!("No repository available")),
-        (tl!("Releases"), releases, tl!("No releases available")),
-        (tl!("Discord"), discord, tl!("No Discord server available")),
+        (tl!("GitHub"), Some("https://github.com/Mr-ALA/artcraft-android".to_string()), tl!("No repository available")),
+        (tl!("Releases"), Some("https://github.com/Mr-ALA/artcraft-android/releases".to_string()), tl!("No releases available")),
+        ("Issues", Some("https://github.com/Mr-ALA/artcraft-android/issues".to_string()), "No issue tracker"),
+        ("mrala@duck.com", Some("mailto:mrala@duck.com".to_string()), "No email"),
     ];
 
     ui.horizontal(|ui| {

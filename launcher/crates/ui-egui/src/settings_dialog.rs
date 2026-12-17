@@ -103,13 +103,17 @@ impl LauncherUi {
 
     #[allow(clippy::unused_self)]
     fn settings_disclaimer(&self, ui: &mut Ui) {
-        ui.add(egui::Label::new(egui::RichText::new("You are using an unofficial android port of ArtCraft Launcher").heading()).wrap());
+        ui.add(egui::Label::new(egui::RichText::new("Unofficial Android Port — ArtCraft Launcher").heading()).wrap());
         ui.add_space(4.0);
-        ui.add(egui::Label::new("We are an independent group of people who love ArtCraft very much and want to make them available for android. We are not affiliated with, related to or endorsed by ArtCraft / Storytold and all our ports are completely unofficial").wrap());
+        ui.add(egui::Label::new("This Android distribution is maintained independently and is not affiliated with, related to, or endorsed by ArtCraft / Storytold. Upstream open-source credits are listed in the repository README.").wrap());
         ui.add_space(4.0);
-        ui.add(egui::Label::new("Please direct any bugs/issues related to Android porting to our GitHub. Do NOT go asking for help in the official ArtCraft discord server, Mailing list, or GitHub. They don't maintain mobile apps. Don't waste their time").wrap());
+        ui.add(egui::Label::new("Please send any bug reports, questions, or suggestions about this Android build to our repository or email — do not contact the official ArtCraft / Storytold channels.").wrap());
         ui.add_space(4.0);
-        ui.hyperlink_to("Source code: github.com/MostafaXS1/artcraft-android", "https://github.com/MostafaXS1/artcraft-android");
+        ui.horizontal_wrapped(|ui| {
+            ui.hyperlink_to("GitHub: github.com/Mr-ALA/artcraft-android", "https://github.com/Mr-ALA/artcraft-android");
+            ui.label("·");
+            ui.hyperlink_to("Email: mrala@duck.com", "mailto:mrala@duck.com");
+        });
         ui.add_space(8.0);
         ui.separator();
         ui.add_space(8.0);
@@ -343,29 +347,25 @@ impl LauncherUi {
         });
     }
 
-    /// Community links (Discord, website, GitHub and the social icons) opened through the safe
-    /// external-link path; it queues no app actions.
+    /// Repository, issue tracker and maintainer email links.
     fn settings_community(&mut self, ui: &mut Ui) {
         let t = Tokens::get(ui.ctx());
-        sheet::panel(ui, tl!("Community"), |ui| {
-            ui.label(RichText::new(tl!("Questions, ideas and news from the ArtCraft team")).color(t.muted));
+        sheet::panel(ui, tl!("Support & Feedback"), |ui| {
+            ui.label(RichText::new("Questions, bug reports, and suggestions for this Android build:").color(t.muted));
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| {
-                use artcraft_launcher_core::catalog::{GITHUB_URL, WEBSITE_URL};
-                if widgets::button(ui, tl!("Join the Discord"), Kind::Primary, 0.0).on_hover_text(self.discord_url).clicked() {
-                    widgets::open_external_link(ui.ctx(), self.discord_url);
+                const REPO_URL: &str = "https://github.com/Mr-ALA/artcraft-android";
+                const ISSUES_URL: &str = "https://github.com/Mr-ALA/artcraft-android/issues";
+                const EMAIL_URL: &str = "mailto:mrala@duck.com";
+                if widgets::button(ui, tl!("GitHub"), Kind::Primary, 0.0).on_hover_text(REPO_URL).clicked() {
+                    widgets::open_external_link(ui.ctx(), REPO_URL);
                 }
-                if widgets::button(ui, tl!("Website"), Kind::Secondary, 0.0).on_hover_text(WEBSITE_URL).clicked() {
-                    widgets::open_external_link(ui.ctx(), WEBSITE_URL);
+                if widgets::button(ui, "Issues / Suggestions", Kind::Secondary, 0.0).on_hover_text(ISSUES_URL).clicked() {
+                    widgets::open_external_link(ui.ctx(), ISSUES_URL);
                 }
-                if widgets::button(ui, tl!("GitHub"), Kind::Secondary, 0.0).on_hover_text(GITHUB_URL).clicked() {
-                    widgets::open_external_link(ui.ctx(), GITHUB_URL);
+                if widgets::button(ui, "mrala@duck.com", Kind::Secondary, 0.0).on_hover_text(EMAIL_URL).clicked() {
+                    widgets::open_external_link(ui.ctx(), EMAIL_URL);
                 }
-                // Wrap the social links as a group so their icons stay together.
-                let width = widgets::icon_links_width(artcraft_launcher_core::catalog::SOCIAL.len(), 16.0);
-                ui.allocate_ui_with_layout(vec2(width, theme::CONTROL_H), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                    widgets::social_icons(ui, 16.0);
-                });
             });
         });
     }

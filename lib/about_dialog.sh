@@ -24,12 +24,12 @@ DISCLAIMER_P1 = (
     "and all our ports are completely unofficial"
 )
 DISCLAIMER_P2 = (
-    "Please direct any bugs/issues related to Android porting to our GitHub. "
-    "Do NOT go asking for help in the official ArtCraft discord server, "
-    "Mailing list, or GitHub. They don't maintain mobile apps. Don't waste their time"
+    "Please direct any bugs, questions, or suggestions about this Android build to "
+    "github.com/Mr-ALA/artcraft-android or mrala@duck.com. Do NOT contact the official "
+    "ArtCraft / Storytold channels — they do not maintain this Android port."
 )
 DISCLAIMER_URL = "https://github.com/Mr-ALA/artcraft-android"
-DISCLAIMER_LINK_TEXT = "Source code: github.com/Mr-ALA/artcraft-android"
+DISCLAIMER_LINK_TEXT = "github.com/Mr-ALA/artcraft-android · mrala@duck.com"
 
 MARKER = "You are using an unofficial android port of"
 MARKER_P2 = "Do NOT go asking for help in the official ArtCraft discord server"
