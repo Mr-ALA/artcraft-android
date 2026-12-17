@@ -372,7 +372,9 @@ def main(argv):
     min_sdk = max(31, int(sdk.get("min_sdk_version", 31)))
     target_sdk = min(33, int(sdk.get("target_sdk_version", 33)))
     compile_sdk = int(sdk.get("compile_sdk_version", 34))
-    code = version_code(version)
+    import os
+    rev_env = int(os.environ.get("RELEASE_BUILD", "0") or "0")
+    code = version_code(version) + rev_env
 
     (android_dir / "AndroidManifest.xml").write_text(manifest_xml(android_meta))
 
@@ -388,7 +390,11 @@ def main(argv):
     # of the APK.
     extra_jni = android_dir / "extra-jniLibs"
     legacy_packaging = extra_jni.is_dir() and any(extra_jni.rglob("*"))
-    version_name = version if str(version).endswith("-android") else f"{version}-android"
+    base_ver = str(version)
+    if rev_env > 0:
+        version_name = f"{base_ver}-android.{rev_env}" if not base_ver.endswith("-android") else f"{base_ver}.{rev_env}"
+    else:
+        version_name = base_ver if base_ver.endswith("-android") else f"{base_ver}-android"
     (gradle_dir / "build.gradle").write_text(
         build_gradle(android_meta["package"], min_sdk, target_sdk, code, version_name, legacy_packaging, root=root, compile_sdk=compile_sdk)
     )

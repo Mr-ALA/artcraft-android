@@ -165,15 +165,18 @@ package_and_sign_apk() {
     fi
     echo "  -> Gradle JDK: $gradle_jdk"
 
-    local gradle_task gradle_variant final_apk
+    local gradle_task gradle_variant final_apk rev_suffix=""
+    if [[ "${RELEASE_BUILD:-0}" -gt 0 ]]; then
+        rev_suffix="-android.${RELEASE_BUILD}"
+    fi
     if [[ "$MODE" == "release" ]]; then
         gradle_task="assembleRelease"
         gradle_variant="release"
-        final_apk="$ROOT/output/$APP-$APP_VERSION.apk"
+        final_apk="$ROOT/output/$APP-$APP_VERSION${rev_suffix}.apk"
     else
         gradle_task="assembleDebug"
         gradle_variant="debug"
-        final_apk="$ROOT/output/$APP-$APP_VERSION-debug.apk"
+        final_apk="$ROOT/output/$APP-$APP_VERSION${rev_suffix}-debug.apk"
     fi
 
     echo "  -> packaging and signing with Gradle ($gradle_task)"
