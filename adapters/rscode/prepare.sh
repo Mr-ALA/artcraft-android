@@ -679,6 +679,8 @@ patch(sys.argv[4], [
      '    #[cfg(any(target_os = "linux", target_os = "android"))]\n    pub fn foreground_process(&self) -> Option<String> {'),
     ('    #[cfg(target_os = "linux")]\n    pub fn cwd(&self) -> Option<String> {',
      '    #[cfg(any(target_os = "linux", target_os = "android"))]\n    pub fn cwd(&self) -> Option<String> {'),
+    ('#[cfg(target_os = "linux")]\nfn foreground_process_name(cmdline: &[u8]) -> Option<String> {',
+     '#[cfg(any(target_os = "linux", target_os = "android"))]\nfn foreground_process_name(cmdline: &[u8]) -> Option<String> {'),
     # Android: the child is the Termux shim (bytes relayed to Termux's own pty, which handles
     # line discipline); the local pty must be raw so keys reach Termux immediately and are not
     # echoed twice (local kernel echo + remote readline echo).
