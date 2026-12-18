@@ -1,13 +1,17 @@
-# UNOFFICIAL ArtCraft Android
-
-### Join the unofficial [Artcraft Android discord](https://discord.gg/J8GhXx8tCD) server for updates. All android project maintainers are welcomed to join and apply for their own channel.
+# UNOFFICIAL ArtCraft Android (API 31+ / arm64-v8a / 120Hz)
 
 > [!NOTE]
-> **About this project:** We are an independent group of people who love ArtCraft very much and want to make these apps available on Android. We are not affiliated with, related to, or endorsed by ArtCraft / Storytold, and all our ports are completely unofficial.
+> **About this fork:** Independent Android 12 (API 31+) / HarmonyOS 4.3 `arm64-v8a` builds maintained by **Mr-ALA** ([github.com/Mr-ALA/artcraft-android](https://github.com/Mr-ALA/artcraft-android) · `mrala@duck.com`), based on [MostafaXS1/artcraft-android](https://github.com/MostafaXS1/artcraft-android) and upstream open-source [Storytold](https://github.com/storytold) repositories. Not affiliated with, related to, or endorsed by ArtCraft / Storytold — please direct Android issues or suggestions to [Mr-ALA/artcraft-android/issues](https://github.com/Mr-ALA/artcraft-android/issues) or `mrala@duck.com`.
+
+## Install & Auto-Update
+
+- **One-Click Obtainium (Launcher only, pre-filtered):** [Add ArtCraft Launcher to Obtainium](obtainium://add/%7B%22id%22%3A%22com.artcraft.launcher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FMr-ALA%2Fartcraft-android%22%2C%22author%22%3A%22Mr-ALA%22%2C%22name%22%3A%22ArtCraft%20Launcher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22Artcraft-launcher%5C%5C%5C%5C.apk%5C%22%7D%22%7D)
+  - If adding `https://github.com/Mr-ALA/artcraft-android` manually in Obtainium, set **Filter APKs by Regular Expression** to `Artcraft-launcher\.apk`.
+- **Direct Sideload (No Obtainium required):** Download `Artcraft-launcher.apk` from [**GitHub Releases**](https://github.com/Mr-ALA/artcraft-android/releases/latest) — the launcher includes a built-in self-updater (**Settings → Updates → Check for Launcher Update**) and installs/updates all suite apps directly.
 
 **The full ArtCraft PC experience, now on Android.**
 
-[**Download the apps**](https://github.com/MostafaXS1/artcraft-android/releases/) · [ArtCraft website](https://getartcraft.com/) · [Explore the apps](https://getartcraft.com/apps)
+[**Download the apps**](https://github.com/Mr-ALA/artcraft-android/releases/latest) · [Report Android Issues](https://github.com/Mr-ALA/artcraft-android/issues) · [Upstream ArtCraft](https://getartcraft.com/)
 
 ![ArtCraft Android](artcraft-android-1.png)
 
