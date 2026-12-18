@@ -232,6 +232,11 @@ impl Host for AndroidHost {
         // On Android, we don't quit programmatically; user swipes away the app
     }
 
+    fn check_launcher_update(&mut self) {
+        let bridge = self.bridge.clone();
+        std::thread::spawn(move || bridge.update_launcher());
+    }
+
     fn move_to_background(&mut self) {
         // Move task to background (like pressing Home button).
         // The bridge can be busy with an install; never block the UI thread on it.

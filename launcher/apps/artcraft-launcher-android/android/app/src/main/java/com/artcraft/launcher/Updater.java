@@ -75,7 +75,8 @@ final class Updater {
     /** The repository for launcher self-updates. */
     static final String LAUNCHER_REPO = "Mr-ALA/artcraft-android";
     private static final String LAUNCHER_API = "https://api.github.com/repos/" + LAUNCHER_REPO + "/releases?per_page=20";
-    private static final Pattern LAUNCHER_TAG_VERSION = Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-(\\d+))?$");
+    private static final Pattern LAUNCHER_TAG_VERSION = Pattern.compile("^(?:android-)?v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-(\\d+))?$");
+    private static final Pattern LAUNCHER_BODY_VERSION = Pattern.compile("Launcher\\s*\\(?v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-(\\d+))?");
     private static final Pattern NAME_VERSION = Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-(\\d+))?(?:-android)?");
     private static final String INSTALL_ACTION = "ai.storyteller.artcraftlauncher.APP_INSTALLED";
 
@@ -660,7 +661,15 @@ final class Updater {
                 continue;
             }
             String tag = rel.optString("tag_name");
+            String title = rel.optString("name", tag);
+            String notes = rel.optString("body", "");
             int[] v = parse(LAUNCHER_TAG_VERSION, tag);
+            if (v == null || (v[0] == 0 && v[1] <= 7)) {
+                int[] fromBody = parse(LAUNCHER_BODY_VERSION, title + "\n" + notes);
+                if (fromBody != null) {
+                    v = fromBody;
+                }
+            }
             if (v == null || compare(v, current) <= 0 || (best != null && compare(v, best.version) <= 0)) {
                 continue;
             }

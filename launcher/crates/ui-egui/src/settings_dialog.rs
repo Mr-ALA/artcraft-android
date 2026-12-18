@@ -131,9 +131,9 @@ impl LauncherUi {
             theme::COLUMN_GAP,
             |ui| {
                 let Ok(mut state) = state.try_borrow_mut() else { return };
-                let (this, _) = &mut *state;
+                let (this, host) = &mut *state;
                 this.settings_language(ui);
-                this.settings_updates(ui);
+                this.settings_updates(ui, &mut **host);
                 this.settings_appearance(ui);
             },
             |ui| {
@@ -187,7 +187,7 @@ impl LauncherUi {
     /// Update scheduling and opt-ins. Values are written live; enabling automatic updates while the
     /// backend manages apps runs a pass over pending updates at once. The automatic-update checkbox
     /// is hidden on hosts that cannot manage apps.
-    fn settings_updates(&mut self, ui: &mut Ui) {
+    fn settings_updates(&mut self, ui: &mut Ui, host: &mut dyn Host) {
         let launcher_id = artcraft_launcher_core::catalog::LAUNCHER_ID;
         self.request_versions(launcher_id);
         sheet::panel(ui, tl!("Updates"), |ui| {
@@ -217,6 +217,10 @@ impl LauncherUi {
                 self.version_combo(ui, launcher_id, &artcraft_launcher_core::catalog::LAUNCHER, 200.0, label);
             });
             self.launcher_version_notes(ui);
+            ui.add_space(6.0);
+            if widgets::button(ui, "Check for Launcher Update", Kind::Secondary, 0.0).clicked() {
+                host.check_launcher_update();
+            }
         });
     }
 

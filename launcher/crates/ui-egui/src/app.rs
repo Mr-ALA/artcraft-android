@@ -58,6 +58,7 @@ pub trait Host {
     fn reduce_motion(&self) -> bool {
         false
     }
+    fn check_launcher_update(&mut self) {}
     fn pick_folder(&mut self, _initial: Option<&str>) -> Option<String> {
         None
     }
