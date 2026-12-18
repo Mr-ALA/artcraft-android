@@ -1,0 +1,11 @@
+{
+  "apps": [
+    {
+      "id": "com.artcraft.launcher",
+      "url": "https://github.com/Mr-ALA/artcraft-android",
+      "author": "Mr-ALA",
+      "name": "ArtCraft Launcher",
+      "additionalSettings": "{\"apkFilterRegEx\":\"Artcraft-launcher\\\\.apk\"}"
+    }
+  ]
+}

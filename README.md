@@ -5,8 +5,13 @@
 
 ## Install & Auto-Update
 
-- **One-Click Obtainium (Launcher only, pre-filtered):** [Add ArtCraft Launcher to Obtainium](obtainium://add/%7B%22id%22%3A%22com.artcraft.launcher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FMr-ALA%2Fartcraft-android%22%2C%22author%22%3A%22Mr-ALA%22%2C%22name%22%3A%22ArtCraft%20Launcher%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22Artcraft-launcher%5C%5C%5C%5C.apk%5C%22%7D%22%7D)
-  - If adding `https://github.com/Mr-ALA/artcraft-android` manually in Obtainium, set **Filter APKs by Regular Expression** to `Artcraft-launcher\.apk`.
+- **Obtainium (Recommended):**
+  1. In Obtainium → **Add app** → **App source URL**, paste:
+     ```
+     https://github.com/Mr-ALA/artcraft-android
+     ```
+  2. Set **Filter APKs by Regular Expression** to `Artcraft-launcher\.apk` (so Obtainium only tracks the launcher, and the launcher handles all 40+ suite apps).
+  - *Alternative:* Download [`obtainium-launcher.json`](https://raw.githubusercontent.com/Mr-ALA/artcraft-android/main/obtainium-launcher.json) and import it via Obtainium → **Import/Export** → **Obtainium Import**.
 - **Direct Sideload (No Obtainium required):** Download `Artcraft-launcher.apk` from [**GitHub Releases**](https://github.com/Mr-ALA/artcraft-android/releases/latest) — the launcher includes a built-in self-updater (**Settings → Updates → Check for Launcher Update**) and installs/updates all suite apps directly.
 
 **The full ArtCraft PC experience, now on Android.**
