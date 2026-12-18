@@ -24,6 +24,7 @@ serde_json = { workspace = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
 android-activity = { version = "0.6", default-features = false, features = ["native-activity"] }
+rquickjs-sys = { version = "0.15", features = ["bindgen"] }
 # Rust `log` records go to logcat (tag = the crate name). Without this every `log::error!`
 # in the launcher and the SAF bridge vanished silently on device.
 android_logger = "0.15"
