@@ -288,8 +288,8 @@ jobs:
           for f in prev-apks/*.apk; do
             [ -f "$f" ] || continue
             base="$(basename "$f")"
-            app_prefix="${base%%-*}"
-            if ! ls release-apks/"${app_prefix}"-*.apk >/dev/null 2>&1 && [ ! -f "release-apks/$base" ]; then
+            app_prefix="$(echo "$base" | sed -E 's/-[0-9].*\.apk$//')"
+            if ! ls release-apks/"${app_prefix}"-[0-9]*.apk >/dev/null 2>&1 && [ ! -f "release-apks/$base" ]; then
               cp -f "$f" "release-apks/$base"
             fi
           done
