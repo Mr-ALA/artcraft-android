@@ -966,9 +966,9 @@ def patch_wgpu_registry(cargo_home: Path | None = None, app: str | None = None) 
             except Exception as error:
                 print(f"  -> best-effort step skipped: {error}")
 
-        # 4. Patch egui-winit 0.38 exhaustive WindowEvent matches for the builder winit's
-        # ImeResetCompleted variant (added by patch-winit-ime; upstream 0.38.0 predates it).
-        for p in base.glob("**/egui-winit-0.38.0/src/lib.rs"):
+        # 4. Patch egui-winit 0.38.x exhaustive WindowEvent matches for the builder winit's
+        # ImeResetCompleted variant (added by patch-winit-ime; upstream 0.38.x predates it).
+        for p in base.glob("**/egui-winit-0.38.*/src/lib.rs"):
             try:
                 p.chmod(stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
                 txt = p.read_text()
