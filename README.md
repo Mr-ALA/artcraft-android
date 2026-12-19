@@ -18,6 +18,8 @@
 
 [**Download the apps**](https://github.com/Mr-ALA/artcraft-android/releases/latest) · [Report Android Issues](https://github.com/Mr-ALA/artcraft-android/issues) · [Upstream ArtCraft](https://getartcraft.com/)
 
+See [APPS.md](APPS.md) for the full list of 47 apps, what they replace, and their features (EN / AR).
+
 ![ArtCraft Android](artcraft-android-1.png)
 
 ArtCraft Android brings the complete functionality of the ArtCraft PC applications to Android devices. The apps retain their PC capabilities while gaining native Android integrations for file access, touch input, keyboards, mice, trackpads, and other system features.
