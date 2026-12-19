@@ -234,6 +234,12 @@ patch('terminal/profiles.rs', [(
     '    if let Some(profile) = default_name.and_then(|name| profiles.iter().find(|profile| profile.name == name && !profile.auto_detected)) {',
 )])
 
+# terminal pty: foreground_process_name is gated on linux; enable on android too.
+patch('terminal/pty.rs', [(
+    '#[cfg(target_os = "linux")]\nfn foreground_process_name(',
+    '#[cfg(any(target_os = "linux", target_os = "android"))]\nfn foreground_process_name(',
+)])
+
 # Touch input: the terminal registers an input handler too, so a tap on it is recognised as a
 # text surface (summons the soft keyboard); the workbench input handler routes text to the
 # terminal while it has focus and reports the terminal bounds for it.
