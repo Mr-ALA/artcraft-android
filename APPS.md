@@ -7,7 +7,7 @@
 ## English
 
 **ArtCraft Launcher + 47 apps** (`1` Launcher + `17` Official / Core + `23` Community built in-tree + `7` External community pre-built APKs)  
-**Last updated:** `2026-12-19`  
+**Last updated:** `2026-12-19 ~20:13 +03:00`  
 **Source of truth:** `launcher/apps/artcraft-launcher-android/app-catalog.json` & `about.json`
 
 > **Note:**  
@@ -90,7 +90,7 @@
 ## العربية
 
 **مشغّل ArtCraft + 47 تطبيقًا** (`1` مشغّل + `17` تطبيقًا رسميًا / أساسيًا + `23` تطبيق مجتمع مدمج في البناء + `7` تطبيقات مجتمع خارجية بملفات APK جاهزة)  
-**آخر تحديث:** `2026-12-19`  
+**آخر تحديث:** `2026-12-19 ~20:13 +03:00`  
 **المصدر الأساسي:** `launcher/apps/artcraft-launcher-android/app-catalog.json` و`about.json`
 
 > **ملاحظة:**  
