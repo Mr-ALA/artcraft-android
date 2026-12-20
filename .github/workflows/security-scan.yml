@@ -1,5 +1,11 @@
 name: Security Vulnerability Scan
 
+# Gating policy:
+# - Blocking gates (fail workflow): codeql, gitleaks, trufflehog
+# - Advisory scans (continue-on-error / || true; SARIF/JSON uploaded for triage):
+#   cargo-audit, cargo-deny, semgrep, mobsfscan, trivy, zizmor, bandit, osv-scanner
+#   (Promote individual jobs to blocking after triaging baseline upstream advisories.)
+
 on:
   schedule:
     # Run every Monday at 04:00 UTC to detect newly disclosed CVEs
@@ -321,7 +327,6 @@ jobs:
 
       - name: Run Gitleaks Secret Scanner
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
-        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: true
@@ -339,7 +344,6 @@ jobs:
 
       - name: Run TruffleHog OSS
         uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
-        continue-on-error: true
         with:
           path: ./
           base: ${{ github.event.repository.default_branch || 'main' }}
