@@ -85,7 +85,7 @@ jobs:
           commit_msg = (os.environ.get("COMMIT_MSG") or "").strip()
           is_release = ref.startswith("refs/tags/")
 
-          # 1. Tag pushes (release tags) always build all 32 apps + launcher
+          # 1. Tag pushes (if re-enabled) build all 40 apps + launcher
           if ref.startswith("refs/tags/"):
               selected_apps = ALL_APPS
               has_apps = True

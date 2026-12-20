@@ -1,43 +1,38 @@
 # GitHub Actions CI/CD Workflow (`.github/workflows/build.yml`)
 
-This document details the architecture, design principles, caching strategy, security permissions, and execution lifecycle of the ArtCraft Android continuous integration and release pipeline.
+This document details the architecture, design principles, caching strategy, security permissions, and execution lifecycle of the ArtCraft Android continuous integration and release pipelines:
+
+- **Manual build & bundle workflow:** [`.github/workflows/build.yml`](../.github/workflows/build.yml) (`workflow_dispatch` only)
+- **Scheduled upstream sync & auto-release:** [`.github/workflows/upstream-sync.yml`](../.github/workflows/upstream-sync.yml) (`cron: '0 */12 * * *'` + `workflow_dispatch`)
 
 ---
 
 ## 1. Overview & Architecture
 
-The workflow automates building, testing, verifying, and publishing Android APKs for all 13 Storytold applications across an independent build matrix.
+The build matrix covers all **40 directly buildable applications** (`17` Official Storytold + `23` Community in-tree adapters) plus the **ArtCraft Launcher**. The **7 external community apps** (`keydeck`, `values`, `letters`, `procraft`, `capcraft`, `concat`, `shapecraft`) are fetched directly from their authors' own GitHub Releases as configured in `app-catalog.json`.
+
+> **Important distinction — Packaging checks vs. device testing:**  
+> CI validates APK **size (`>= 1 MB`)**, **ZIP integrity (`unzip -tq`)**, and **APK signature (`apksigner verify` inside `lib/packaging.sh`)**. A green CI run confirms a buildable, signed archive — it does **not** verify on-device installation, startup, SAF file access, or runtime behavior. See [`docs/testing.md`](testing.md) for manual device coverage.
 
 ```mermaid
 flowchart TD
-    Trigger([Push / Tag / Manual Dispatch]) --> Matrix[Matrix Jobs: 13 Parallel Runners]
+    Trigger(["Manual Dispatch (build.yml)"]) --> Matrix["Matrix Jobs: Up to 40 Apps + Launcher"]
+    SyncTrigger(["Schedule every 12h / Manual (upstream-sync.yml)"]) --> Detect["Check Upstream Releases vs Latest APK"]
+    Detect --> SyncMatrix["Matrix Jobs: Outdated / Requested Apps"]
     
     subgraph BuildJob ["build (matrix per app)"]
         SetupToolchain[Setup Python 3.12, Java 21, Rust ARM64, NDK]
         RestoreCaches[Restore Caches: Gradle, Cargo, sccache]
         ResolveSource[Resolve Source: Stable Tag vs. Main Branch]
-        CompileApp[Compile APK via build.sh / cargo-ndk]
-        VerifyAPK[Verify Integrity: Size &gt; 1MB + unzip -tq]
+        CompileApp[Compile & Sign APK via build.sh / cargo-ndk]
+        VerifyAPK["Verify Archive: Size >= 1MB + unzip -tq"]
         UploadAppArtifact[Upload per-app APK / Build Logs]
     end
 
     Matrix --> BuildJob
-    BuildJob --> BundleJob[bundle: Runs after all matrix jobs]
-
-    subgraph BundleJobRun ["bundle (all-apks)"]
-        DownloadAll[Download all *-apk artifacts]
-        PruneBad[Validate &amp; Prune invalid APKs]
-        UploadAllBundle[Upload artcraft-all-apks artifact]
-        TagCheck{Tag push e.g. v*?}
-        CreateRelease[Create GitHub Release with softprops/action-gh-release]
-    end
-
-    BundleJob --> DownloadAll
-    PruneBad --> UploadAllBundle
-    UploadAllBundle --> TagCheck
-    TagCheck -- Yes --> CreateRelease
-    TagCheck -- No --> Done([Complete])
-    CreateRelease --> Done
+    SyncMatrix --> CompileApp
+    BuildJob --> BundleJob["bundle (build.yml): artcraft-all-apks artifact"]
+    SyncMatrix --> PublishJob["publish (upstream-sync.yml): Carry forward unchanged APKs & create GitHub Release"]
 ```
 
 ---
@@ -45,27 +40,23 @@ flowchart TD
 ## 2. Triggers & Concurrency
 
 ### Triggers
-1. **Push to Branches (`branches: ['**']`):**
-   - **Default behavior:** Automatically builds all 40 applications and the ArtCraft Launcher.
-   - **Commit Message Directives:** You can selectively control which apps build by including tags in the commit message or description:
-     - `[build: wordcraft]` or `[ci: wordcraft]` — Builds only WordCraft.
-     - `[build: wordcraft, filmcraft]` — Builds WordCraft and FilmCraft.
-     - `[build: launcher]` — Builds only the ArtCraft Launcher.
-     - `[build: wordcraft, launcher]` — Builds WordCraft and the ArtCraft Launcher.
-     - `[skip ci]`, `[ci skip]`, or `[build: none]` — Skips all build matrix and packaging jobs completely.
-2. **Push to Tags (`tags: ['**']`):**
-   When pushing semantic release tags (e.g. `v1`, `v0.2.0`), triggers the full matrix build and publishes an official GitHub Release with all compiled APKs.
-3. **Manual Dispatch (`workflow_dispatch`):**
-   Allows manual runs from the GitHub Actions UI with custom parameters:
-   - `apps`: Specific apps to build (comma or space separated, e.g. `wordcraft, filmcraft`; or `all` to build everything).
+
+1. **`.github/workflows/build.yml` — Manual Dispatch Only (`workflow_dispatch`):**
+   Automatic `push` and `tags` triggers were removed (commit `63377ec`) to prevent noisy failure emails on unrelated commits. Run manually from the GitHub Actions UI with:
+   - `apps`: Specific apps to build (comma or space separated, e.g. `wordcraft, filmcraft`; or `all` to build all 40 targets).
    - `build_launcher`: Boolean checkbox to build the ArtCraft Launcher APK (default: `true`).
    - `mode`: `release` (default, optimized) or `debug` (faster build, larger binary).
    - `source_version`: `stable` (default, latest release tags) or `main` (bleeding-edge rolling upstream commits).
-   - `release_build`: Android release build number for repeat builds of the same version.
+   - `release_build`: Android release build number for repeat builds of the same version (`-android.<N>` suffix).
 
-### Execution Lifecycle
-A preliminary `prepare` job dynamically evaluates inputs and commit messages before spinning up build runners:
-1. `prepare`: Parses inputs or commit message directives, outputs a dynamic matrix JSON array (`apps`), `has_apps`, and `build_launcher`.
+2. **`.github/workflows/upstream-sync.yml` — Scheduled Auto-Sync & Auto-Release:**
+   - **Schedule:** `cron: '0 */12 * * *'` (every 12 hours UTC).
+   - **Manual Dispatch (`workflow_dispatch`):** `apps` (`auto` for outdated tracked apps, `all` for all 40, or comma-separated list) and `source_version` (`stable` or `main`).
+   - **Publishing behavior:** Carries forward unchanged APKs from the previous release, publishes a new GitHub Release when at least one new APK builds, and automatically opens a GitHub Issue if any matrix job fails.
+
+### Execution Lifecycle (`build.yml`)
+A preliminary `prepare` job dynamically parses manual dispatch inputs before spinning up build runners:
+1. `prepare`: Outputs a dynamic matrix JSON array (`apps`), `has_apps`, and `build_launcher`.
 2. `build`: Matrix jobs run only for the target apps selected by `prepare`.
 3. `build-launcher`: Runs only if requested (`build_launcher == 'true'`).
 4. `bundle`: Downloads and bundles all built APKs into `artcraft-all-apks`.
@@ -76,23 +67,16 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 ```
-If new commits are pushed to the same branch while a build is running, older pending runs are immediately cancelled. This prevents runner queue starvation and saves GitHub Actions minutes.
+In `build.yml`, starting a new run on the same ref cancels older in-progress runs to prevent runner queue starvation.
 
 ---
 
 ## 3. Permissions
 
-The workflow specifies two explicit permissions:
-```yaml
-permissions:
-  contents: write
-  actions: write
-```
-
-| Permission | Purpose |
-| :--- | :--- |
-| `contents: write` | Required to create GitHub Releases, tag releases, and attach compiled `.apk` files via `softprops/action-gh-release@v2`. |
-| `actions: write` | Required for GitHub Actions cache management (`actions/cache@v4`) and artifact handling. |
+| Workflow | Top-Level Permissions | Purpose |
+| :--- | :--- | :--- |
+| `build.yml` | `contents: read` | Read-only checkout; writes only workflow artifacts and caches (job-level permissions apply where needed). |
+| `upstream-sync.yml` | `contents: write`, `issues: write` | Creates GitHub Releases with compiled `.apk` assets and opens GitHub Issues if any scheduled build fails. |
 
 ---
 
