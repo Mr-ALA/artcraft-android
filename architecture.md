@@ -144,18 +144,18 @@ Notes:
 
 ## Supported Apps
 
-ArtCraft Android supports **46 applications** across the suite, categorized into:
+ArtCraft Android supports **47 applications** (plus the ArtCraft Launcher), categorized into:
 
-1. **Official Storytold Suite (16 apps):**
-   `photocraft`, `vectorcraft`, `filmcraft`, `lightcraft`, `pdfcraft`, `effectcraft`, `designcraft`, `figcraft`, `wordcraft`, `soundcraft`, `deckcraft`, `cadcraft`, `gridcraft`, `materialcraft`, `texturecraft`, `anicraft`.
-2. **Community Applications with In-Tree Adapters & Direct CI Builds (22 apps):**
-   `subcraft`, `solidcraft`, `bimcraft`, `capsulecraft`, `diagramcraft`, `earthcraft`, `humanmotioncraft`, `mapcraft`, `notecraft`, `paintcraft`, `picassosuite`, `prowave`, `rustgis`, `tracedraw`, `transit`, `coimanide`, `pcbcraft`, `fieldcraft`, `papercraft`, `ferrite`, `pixelcraft`, `clothcraft`.
-3. **Community Applications Tracked via Launcher Catalog (7 apps):**
+1. **Official Storytold Suite (17 apps):**
+   `photocraft`, `vectorcraft`, `filmcraft`, `lightcraft`, `pdfcraft`, `effectcraft`, `designcraft`, `figcraft`, `wordcraft`, `soundcraft`, `deckcraft`, `cadcraft`, `gridcraft`, `materialcraft`, `texturecraft`, `anicraft`, `notecraft`.
+2. **Community Applications with In-Tree Adapters & Direct CI Builds (23 apps):**
+   `subcraft`, `solidcraft`, `bimcraft`, `capsulecraft`, `diagramcraft`, `earthcraft`, `humanmotioncraft`, `mapcraft`, `paintcraft`, `picassosuite`, `prowave`, `rustgis`, `tracedraw`, `transit`, `coiman-tablet`, `coiman-mobile`, `rscode`, `pcbcraft`, `fieldcraft`, `papercraft`, `ferrite`, `pixelcraft`, `clothcraft`.
+3. **External Community Applications Tracked via Launcher Catalog (7 apps, pre-built APKs):**
    `keydeck`, `values`, `letters`, `procraft`, `capcraft`, `concat`, `shapecraft`.
 4. **ArtCraft Launcher (1 app):**
    `launcher` (`artcraft-launcher-android`).
 
-All 38 applications in groups 1 and 2 plus the ArtCraft Launcher are built via `build.sh` / `build-launcher.sh` and are verified in the CI matrix. For complete details, upstream links, and repository origins, see [`docs/ported-apps.md`](docs/ported-apps.md).
+All 40 applications in groups 1 and 2 plus the ArtCraft Launcher are built via `build.sh` / `build-launcher.sh` and tracked in `.github/workflows/build.yml` and `.github/workflows/upstream-sync.yml`. For the full catalog, see [`APPS.md`](APPS.md) and [`docs/ported-apps.md`](docs/ported-apps.md).
 
 ---
 

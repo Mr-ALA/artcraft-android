@@ -78,16 +78,16 @@ Video editing and timeline applications on mobile require extreme throughput tha
 - **Suite-Wide Integration:** Active across all video timeline and editing applications: **PicassoSuite** and **FilmCraft**.
 
 
-[**Download the latest APKs**](https://github.com/MostafaXS1/artcraft-android/releases/)
+[**Download the latest APKs**](https://github.com/Mr-ALA/artcraft-android/releases/latest)
 
 ## Built for Android Without Removing PC Functionality
 
 The ArtCraft applications originate from the official Storytold repositories and community creative suites. ArtCraft Android adds the Android launch environment, shared platform integrations, and app-specific adapters required to run them natively on Android.
 
-The ecosystem currently supports **46 applications**:
-- **16 Official Storytold Suite applications** (PhotoCraft, VectorCraft, FilmCraft, WordCraft, etc.)
-- **22 Community applications** with in-tree adapters and direct CI build targets (SubCraft, SolidCraft, Coiman IDE, Transit, ClothCraft, etc.)
-- **7 External community applications** indexed and tracked via the launcher catalog
+The ecosystem currently supports **47 applications** (plus the launcher):
+- **17 Official Storytold Suite applications** (PhotoCraft, VectorCraft, FilmCraft, WordCraft, NoteCraft, etc.)
+- **23 Community applications** with in-tree adapters and direct CI build targets (SubCraft, SolidCraft, Coiman IDE Tablet/Mobile, RSCode, Transit, ClothCraft, etc.) — **40 direct build targets total**
+- **7 External community applications** indexed and tracked via the launcher catalog (fetched as pre-built APKs from their authors' releases)
 - **ArtCraft Launcher:** A dedicated Android dashboard for installing, launching, and updating the suite
 
 The Android build process uses templates, adapters, vendored changes, and compatibility patches as needed. This keeps the Android integration organized and makes it easier to maintain across the app suite.
@@ -98,14 +98,14 @@ The ArtCraft Launcher (originally created by ArtCraft / Storytold, and adapted b
 
 - **Get Listed in the Launcher:** Community apps can be included in our Android launcher's catalog (`launcher/apps/artcraft-launcher-android/app-catalog.json`), allowing Android users to discover, install, and receive release updates for your APK directly.
 - **Porting Assistance:** You can take advantage of our shared Android integration components, Storage Access Framework (SAF) bridges, soft-keyboard IME handling, and touch/trackpad patches to adapt your desktop app for Android.
-- **How to Apply:** If you would like your app featured in our Android build of the launcher or want help porting it, **you must contact us on the unofficial [Artcraft Android Discord](https://discord.gg/J8GhXx8tCD)**. Project maintainers are also welcome to join and apply for their own dedicated channel. (For technical porting details, see the [CI & porting guide](docs/ci-workflow.md#9-adding-new-android-ports-to-the-build-system--ci)). Heads up, we will do a security audit to check for vulnerabilities before we add any app.
+- **How to Apply:** If you would like your app featured in this Android build of the launcher or want help porting it, open an issue at [Mr-ALA/artcraft-android/issues](https://github.com/Mr-ALA/artcraft-android/issues) or email `mrala@duck.com`. (For technical porting details, see the [CI & porting guide](docs/ci-workflow.md#9-adding-new-android-ports-to-the-build-system--ci)). Heads up, we will do a security audit to check for vulnerabilities before we add any app.
 
 ## Links
 
-- **Downloads:** [GitHub Releases](https://github.com/MostafaXS1/artcraft-android/releases/)
+- **Downloads:** [GitHub Releases](https://github.com/Mr-ALA/artcraft-android/releases/latest)
 - **ArtCraft website:** [getartcraft.com](https://getartcraft.com/)
 - **Explore the apps:** [getartcraft.com/apps](https://getartcraft.com/apps)
-- **Source code:** [ArtCraft Android repository](https://github.com/MostafaXS1/artcraft-android)
+- **Source code:** [ArtCraft Android repository](https://github.com/Mr-ALA/artcraft-android)
 - **FAQ:** [`docs/faq.md`](docs/faq.md)
 - **Ported Applications:** [`docs/ported-apps.md`](docs/ported-apps.md)
 - **Porting Guide & Processes:** [`docs/porting-guide.md`](docs/porting-guide.md)
@@ -156,7 +156,7 @@ Replace `-pdfcraft` with any supported application name.
 
 App names are passed as command-line flags, such as `-photocraft` or `-vectorcraft`. Below is the complete catalog of all 40 directly buildable applications:
 
-#### Official Storytold Suite (16 apps)
+#### Official Storytold Suite (17 apps)
 - **PhotoCraft** (`-photocraft`): Professional image editing and retouching
 - **VectorCraft** (`-vectorcraft`): Vector illustration and path design
 - **FilmCraft** (`-filmcraft`): Non-linear video editing, color grading & audio (MediaCodec accelerated)
@@ -173,8 +173,9 @@ App names are passed as command-line flags, such as `-photocraft` or `-vectorcra
 - **MaterialCraft** (`-materialcraft`): Procedural 3D material design and PBR textures
 - **TextureCraft** (`-texturecraft`): 3D model texture painting and surface sculpting
 - **AniCraft** (`-anicraft`): Frame-by-frame 2D animation and onion skinning
+- **NoteCraft** (`-notecraft`): Local-first notebooks and notes on local files
 
-#### Community Applications with In-Tree Adapters & CI Targets (24 apps)
+#### Community Applications with In-Tree Adapters & CI Targets (23 apps)
 - **SubCraft** (`-subcraft`): 3D texture painting directly on 3D models
 - **SolidCraft** (`-solidcraft`): Parametric 3D CAD modeling
 - **BIMCraft** (`-bimcraft`): Building Information Modeling (BIM) & architectural design
@@ -183,14 +184,15 @@ App names are passed as command-line flags, such as `-photocraft` or `-vectorcra
 - **EarthCraft** (`-earthcraft`): Interactive 3D globe explorer and geographic visualization
 - **HumanMotionCraft** (`-humanmotioncraft`): Humanoid character posing, skeletal kinematics & animation
 - **MapCraft** (`-mapcraft`): Brush-based 3D level editor and geometric environment design
-- **NoteCraft** (`-notecraft`): Local-first markdown notebooks and knowledge management
 - **PaintCraft** (`-paintcraft`): Painting, raster sketching and digital canvas illustration
 - **PicassoSuite** (`-picassosuite`): DaVinci Resolve-style video editing suite (MediaCodec accelerated)
 - **ProWave** (`-prowave`): Digital audio workstation (DAW), synthesizer & music production
 - **RustGIS** (`-rustgis`): Geospatial information systems (GIS) and map analysis
 - **TraceDraw** (`-tracedraw`): Vector illustration, bezier tracing and print design
 - **Transit** (`-transit`): Digital audio workstation for sequencing and arrangement
-- **Coiman IDE** (`-coimanide`): Code editor with language servers (LSP), Git and Termux bridge
+- **Coiman IDE Tablet** (`-coiman-tablet`): Code editor with language servers (LSP), Git and Termux bridge (tablet UI)
+- **Coiman IDE Mobile** (`-coiman-mobile`): Code editor with language servers (LSP), Git and Termux bridge (phone UI)
+- **RSCode** (`-rscode`): VS Code rebuilt in pure Rust (`gpui`)
 - **PCBCraft** (`-pcbcraft`): Printed circuit board design and layout
 - **FieldCraft** (`-fieldcraft`): Finite element analysis and physics simulation
 - **PaperCraft** (`-papercraft`): Local design canvas built in Rust and egui
