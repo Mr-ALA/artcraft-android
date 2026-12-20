@@ -190,19 +190,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Restore signing keystore
-        env:
-          ARTCRAFT_KEYSTORE_BASE64: ${{ secrets.ARTCRAFT_KEYSTORE_BASE64 }}
-          ARTCRAFT_KEYSTORE_PASSWORD: ${{ secrets.ARTCRAFT_KEYSTORE_PASSWORD }}
-        run: |
-          mkdir -p keystore keys
-          python3 -c "import base64, os; data = ''.join(os.environ['ARTCRAFT_KEYSTORE_BASE64'].split()); open('keystore/artcraft-release.jks','wb').write(base64.b64decode(data))"
-          printf '%s\n' "${ARTCRAFT_KEYSTORE_PASSWORD//$'\r'/}" | tr -d '\n' > keystore/.keystore-password
-          echo "" >> keystore/.keystore-password
-          cp -f keystore/artcraft-release.jks keys/artcraft-builder.jks
-          cp -f keystore/.keystore-password keys/.keystore-password
-          chmod 700 keystore keys
-          chmod 600 keystore/artcraft-release.jks keystore/.keystore-password keys/artcraft-builder.jks keys/.keystore-password
+      # The following step restores the signing keystore from secrets.
+      # It has been disabled to prevent upstream code from accessing release‑signing material.
+      # Re‑enable and restore the secrets only in a fully isolated, trusted CI environment.
 
       - name: Set up Python & Pillow
         uses: actions/setup-python@v5

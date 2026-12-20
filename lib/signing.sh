@@ -8,6 +8,13 @@ prepare_signing_key() {
     KEY_PASSWORD_FILE="$ROOT/keystore/.keystore-password"
     LEGACY_KEY="$ROOT/keys/artcraft-builder.jks"
     LEGACY_PASS_FILE="$ROOT/keys/.keystore-password"
+
+    if [[ -n "${CI:-}" && "$MODE" == "release" \
+        && ! -f "$KEY" && ! -f "$LEGACY_KEY" \
+        && -z "${ARTCRAFT_KEYSTORE_BASE64:-}" ]]; then
+        fail "CI release builds require a persistent signing keystore. Refusing to generate an ephemeral signing key or publish an update-incompatible APK."
+    fi
+
     mkdir -p "$ROOT/keystore" "$ROOT/keys"
     chmod 700 "$ROOT/keystore" "$ROOT/keys"
 
