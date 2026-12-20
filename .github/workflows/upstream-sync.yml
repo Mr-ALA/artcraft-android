@@ -190,9 +190,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # The following step restores the signing keystore from secrets.
-      # It has been disabled to prevent upstream code from accessing release‑signing material.
-      # Re‑enable and restore the secrets only in a fully isolated, trusted CI environment.
+      # Upstream builds run with zero signing secrets (ARTCRAFT_SKIP_SIGNING=1).
+      # Unsigned APKs are signed later in the isolated `publish` job with no source checkout.
 
       - name: Set up Python & Pillow
         uses: actions/setup-python@v5
@@ -211,9 +210,10 @@ jobs:
           rustup target add aarch64-linux-android
           cargo install cargo-ndk --locked
 
-      - name: Build ${{ matrix.app }}
+      - name: Build unsigned ${{ matrix.app }}
         env:
           CARGO_BUILD_JOBS: "4"
+          ARTCRAFT_SKIP_SIGNING: "1"
           SOURCE_VERSION: ${{ github.event.inputs.source_version || 'stable' }}
         run: |
           if [ "$SOURCE_VERSION" = "main" ] || [ "${{ matrix.app }}" = "filmcraft" ]; then
@@ -222,25 +222,27 @@ jobs:
             bash ./build.sh -${{ matrix.app }}
           fi
 
-      - name: Upload built APK artifact
+      - name: Upload unsigned APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: apk-${{ matrix.app }}
-          path: dist-apk/*.apk
+          name: unsigned-apk-${{ matrix.app }}
+          path: dist-apk/*-unsigned.apk
           if-no-files-found: error
 
   publish:
-    name: Publish Release & Report Any Failures
+    name: Isolated Sign & Publish Release
     needs: [detect, build]
     if: always() && needs.detect.outputs.has_apps == 'true'
     runs-on: ubuntu-latest
     steps:
-      - name: Download newly built APKs
+      # Intentionally NO actions/checkout and NO upstream source code in this job.
+      - name: Download unsigned APKs
         id: dl
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          path: new-apks
+          pattern: unsigned-apk-*
+          path: unsigned-apks
           merge-multiple: true
 
       - name: Open issue if any build failed
@@ -253,13 +255,68 @@ jobs:
         run: |
           gh issue create -R "$REPO" \
             --title "Upstream sync build had failures (${{ needs.detect.outputs.next_tag }})" \
-            --body "One or more app builds failed during automated sync (succeeded APKs were still published if any built).
+            --body "One or more app builds failed during automated sync (succeeded APKs were still signed and published if any built).
 
           **Target apps:** \`$APPS\`
           **Workflow run:** $RUN_URL
 
           ### Details
           ${{ needs.detect.outputs.changelog }}"
+
+      - name: Set up Java 21 for apksigner
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Sign & verify APKs in isolated environment
+        env:
+          ARTCRAFT_KEYSTORE_BASE64: ${{ secrets.ARTCRAFT_KEYSTORE_BASE64 }}
+          ARTCRAFT_KEYSTORE_PASSWORD: ${{ secrets.ARTCRAFT_KEYSTORE_PASSWORD }}
+          ARTCRAFT_KEY_ALIAS: ${{ secrets.ARTCRAFT_KEY_ALIAS || 'artcraftbuilder' }}
+        run: |
+          set -euo pipefail
+          mkdir -p new-apks
+          if ! ls unsigned-apks/*-unsigned.apk >/dev/null 2>&1; then
+            echo "No unsigned APKs were produced; skipping signing."
+            exit 0
+          fi
+          if [ -z "$ARTCRAFT_KEYSTORE_BASE64" ] || [ -z "$ARTCRAFT_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Persistent signing secrets (ARTCRAFT_KEYSTORE_BASE64 / ARTCRAFT_KEYSTORE_PASSWORD) are required."
+            exit 1
+          fi
+          BT_DIR="$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"/build-tools/* | sort -V | tail -n1)"
+          ZIPALIGN="$BT_DIR/zipalign"
+          APKSIGNER="$BT_DIR/apksigner"
+          mkdir -p signing
+          chmod 700 signing
+          python3 -c "import base64, os; data = ''.join(os.environ['ARTCRAFT_KEYSTORE_BASE64'].split()); open('signing/release.jks','wb').write(base64.b64decode(data))"
+          printf '%s' "${ARTCRAFT_KEYSTORE_PASSWORD//$'\r'/}" > signing/.pass
+          chmod 600 signing/release.jks signing/.pass
+          for unsigned in unsigned-apks/*-unsigned.apk; do
+            [ -f "$unsigned" ] || continue
+            base="$(basename "$unsigned" -unsigned.apk)"
+            aligned="signing/${base}-aligned.apk"
+            signed="new-apks/${base}.apk"
+            "$ZIPALIGN" -f -p 4 "$unsigned" "$aligned"
+            "$APKSIGNER" sign \
+              --ks signing/release.jks \
+              --ks-key-alias "$ARTCRAFT_KEY_ALIAS" \
+              --ks-pass "file:signing/.pass" \
+              --key-pass "file:signing/.pass" \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              --out "$signed" \
+              "$aligned"
+            "$APKSIGNER" verify --verbose "$signed" >/dev/null
+            rm -f "$aligned"
+            echo "Signed and verified: $signed"
+          done
+
+      - name: Scrub temporary signing material
+        if: always()
+        run: rm -rf signing
 
       - name: Carry forward unchanged APKs & publish release
         env:

@@ -169,17 +169,30 @@ package_and_sign_apk() {
     if [[ "${RELEASE_BUILD:-0}" -gt 0 ]]; then
         rev_suffix="-android.${RELEASE_BUILD}"
     fi
+    local skip_signing="${ARTCRAFT_SKIP_SIGNING:-0}"
     if [[ "$MODE" == "release" ]]; then
         gradle_task="assembleRelease"
         gradle_variant="release"
-        final_apk="$ROOT/output/$APP-$APP_VERSION${rev_suffix}.apk"
+        if [[ "$skip_signing" == "1" ]]; then
+            final_apk="$ROOT/output/$APP-$APP_VERSION${rev_suffix}-unsigned.apk"
+        else
+            final_apk="$ROOT/output/$APP-$APP_VERSION${rev_suffix}.apk"
+        fi
     else
         gradle_task="assembleDebug"
         gradle_variant="debug"
-        final_apk="$ROOT/output/$APP-$APP_VERSION${rev_suffix}-debug.apk"
+        if [[ "$skip_signing" == "1" ]]; then
+            final_apk="$ROOT/output/$APP-$APP_VERSION${rev_suffix}-debug-unsigned.apk"
+        else
+            final_apk="$ROOT/output/$APP-$APP_VERSION${rev_suffix}-debug.apk"
+        fi
     fi
 
-    echo "  -> packaging and signing with Gradle ($gradle_task)"
+    if [[ "$skip_signing" == "1" ]]; then
+        echo "  -> packaging unsigned APK with Gradle ($gradle_task)"
+    else
+        echo "  -> packaging and signing with Gradle ($gradle_task)"
+    fi
     local gradle_status=0
     local gradle_attempt=1
     while (( gradle_attempt <= 5 )); do
@@ -187,6 +200,7 @@ package_and_sign_apk() {
         (
             cd "$ANDROID_DIR/android" && \
             JAVA_HOME="$gradle_jdk" \
+            ARTCRAFT_SKIP_SIGNING="$skip_signing" \
             ARTCRAFT_KEYSTORE="$KEY" \
             ARTCRAFT_KEYSTORE_PASSWORD="$KEY_PASSWORD" \
             ARTCRAFT_KEY_ALIAS="$KEY_ALIAS" \
@@ -208,7 +222,12 @@ package_and_sign_apk() {
 
     local apk_dir="$ANDROID_DIR/android/build/outputs/apk/$gradle_variant"
     local built_apk
-    built_apk="$(find "$apk_dir" -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' 2>/dev/null | head -n1)"
+    if [[ "$skip_signing" == "1" ]]; then
+        built_apk="$(find "$apk_dir" -maxdepth 1 -type f -name '*-unsigned.apk' 2>/dev/null | head -n1)"
+        [[ -n "$built_apk" && -f "$built_apk" ]] || built_apk="$(find "$apk_dir" -maxdepth 1 -type f -name '*.apk' 2>/dev/null | head -n1)"
+    else
+        built_apk="$(find "$apk_dir" -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' 2>/dev/null | head -n1)"
+    fi
     [[ -n "$built_apk" && -f "$built_apk" ]] || {
         echo "Expected a Gradle APK under $apk_dir" >&2
         echo "Searching generated artifacts:" >&2
@@ -220,9 +239,14 @@ package_and_sign_apk() {
     local dist_apk="$ROOT/dist-apk/$(basename "$final_apk")"
     cp -f "$final_apk" "${dist_apk}.tmp" && mv -f "${dist_apk}.tmp" "$dist_apk"
 
-    say 7 "Verifying the Android file bridge and signature in the built APK..."
-    verify_apk_signature "$final_apk"
-    verify_android_bridge "$APP" "$built_apk"
+    if [[ "$skip_signing" == "1" ]]; then
+        say 7 "Verifying the Android file bridge in the unsigned APK (signing deferred)..."
+        verify_android_bridge "$APP" "$built_apk"
+    else
+        say 7 "Verifying the Android file bridge and signature in the built APK..."
+        verify_apk_signature "$final_apk"
+        verify_android_bridge "$APP" "$built_apk"
+    fi
 
     say 8 "Build succeeded."
     echo "App: $TITLE"

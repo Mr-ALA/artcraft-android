@@ -3,6 +3,14 @@
 # Extracted from lib/build-common.sh as part of modularization (issue #73).
 
 prepare_signing_key() {
+    if [[ "${ARTCRAFT_SKIP_SIGNING:-0}" == "1" ]]; then
+        say 5 "Skipping signing (ARTCRAFT_SKIP_SIGNING=1); will produce unsigned APK for isolated signing job..."
+        KEY=""
+        KEY_PASSWORD=""
+        KEY_ALIAS=""
+        return 0
+    fi
+
     say 5 "Preparing persistent release signing key..."
     KEY="$ROOT/keystore/artcraft-release.jks"
     KEY_PASSWORD_FILE="$ROOT/keystore/.keystore-password"

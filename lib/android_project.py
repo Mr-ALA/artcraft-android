@@ -272,45 +272,51 @@ android {{
 
     signingConfigs {{
         builder {{
-            def keystore = System.getenv('ARTCRAFT_KEYSTORE')
-            def pass = System.getenv('ARTCRAFT_KEYSTORE_PASSWORD')
-            def alias = System.getenv('ARTCRAFT_KEY_ALIAS') ?: 'artcraftbuilder'
-            def keyPass = System.getenv('ARTCRAFT_KEY_PASSWORD') ?: pass
-            def rootDir = {fallback_root}
-            if ((keystore == null || !file(keystore).exists()) && rootDir != null) {{
-                def releaseKeystore = file(rootDir + '/keystore/artcraft-release.jks')
-                def fallback = releaseKeystore.exists() ? releaseKeystore : file(rootDir + '/keys/artcraft-builder.jks')
-                if (fallback.exists()) {{
-                    keystore = fallback.absolutePath
-                    def passFile = file(rootDir + (releaseKeystore.exists() ? '/keystore/.keystore-password' : '/keys/.keystore-password'))
-                    if (!passFile.exists()) {{
-                        passFile = file(rootDir + '/keys/.keystore-password')
-                    }}
-                    if (pass == null && passFile.exists()) {{
-                        pass = passFile.text.trim()
-                        keyPass = pass
+            if (System.getenv('ARTCRAFT_SKIP_SIGNING') != '1') {{
+                def keystore = System.getenv('ARTCRAFT_KEYSTORE')
+                def pass = System.getenv('ARTCRAFT_KEYSTORE_PASSWORD')
+                def alias = System.getenv('ARTCRAFT_KEY_ALIAS') ?: 'artcraftbuilder'
+                def keyPass = System.getenv('ARTCRAFT_KEY_PASSWORD') ?: pass
+                def rootDir = {fallback_root}
+                if ((keystore == null || !file(keystore).exists()) && rootDir != null) {{
+                    def releaseKeystore = file(rootDir + '/keystore/artcraft-release.jks')
+                    def fallback = releaseKeystore.exists() ? releaseKeystore : file(rootDir + '/keys/artcraft-builder.jks')
+                    if (fallback.exists()) {{
+                        keystore = fallback.absolutePath
+                        def passFile = file(rootDir + (releaseKeystore.exists() ? '/keystore/.keystore-password' : '/keys/.keystore-password'))
+                        if (!passFile.exists()) {{
+                            passFile = file(rootDir + '/keys/.keystore-password')
+                        }}
+                        if (pass == null && passFile.exists()) {{
+                            pass = passFile.text.trim()
+                            keyPass = pass
+                        }}
                     }}
                 }}
-            }}
-            if (keystore != null && file(keystore).exists()) {{
-                storeFile file(keystore)
-                storePassword pass ?: 'android'
-                keyAlias alias
-                keyPassword keyPass ?: pass ?: 'android'
-                v1SigningEnabled true
-                v2SigningEnabled true
-                enableV3Signing true
-                enableV4Signing true
+                if (keystore != null && file(keystore).exists()) {{
+                    storeFile file(keystore)
+                    storePassword pass ?: 'android'
+                    keyAlias alias
+                    keyPassword keyPass ?: pass ?: 'android'
+                    v1SigningEnabled true
+                    v2SigningEnabled true
+                    enableV3Signing true
+                    enableV4Signing true
+                }}
             }}
         }}
     }}
 
     buildTypes {{
         release {{
-            signingConfig signingConfigs.builder
+            if (System.getenv('ARTCRAFT_SKIP_SIGNING') != '1') {{
+                signingConfig signingConfigs.builder
+            }}
         }}
         debug {{
-            signingConfig signingConfigs.builder
+            if (System.getenv('ARTCRAFT_SKIP_SIGNING') != '1') {{
+                signingConfig signingConfigs.builder
+            }}
         }}
     }}
 
