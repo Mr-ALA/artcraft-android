@@ -80,3 +80,6 @@ launcher/**/.gradle/
 launcher/**/.cxx/
 launcher/**/local.properties
 launcher/**/jniLibs/
+
+# Local session handoff state (never committed)
+STATE.md
