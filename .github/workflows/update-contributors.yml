@@ -1,9 +1,8 @@
 name: Update Contributor Credits
 
 on:
-  schedule:
-    # Run daily at 03:00 UTC (after upstream's scheduled release runs finish)
-    - cron: '0 3 * * *'
+  # Disabled daily schedule: main is branch-protected (requires Gitleaks + TruffleHog checks),
+  # so direct bot pushes fail with GH006. Run manually via workflow_dispatch when needed.
   workflow_dispatch:
 
 permissions:
