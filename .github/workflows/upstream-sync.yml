@@ -291,7 +291,8 @@ jobs:
           mkdir -p signing
           chmod 700 signing
           python3 -c "import base64, os; data = ''.join(os.environ['ARTCRAFT_KEYSTORE_BASE64'].split()); open('signing/release.jks','wb').write(base64.b64decode(data))"
-          printf '%s' "${ARTCRAFT_KEYSTORE_PASSWORD//$'\r'/}" > signing/.pass
+          KEY_ALIAS="$(printf '%s' "$ARTCRAFT_KEY_ALIAS" | tr -d '\r\n ')"
+          printf '%s' "$ARTCRAFT_KEYSTORE_PASSWORD" | tr -d '\r\n' > signing/.pass
           chmod 600 signing/release.jks signing/.pass
           for unsigned in unsigned-apks/*-unsigned.apk; do
             [ -f "$unsigned" ] || continue
@@ -301,7 +302,7 @@ jobs:
             "$ZIPALIGN" -f -p 4 "$unsigned" "$aligned"
             "$APKSIGNER" sign \
               --ks signing/release.jks \
-              --ks-key-alias "$ARTCRAFT_KEY_ALIAS" \
+              --ks-key-alias "$KEY_ALIAS" \
               --ks-pass "file:signing/.pass" \
               --key-pass "file:signing/.pass" \
               --v1-signing-enabled true \
