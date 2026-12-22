@@ -48,6 +48,14 @@ embed_craft_assets() {
         export CRAFT_I18N_DIR="$craft_i18n_dir"
         echo "  -> embedding the craft-i18n catalogs"
     fi
+    if [[ "$APP" == "filmcraft" && -d "$ROOT/$SRC/crates/ui-egui/src/i18n" ]]; then
+        if [[ -f "$craft_i18n_dir/locales/ar/filmcraft.tsv" ]]; then
+            cp -f "$craft_i18n_dir/locales/ar/filmcraft.tsv" "$ROOT/$SRC/crates/ui-egui/src/i18n/ar.tsv"
+            echo "  -> copied Arabic UI catalog (craft-i18n/locales/ar/filmcraft.tsv -> crates/ui-egui/src/i18n/ar.tsv)"
+        elif [[ ! -f "$ROOT/$SRC/crates/ui-egui/src/i18n/ar.tsv" ]]; then
+            printf '# Arabic (ar) catalog placeholder\n' > "$ROOT/$SRC/crates/ui-egui/src/i18n/ar.tsv"
+        fi
+    fi
 
     # PdfCraft OCR models
     if [[ "$APP" == "pdfcraft" ]]; then
