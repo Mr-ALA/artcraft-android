@@ -216,7 +216,9 @@ jobs:
           ARTCRAFT_SKIP_SIGNING: "1"
           SOURCE_VERSION: ${{ github.event.inputs.source_version || 'stable' }}
         run: |
-          if [ "$SOURCE_VERSION" = "main" ] || [ "${{ matrix.app }}" = "filmcraft" ]; then
+          if [ "${{ matrix.app }}" = "filmcraft" ]; then
+            RELEASE_BUILD=1 bash ./build.sh -${{ matrix.app }} -main
+          elif [ "$SOURCE_VERSION" = "main" ]; then
             bash ./build.sh -${{ matrix.app }} -main
           else
             bash ./build.sh -${{ matrix.app }}

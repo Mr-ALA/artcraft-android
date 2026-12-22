@@ -1883,74 +1883,43 @@ elif app == "filmcraft":
         fixed.append("crates/text/src/fonts.rs (lazy Arabic system font fallback)")
 
     # 0b. Wire Arabic UI language (العربية / ar) from craft-i18n into Edit ▸ Language
-    #     and install Android system Arabic UI fonts so menus/labels render connected glyphs.
+    #     for FilmCraft main (craft-i18n data-driven LANGUAGES / EMBEDDED / LANGUAGE_IDS).
     if fix(
         "crates/ui-egui/src/i18n.rs",
-        '    Tr,\n}\n',
-        '    Tr,\n    Ar,\n}\n',
+        '    ("tr", "Türkçe"),\n',
+        '    ("tr", "Türkçe"),\n    ("ar", "العربية"),\n',
     ):
-        fixed.append("crates/ui-egui/src/i18n.rs (Language::Ar variant)")
+        fixed.append("crates/ui-egui/src/i18n.rs (LANGUAGES ar)")
     if fix(
         "crates/ui-egui/src/i18n.rs",
-        'static TURKISH: OnceLock<Catalog> = OnceLock::new();\n',
-        'static TURKISH: OnceLock<Catalog> = OnceLock::new();\nstatic ARABIC: OnceLock<Catalog> = OnceLock::new();\n',
+        '    ("tr", "", include_str!("i18n/tr.tsv")),\n',
+        '    ("tr", "", include_str!("i18n/tr.tsv")),\n    ("ar", "", include_str!("i18n/ar.tsv")),\n',
     ):
-        fixed.append("crates/ui-egui/src/i18n.rs (ARABIC catalog static)")
+        fixed.append("crates/ui-egui/src/i18n.rs (EMBEDDED ar.tsv)")
     if fix(
         "crates/ui-egui/src/i18n.rs",
-        '    pub const ALL: [Self; 17] = [\n',
-        '    pub const ALL: [Self; 18] = [\n',
+        '    } else {\n'
+        '        fonts.install(ctx);\n'
+        '        crate::appearance::covers_language(ctx, wanted_code)\n'
+        '    };\n',
+        '    } else if wanted_code == "ar" {\n'
+        '        fonts.install(ctx);\n'
+        '        crate::appearance::covers_language(ctx, wanted_code)\n'
+        '            || [\n'
+        '                "/system/fonts/NotoSansArabic-Regular.ttf",\n'
+        '                "/system/fonts/NotoSansArabicUI-Regular.ttf",\n'
+        '                "/system/fonts/NotoNaskhArabic-Regular.ttf",\n'
+        '                "/system/fonts/NotoNaskhArabicUI-Regular.ttf",\n'
+        '                "/product/fonts/NotoSansArabic-Regular.ttf",\n'
+        '            ]\n'
+        '            .iter()\n'
+        '            .any(|p| std::path::Path::new(p).exists())\n'
+        '    } else {\n'
+        '        fonts.install(ctx);\n'
+        '        crate::appearance::covers_language(ctx, wanted_code)\n'
+        '    };\n',
     ):
-        fixed.append("crates/ui-egui/src/i18n.rs (ALL count 18)")
-    if fix(
-        "crates/ui-egui/src/i18n.rs",
-        '        Self::Bs,\n    ];\n',
-        '        Self::Bs,\n        Self::Ar,\n    ];\n',
-    ):
-        fixed.append("crates/ui-egui/src/i18n.rs (ALL includes Ar)")
-    if fix(
-        "crates/ui-egui/src/i18n.rs",
-        '            Self::Tr => "tr",\n        }\n    }\n\n    pub fn name',
-        '            Self::Tr => "tr",\n            Self::Ar => "ar",\n        }\n    }\n\n    pub fn name',
-    ):
-        fixed.append("crates/ui-egui/src/i18n.rs (bcp47 ar)")
-    if fix(
-        "crates/ui-egui/src/i18n.rs",
-        '            Self::Tr => "Türkçe",\n        }\n    }\n',
-        '            Self::Tr => "Türkçe",\n            Self::Ar => "العربية",\n        }\n    }\n',
-    ):
-        fixed.append("crates/ui-egui/src/i18n.rs (name العربية)")
-    if fix(
-        "crates/ui-egui/src/i18n.rs",
-        '            "tr" => Some(Self::Tr),\n            _ => None,\n',
-        '            "tr" => Some(Self::Tr),\n            "ar" => Some(Self::Ar),\n            _ => None,\n',
-    ):
-        fixed.append("crates/ui-egui/src/i18n.rs (parse ar)")
-    if fix(
-        "crates/ui-egui/src/i18n.rs",
-        '        const PRIMARY: [(&str, Language); 17] = [\n',
-        '        const PRIMARY: [(&str, Language); 18] = [\n',
-    ):
-        fixed.append("crates/ui-egui/src/i18n.rs (PRIMARY count 18)")
-    if fix(
-        "crates/ui-egui/src/i18n.rs",
-        '            ("tr", Language::Tr),\n        ];\n',
-        '            ("tr", Language::Tr),\n            ("ar", Language::Ar),\n        ];\n',
-    ):
-        fixed.append("crates/ui-egui/src/i18n.rs (PRIMARY ar)")
-    if fix(
-        "crates/ui-egui/src/i18n.rs",
-        '            Self::Tr => "tr",\n        }\n    }\n\n    /// The language\'s catalog',
-        '            Self::Tr => "tr",\n            Self::Ar => "ar",\n        }\n    }\n\n    /// The language\'s catalog',
-    ):
-        fixed.append("crates/ui-egui/src/i18n.rs (code ar)")
-    if fix(
-        "crates/ui-egui/src/i18n.rs",
-        '            Self::Tr => Some(TURKISH.get_or_init(|| Catalog::parse(include_str!("i18n/tr.tsv")))),\n',
-        '            Self::Tr => Some(TURKISH.get_or_init(|| Catalog::parse(include_str!("i18n/tr.tsv")))),\n'
-        '            Self::Ar => Some(ARABIC.get_or_init(|| Catalog::parse(include_str!("i18n/ar.tsv")))),\n',
-    ):
-        fixed.append("crates/ui-egui/src/i18n.rs (catalog ar.tsv)")
+        fixed.append("crates/ui-egui/src/i18n.rs (apply_language Android Arabic font check)")
 
     if fix(
         "crates/ui-egui/src/menus.rs",
@@ -1961,55 +1930,11 @@ elif app == "filmcraft":
         fixed.append("crates/ui-egui/src/menus.rs (Edit > Language > العربية)")
     if fix(
         "crates/ui-egui/src/menus.rs",
-        '            | "app.language.turkish"\n',
-        '            | "app.language.turkish"\n'
-        '            | "app.language.arabic"\n',
+        '    ("app.language.turkish", "tr"),\n',
+        '    ("app.language.turkish", "tr"),\n'
+        '    ("app.language.arabic", "ar"),\n',
     ):
-        fixed.append("crates/ui-egui/src/menus.rs (handle app.language.arabic)")
-    if fix(
-        "crates/ui-egui/src/menus.rs",
-        '            "app.language.turkish" => crate::i18n::Language::Tr,\n',
-        '            "app.language.turkish" => crate::i18n::Language::Tr,\n'
-        '            "app.language.arabic" => crate::i18n::Language::Ar,\n',
-    ):
-        fixed.append("crates/ui-egui/src/menus.rs (map app.language.arabic)")
-    if fix(
-        "crates/ui-egui/src/menus.rs",
-        '            "app.language.turkish" => it.checked = Some(app.ui.language == crate::i18n::Language::Tr),\n',
-        '            "app.language.turkish" => it.checked = Some(app.ui.language == crate::i18n::Language::Tr),\n'
-        '            "app.language.arabic" => it.checked = Some(app.ui.language == crate::i18n::Language::Ar),\n',
-    ):
-        fixed.append("crates/ui-egui/src/menus.rs (check app.language.arabic)")
-
-    if fix(
-        "crates/ui-egui/src/cjk.rs",
-        '    install_thai(fonts);\n}\n',
-        '    install_thai(fonts);\n    install_arabic(fonts);\n}\n\n'
-        'fn install_arabic(fonts: &mut FontDefinitions) {\n'
-        '    const CANDIDATES: &[&str] = &[\n'
-        '        "/system/fonts/NotoSansArabic-Regular.ttf",\n'
-        '        "/system/fonts/NotoSansArabicUI-Regular.ttf",\n'
-        '        "/system/fonts/NotoNaskhArabic-Regular.ttf",\n'
-        '        "/system/fonts/NotoNaskhArabicUI-Regular.ttf",\n'
-        '        "/product/fonts/NotoSansArabic-Regular.ttf",\n'
-        '        "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",\n'
-        '        "/usr/share/fonts/noto/NotoSansArabic-Regular.ttf",\n'
-        '    ];\n'
-        '    for path in CANDIDATES {\n'
-        '        if let Ok(bytes) = std::fs::read(path) {\n'
-        '            let name = "system-arabic".to_string();\n'
-        '            fonts.font_data.insert(name.clone(), Arc::new(FontData::from_owned(bytes)));\n'
-        '            for stack in fonts.families.values_mut() {\n'
-        '                if !stack.contains(&name) {\n'
-        '                    stack.push(name.clone());\n'
-        '                }\n'
-        '            }\n'
-        '            break;\n'
-        '        }\n'
-        '    }\n'
-        '}\n',
-    ):
-        fixed.append("crates/ui-egui/src/cjk.rs (install_arabic UI font fallback)")
+        fixed.append("crates/ui-egui/src/menus.rs (LANGUAGE_IDS ar)")
 
     # 0. Allow unsafe code in workspace for hardware surface interop.
     if fix(
