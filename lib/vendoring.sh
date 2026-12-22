@@ -14,13 +14,13 @@ vendor_dependencies() {
     elif [[ "$APP" == "ferrite" ]]; then
         rm -rf "$src_dir/vendor/egui-winit"
         cp -a "$ROOT/vendor/egui-winit-0.34" "$src_dir/vendor/egui-winit"
-    elif [[ "$APP" == "solidcraft" || "$APP" == "pcbcraft" || "$APP" == "fieldcraft" || "$APP" == "rustgis" || "$APP" == "coiman-mobile" || "$APP" == "designcraft" || "$APP" == "effectcraft" ]]; then
+    elif [[ "$APP" == "solidcraft" || "$APP" == "pcbcraft" || "$APP" == "fieldcraft" || "$APP" == "rustgis" || "$APP" == "coiman-mobile" || "$APP" == "designcraft" || "$APP" == "effectcraft" || "$APP" == "filmcraft" ]]; then
         echo "Skipping builder egui-winit copy for $APP (preserving the upstream egui fork)"
     else
         rm -rf "$src_dir/vendor/egui-winit"
         cp -a "$ROOT/vendor/egui-winit" "$src_dir/vendor/egui-winit"
     fi
-    if [[ "$APP" == "solidcraft" || "$APP" == "pcbcraft" || "$APP" == "fieldcraft" || "$APP" == "rustgis" || "$APP" == "coiman-mobile" || "$APP" == "designcraft" || "$APP" == "effectcraft" ]]; then
+    if [[ "$APP" == "solidcraft" || "$APP" == "pcbcraft" || "$APP" == "fieldcraft" || "$APP" == "rustgis" || "$APP" == "coiman-mobile" || "$APP" == "designcraft" || "$APP" == "effectcraft" || "$APP" == "filmcraft" ]]; then
         echo "Skipping egui patching for $APP (preserving the upstream egui fork)"
     else
         python3 "$ROOT/lib/cargo_patches.py" patch-crates-io "$src_dir/Cargo.toml" egui-winit auto "https://github.com/storytold/egui.git"
@@ -149,7 +149,7 @@ PY
         local wgpu_target="$src_dir/vendor/egui/crates/egui-wgpu"
         [[ -d "$wgpu_target" ]] || wgpu_target="$src_dir/vendor/egui-wgpu"
         python3 "$ROOT/lib/cargo_patches.py" patch-egui-wgpu-surface "$wgpu_target"
-    elif [[ "$APP" == "solidcraft" || "$APP" == "fieldcraft" || "$APP" == "pcbcraft" || "$APP" == "ferrite" || "$APP" == "rustgis" || "$APP" == "vectorcraft" || "$APP" == "cadcraft" || "$APP" == "designcraft" || "$APP" == "effectcraft" || "$APP" == "wordcraft" || "$APP" == "photocraft" || "$APP" == "materialcraft" || "$APP" == "coiman-mobile" ]]; then
+    elif [[ "$APP" == "solidcraft" || "$APP" == "fieldcraft" || "$APP" == "pcbcraft" || "$APP" == "ferrite" || "$APP" == "rustgis" || "$APP" == "vectorcraft" || "$APP" == "cadcraft" || "$APP" == "designcraft" || "$APP" == "effectcraft" || "$APP" == "filmcraft" || "$APP" == "wordcraft" || "$APP" == "photocraft" || "$APP" == "materialcraft" || "$APP" == "coiman-mobile" ]]; then
         # These apps pin egui-wgpu and egui-winit to the storytold/egui fork at the same rev as eframe.
         # Replacing either with the builder copy breaks when that fork's APIs move ahead.
         echo "Skipping builder egui-wgpu copy for $APP (preserving the upstream egui fork)"
@@ -162,7 +162,7 @@ PY
         cp -a "$ROOT/vendor/egui-wgpu" "$src_dir/vendor/egui-wgpu"
     fi
 
-    if [[ "$APP" != "solidcraft" && "$APP" != "fieldcraft" && "$APP" != "pcbcraft" && "$APP" != "ferrite" && "$APP" != "rustgis" && "$APP" != "vectorcraft" && "$APP" != "cadcraft" && "$APP" != "designcraft" && "$APP" != "effectcraft" && "$APP" != "wordcraft" && "$APP" != "photocraft" && "$APP" != "materialcraft" && "$APP" != "coiman-mobile" ]]; then
+    if [[ "$APP" != "solidcraft" && "$APP" != "fieldcraft" && "$APP" != "pcbcraft" && "$APP" != "ferrite" && "$APP" != "rustgis" && "$APP" != "vectorcraft" && "$APP" != "cadcraft" && "$APP" != "designcraft" && "$APP" != "effectcraft" && "$APP" != "filmcraft" && "$APP" != "wordcraft" && "$APP" != "photocraft" && "$APP" != "materialcraft" && "$APP" != "coiman-mobile" ]]; then
         python3 "$ROOT/lib/cargo_patches.py" patch-crates-io "$src_dir/Cargo.toml" egui-wgpu "vendor/egui-wgpu" "https://github.com/storytold/egui.git"
     fi
 
@@ -191,7 +191,7 @@ PY
     python3 "$ROOT/lib/cargo_patches.py" ensure-workspace-deps "$src_dir" "$APP"
 
     # Keep the upstream egui fork/revision, but expose the Android handles its apps initialize.
-    if [[ "$APP" == "designcraft" || "$APP" == "effectcraft" ]]; then
+    if [[ "$APP" == "designcraft" || "$APP" == "effectcraft" || "$APP" == "filmcraft" ]]; then
         echo "Adding the Android activity bridge to the pinned egui-winit fork for $APP..."
         cargo metadata --format-version 1 --manifest-path "$src_dir/Cargo.toml" \
             | python3 "$ROOT/lib/cargo_patches.py" patch-pinned-egui-winit-android-activity "$src_dir"
