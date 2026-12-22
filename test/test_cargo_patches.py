@@ -72,6 +72,77 @@ class TestCargoPatches(unittest.TestCase):
             doc2 = tomllib.loads(cargo_toml.read_text())
             self.assertEqual(doc2["patch"]["crates-io"]["egui-winit"]["path"], "vendor/egui-winit")
 
+    def _workspace_with_egui_winit_patch(self, src, patch_spec):
+        cargo_toml = src / "Cargo.toml"
+        cargo_toml.write_text(
+            '[workspace]\nmembers = ["apps/*"]\n\n'
+            '[workspace.dependencies]\negui = "0.37"\n\n'
+            f"[patch.crates-io]\n{patch_spec}\n"
+        )
+        return cargo_toml
+
+    def _run_ensure_workspace_dependencies(self, src, app):
+        result = subprocess.run(
+            [sys.executable, str(PATCHES_SCRIPT), "ensure-workspace-deps", str(src), app],
+            capture_output=True,
+            text=True,
+            shell=False,
+        )  # nosec B603 -- trusted local tool, argv list, no shell
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_ensure_workspace_dependencies_uses_pinned_fork_without_vendor(self):
+        url = "https://github.com/storytold/egui.git"
+        revisions = {
+            "designcraft": "327a96f97134fe6b677b902a02534d4583043c4c",
+            "effectcraft": "dab3e05b3ee4636814834c5d846e12ebcf133dc6",
+        }
+        for app, revision in revisions.items():
+            with self.subTest(app=app), tempfile.TemporaryDirectory() as tmp_dir:
+                src = Path(tmp_dir)
+                cargo_toml = self._workspace_with_egui_winit_patch(
+                    src,
+                    f'egui-winit = {{ git = "{url}", rev = "{revision}" }}',
+                )
+                self._run_ensure_workspace_dependencies(src, app)
+
+                dependencies = tomllib.loads(cargo_toml.read_text())["workspace"]["dependencies"]
+                self.assertEqual(
+                    dependencies["egui-winit"],
+                    {"git": url, "rev": revision},
+                )
+                first_result = cargo_toml.read_text()
+                self._run_ensure_workspace_dependencies(src, app)
+                self.assertEqual(cargo_toml.read_text(), first_result)
+
+    def test_ensure_workspace_dependencies_prefers_vendored_copy(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            src = Path(tmp_dir)
+            (src / "vendor" / "egui-winit").mkdir(parents=True)
+            cargo_toml = self._workspace_with_egui_winit_patch(
+                src,
+                'egui-winit = { git = "https://github.com/storytold/egui.git", rev = "deadbeef" }',
+            )
+
+            self._run_ensure_workspace_dependencies(src, "designcraft")
+
+            dependencies = tomllib.loads(cargo_toml.read_text())["workspace"]["dependencies"]
+            self.assertEqual(dependencies["egui-winit"], {"path": "vendor/egui-winit"})
+
+    def test_ensure_workspace_dependencies_skips_unpinned_fork(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            src = Path(tmp_dir)
+            cargo_toml = self._workspace_with_egui_winit_patch(
+                src,
+                'egui-winit = { git = "https://github.com/storytold/egui.git", branch = "main" }',
+            )
+            original = cargo_toml.read_text()
+
+            self._run_ensure_workspace_dependencies(src, "designcraft")
+
+            self.assertEqual(cargo_toml.read_text(), original)
+            dependencies = tomllib.loads(original)["workspace"]["dependencies"]
+            self.assertNotIn("egui-winit", dependencies)
+
     def test_patch_egui_dock(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             src = Path(tmp_dir)

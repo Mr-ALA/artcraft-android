@@ -9,6 +9,7 @@ Extracted from lib/build-common.sh as part of modularization (issue #73).
 """
 
 from pathlib import Path
+import json
 import os
 import re
 import stat
@@ -347,14 +348,37 @@ def ensure_workspace_dependencies(src: Path, app: str) -> None:
         if re.search(rf"^\s*{re.escape(key)}\s*=", section, flags=re.M):
             continue
         relpath = next((p for p in relpaths if (src / p).is_dir()), None)
-        if not relpath:
+        if relpath:
+            dep_spec = f'{{ path = "{relpath}" }}'
+        elif key == "egui-winit":
+            # Some upstream egui forks are deliberately not copied into vendor/ so
+            # their pinned Git revision is preserved. The generated Android crate
+            # still inherits egui-winit, so mirror the workspace's existing crates.io
+            # patch source when no local vendored copy is available.
+            try:
+                patch_spec = tomllib.loads(text).get("patch", {}).get("crates-io", {}).get(key)
+            except tomllib.TOMLDecodeError:
+                patch_spec = None
+            if not (
+                isinstance(patch_spec, dict)
+                and isinstance(patch_spec.get("git"), str)
+                and patch_spec["git"]
+                and isinstance(patch_spec.get("rev"), str)
+                and patch_spec["rev"]
+            ):
+                continue
+            dep_spec = (
+                f'{{ git = {json.dumps(patch_spec["git"])}, '
+                f'rev = {json.dumps(patch_spec["rev"])} }}'
+            )
+        else:
             continue
         marker = "[workspace.dependencies]\n"
         idx = text.find(marker)
         if idx >= 0:
             text = (
                 text[: idx + len(marker)]
-                + f'{key} = {{ path = "{relpath}" }}\n'
+                + f"{key} = {dep_spec}\n"
                 + text[idx + len(marker) :]
             )
             (src / "Cargo.toml").write_text(text)
