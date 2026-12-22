@@ -143,6 +143,9 @@ pub struct Settings {
     /// Whether the user has acknowledged the unofficial port disclaimer on first launch.
     #[serde(default)]
     pub disclaimer_acknowledged: bool,
+    /// Whether to open the Settings dialog automatically when the launcher starts.
+    #[serde(default)]
+    pub open_settings_on_start: bool,
 }
 
 impl Settings {
@@ -297,6 +300,7 @@ impl Default for Settings {
             suite_collapsed: false,
             community_collapsed: false,
             disclaimer_acknowledged: false,
+            open_settings_on_start: false,
         }
     }
 }

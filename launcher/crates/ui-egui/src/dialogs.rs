@@ -15,8 +15,11 @@ impl LauncherUi {
     /// so a smaller prompt cannot inherit a taller one's last size, and closing (button, Escape or
     /// a click outside) discards the dialog.
     pub(crate) fn dialogs(&mut self, ctx: &egui::Context, host: &mut dyn Host) {
-        if self.dialog.is_none() && is_first_run("launcher") {
-            self.dialog = Some(Dialog::Settings);
+        if !self.startup_settings_checked {
+            self.startup_settings_checked = true;
+            if self.dialog.is_none() && self.settings.open_settings_on_start {
+                self.dialog = Some(Dialog::Settings);
+            }
         }
         let Some(mut dialog) = self.dialog.clone() else {
             self.alert_popup(ctx);

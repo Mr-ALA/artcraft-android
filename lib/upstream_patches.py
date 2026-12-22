@@ -1830,6 +1830,58 @@ elif app == "effectcraft":
             print(f"  Note: could not add ureq to {title}'s {engine_toml} ({err}); the Android model download will not build")
 
 elif app == "filmcraft":
+    # 0a. PoC Arabic support for FilmCraft's text engine (harfrust + unicode-bidi already built in):
+    #     1) Scan Android system & user font folders so NotoSansArabic / NotoNaskhArabic are discovered.
+    #     2) Lazily load discovered Arabic system faces inside fallback_for() so Arabic captions/titles
+    #        render shaped and right-to-left without forcing the user to manually pick an Arabic font.
+    if fix(
+        "crates/text/src/fonts.rs",
+        '        } else if cfg!(unix) && !cfg!(target_arch = "wasm32") {\n'
+        '            dirs.extend(["/usr/share/fonts", "/usr/local/share/fonts"].map(Into::into));\n',
+        '        } else if cfg!(unix) && !cfg!(target_arch = "wasm32") {\n'
+        '            dirs.extend(["/usr/share/fonts", "/usr/local/share/fonts", "/system/fonts", "/product/fonts", "/storage/emulated/0/Fonts", "/sdcard/Fonts"].map(Into::into));\n',
+    ) or fix(
+        "crates/text/src/fonts.rs",
+        '        } else if cfg!(unix) && !cfg!(target_arch = "wasm32") {\n'
+        '            dirs.extend(["/usr/share/fonts", "/usr/local/share/fonts"].map(PathBuf::from));\n',
+        '        } else if cfg!(unix) && !cfg!(target_arch = "wasm32") {\n'
+        '            dirs.extend(["/usr/share/fonts", "/usr/local/share/fonts", "/system/fonts", "/product/fonts", "/storage/emulated/0/Fonts", "/sdcard/Fonts"].map(PathBuf::from));\n',
+    ):
+        fixed.append("crates/text/src/fonts.rs (Android system/user font directories for Arabic)")
+
+    if fix(
+        "crates/text/src/fonts.rs",
+        '    for f in faces.iter().filter(|f| f.info.origin != "bundled" && f.bytes.get().is_some()) {\n'
+        '        if f.has_char(c) {\n'
+        '            return f.id;\n'
+        '        }\n'
+        '    }\n',
+        '    for f in faces.iter().filter(|f| f.info.origin != "bundled" && f.bytes.get().is_some()) {\n'
+        '        if f.has_char(c) {\n'
+        '            return f.id;\n'
+        '        }\n'
+        '    }\n'
+        '    if matches!(c, \'\\u{0600}\'..=\'\\u{06FF}\' | \'\\u{0750}\'..=\'\\u{077F}\' | \'\\u{08A0}\'..=\'\\u{08FF}\' | \'\\u{FB50}\'..=\'\\u{FDFF}\' | \'\\u{FE70}\'..=\'\\u{FEFF}\') {\n'
+        '        let mut arabic: Vec<&Arc<Face>> = faces\n'
+        '            .iter()\n'
+        '            .filter(|f| {\n'
+        '                let fam = f.info.family.to_ascii_lowercase();\n'
+        '                f.info.origin != "bundled" && (fam.contains("arabic") || fam.contains("naskh"))\n'
+        '            })\n'
+        '            .collect();\n'
+        '        arabic.sort_by_key(|f| {\n'
+        '            let fam = f.info.family.to_ascii_lowercase();\n'
+        '            (fam.contains("ui"), !fam.contains("sans"), f.info.italic != p.info.italic, f.info.weight.abs_diff(p.info.weight))\n'
+        '        });\n'
+        '        for f in arabic {\n'
+        '            if f.has_char(c) {\n'
+        '                return f.id;\n'
+        '            }\n'
+        '        }\n'
+        '    }\n',
+    ):
+        fixed.append("crates/text/src/fonts.rs (lazy Arabic system font fallback)")
+
     # 0. Allow unsafe code in workspace for hardware surface interop.
     if fix(
         "Cargo.toml",

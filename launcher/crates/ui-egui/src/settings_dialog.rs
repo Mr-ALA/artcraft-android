@@ -218,8 +218,10 @@ impl LauncherUi {
             });
             self.launcher_version_notes(ui);
             ui.add_space(6.0);
-            if widgets::button(ui, "Check for Launcher Update", Kind::Secondary, 0.0).clicked() {
+            if widgets::button(ui, "Check for Updates (Apps & Launcher)", Kind::Secondary, 0.0).clicked() {
+                self.check_now_from_ui();
                 host.check_launcher_update();
+                self.toast_from_ui("Checking for app and launcher updates…", false);
             }
         });
     }
@@ -381,6 +383,7 @@ impl LauncherUi {
                 widgets::cells(ui, &mut theme_choice, &ThemeChoice::ALL.map(|c| (c, Cell { label: c.label(), tip: c.label(), count: None })));
             });
             ui.checkbox(&mut self.settings.hide_community_apps, tl!("Hide community apps"));
+            ui.checkbox(&mut self.settings.open_settings_on_start, "Open Settings when launcher starts");
         });
         self.settings.theme = theme_choice;
     }

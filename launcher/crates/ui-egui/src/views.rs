@@ -189,7 +189,8 @@ pub fn is_suite_app(id: &str) -> bool {
 
 impl LauncherUi {
     /// The header bar; with a custom or macOS title bar it is also the window's title bar.
-    pub(crate) fn header(&mut self, ui: &mut Ui, bar: TitleBar) {
+    pub(crate) fn header(&mut self, ui: &mut Ui, host: &mut dyn crate::app::Host) {
+        let bar = host.title_bar();
         let t = Tokens::get(ui.ctx());
         let h = HEADER_H;
         if bar != TitleBar::Native {
@@ -206,6 +207,16 @@ impl LauncherUi {
                 }
                 if widgets::nav_icon(ui, widgets::Glyph::Settings, tl!("Settings"), h, false).clicked() {
                     self.dialog = Some(Dialog::Settings);
+                }
+                ui.add_space(8.0);
+                let check_label = if self.checking { tl!("Checking…") } else { "Check for Updates" };
+                if widgets::button(ui, check_label, Kind::Secondary, 0.0)
+                    .on_hover_text("Check for updates for all apps and the launcher itself")
+                    .clicked()
+                {
+                    self.check_now_from_ui();
+                    host.check_launcher_update();
+                    self.toast_from_ui("Checking for app and launcher updates…", false);
                 }
                 // The controls reserve their actual widths before the secondary text gets space.
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {

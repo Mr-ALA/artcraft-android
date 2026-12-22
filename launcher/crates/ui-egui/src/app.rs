@@ -183,6 +183,8 @@ pub struct LauncherUi {
     started: bool,
     /// Whether the initial CheckForUpdates has been sent (to avoid duplicate with scheduled check).
     initial_check_sent: bool,
+    /// Whether the optional open-Settings-on-start preference has been applied this session.
+    pub(crate) startup_settings_checked: bool,
     applied_theme: Option<theme::ThemeChoice>,
     /// The OS asks for fewer animations: what the host last said, and the context's time to ask
     /// it again at.
@@ -294,6 +296,7 @@ impl LauncherUi {
             pictures: std::collections::HashMap::new(),
             started: false,
             initial_check_sent: false,
+            startup_settings_checked: false,
             applied_theme: None,
             reduce_motion: false,
             motion_recheck: 0.0,
@@ -883,7 +886,7 @@ impl LauncherUi {
             .frame(egui::Frame::new().fill(tokens.bg))
             .exact_size(crate::views::HEADER_H)
             .resizable(false)
-            .show(ui, |ui| self.header(ui, host.title_bar()));
+            .show(ui, |ui| self.header(ui, host));
         egui::Panel::bottom("footer")
             .frame(egui::Frame::new().fill(tokens.bg).inner_margin(egui::Margin::symmetric(20, 0)))
             .exact_size(crate::views::FOOTER_H)
