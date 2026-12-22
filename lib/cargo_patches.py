@@ -385,6 +385,124 @@ def ensure_workspace_dependencies(src: Path, app: str) -> None:
             print(f"  Added {key} to [workspace.dependencies]")
 
 
+ANDROID_ACTIVITY_BRIDGE = """\
+//! Raw Android Activity and JavaVM handles shared with the app shell.
+//!
+//! The handles are owned by android-activity; this module only publishes and reads them.
+#![cfg(target_os = "android")]
+
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+static ACTIVITY: AtomicUsize = AtomicUsize::new(0);
+static VM: AtomicUsize = AtomicUsize::new(0);
+
+pub fn set_activity(activity_as_ptr: *mut std::ffi::c_void) {
+    ACTIVITY.store(activity_as_ptr as usize, Ordering::Release);
+}
+
+pub fn set_vm(vm_as_ptr: *mut std::ffi::c_void) {
+    VM.store(vm_as_ptr as usize, Ordering::Release);
+}
+
+pub fn activity_raw() -> Option<*mut std::ffi::c_void> {
+    let ptr = ACTIVITY.load(Ordering::Acquire);
+    (ptr != 0).then_some(ptr as *mut std::ffi::c_void)
+}
+
+pub fn vm_raw() -> Option<*mut std::ffi::c_void> {
+    let ptr = VM.load(Ordering::Acquire);
+    (ptr != 0).then_some(ptr as *mut std::ffi::c_void)
+}
+"""
+
+
+def patch_pinned_egui_winit_android_activity(src: Path, metadata: dict) -> None:
+    """Expose the Android Activity/VM bridge without replacing the pinned egui-winit fork."""
+    root_manifest = src / "Cargo.toml"
+    if not root_manifest.is_file():
+        raise SystemExit(f"Missing workspace manifest: {root_manifest}")
+
+    try:
+        patch_spec = tomllib.loads(root_manifest.read_text()).get("patch", {}).get("crates-io", {}).get("egui-winit")
+    except tomllib.TOMLDecodeError as error:
+        raise SystemExit(f"Invalid workspace manifest {root_manifest}: {error}") from error
+    if not isinstance(patch_spec, dict) or not patch_spec.get("git") or not patch_spec.get("rev"):
+        raise SystemExit("Expected egui-winit to be pinned by git URL and revision in [patch.crates-io]")
+
+    expected_url = (
+        str(patch_spec["git"])
+        .removeprefix("git+")
+        .split("?", 1)[0]
+        .removesuffix(".git")
+        .rstrip("/")
+        .lower()
+    )
+    expected_rev = str(patch_spec["rev"])
+    packages = metadata.get("packages", []) if isinstance(metadata, dict) else []
+    matches = []
+    for package in packages:
+        if not isinstance(package, dict) or package.get("name") != "egui-winit":
+            continue
+        source = package.get("source")
+        if not isinstance(source, str) or expected_rev not in source:
+            continue
+        source_url = (
+            source.removeprefix("git+")
+            .split("?", 1)[0]
+            .removesuffix(".git")
+            .rstrip("/")
+            .lower()
+        )
+        if source_url == expected_url:
+            matches.append(package)
+    if len(matches) != 1:
+        raise SystemExit(
+            f"Expected one egui-winit package for {patch_spec['git']} at revision {expected_rev}; "
+            f"Cargo metadata returned {len(matches)}"
+        )
+
+    manifest_path = matches[0].get("manifest_path")
+    if not isinstance(manifest_path, str) or not manifest_path:
+        raise SystemExit("Cargo metadata returned an egui-winit package without a manifest path")
+    package_manifest = Path(manifest_path)
+    if not package_manifest.is_file():
+        raise SystemExit(f"Cargo metadata returned a missing egui-winit manifest: {package_manifest}")
+    try:
+        package_name = tomllib.loads(package_manifest.read_text()).get("package", {}).get("name")
+    except tomllib.TOMLDecodeError as error:
+        raise SystemExit(f"Invalid egui-winit manifest {package_manifest}: {error}") from error
+    if package_name != "egui-winit":
+        raise SystemExit(f"Cargo metadata path is not an egui-winit crate: {package_manifest}")
+
+    crate_dir = package_manifest.parent
+    lib_rs = crate_dir / "src" / "lib.rs"
+    bridge_rs = crate_dir / "src" / "android_activity.rs"
+    if not lib_rs.is_file():
+        raise SystemExit(f"Missing egui-winit library source: {lib_rs}")
+
+    lib_text = lib_rs.read_text()
+    has_public_module = re.search(r"(?m)^[ \t]*pub[ \t]+mod[ \t]+android_activity[ \t]*;[ \t]*$", lib_text)
+    if not has_public_module and re.search(r"(?m)^[ \t]*mod[ \t]+android_activity[ \t]*;[ \t]*$", lib_text):
+        raise SystemExit(f"egui-winit has a private android_activity module declaration: {lib_rs}")
+    needs_module = not has_public_module
+    if needs_module and "mod window_settings;\n" not in lib_text:
+        raise SystemExit(f"Unsupported egui-winit module layout; no window_settings anchor in {lib_rs}")
+
+    if bridge_rs.is_file():
+        bridge_text = bridge_rs.read_text()
+        if "pub fn set_activity" not in bridge_text or "pub fn set_vm" not in bridge_text:
+            raise SystemExit(f"Existing Android activity module lacks required setters: {bridge_rs}")
+    else:
+        bridge_rs.write_text(ANDROID_ACTIVITY_BRIDGE)
+
+    if needs_module:
+        anchor = "mod window_settings;\n"
+        addition = '#[cfg(target_os = "android")]\npub mod android_activity;\n'
+        lib_rs.write_text(lib_text.replace(anchor, anchor + addition, 1))
+
+    print(f"  Added Android activity bridge to pinned egui-winit at {crate_dir}")
+
+
 def strip_winit_wayland(src: Path) -> None:
     """Empty desktop wayland features from vendor/winit to avoid fontconfig conflicts."""
     winit_toml = src / "vendor" / "winit" / "Cargo.toml"
@@ -1109,6 +1227,7 @@ def main(argv: list[str] | None = None) -> None:
             "  patch-subcraft-accesskit <src_root>\n"
             "  patch-egui-wgpu-surface <wgpu_target_dir>\n"
             "  ensure-workspace-deps <src_root> <app>\n"
+            "  patch-pinned-egui-winit-android-activity <src_root> (Cargo metadata JSON on stdin)\n"
             "  strip-winit-wayland <src_root>\n"
             "  patch-wgpu-registry [cargo_home]\n"
             "  install-updater <source> <target> <version> <api_url> <page_url>\n"
@@ -1151,6 +1270,14 @@ def main(argv: list[str] | None = None) -> None:
         if len(argv) < 3:
             raise SystemExit("Usage: ensure-workspace-deps <src_root> <app>")
         ensure_workspace_dependencies(Path(argv[1]), argv[2])
+    elif cmd == "patch-pinned-egui-winit-android-activity":
+        if len(argv) < 2:
+            raise SystemExit("Usage: patch-pinned-egui-winit-android-activity <src_root>")
+        try:
+            metadata = json.load(sys.stdin)
+        except json.JSONDecodeError as error:
+            raise SystemExit(f"Expected Cargo metadata JSON on stdin: {error}") from error
+        patch_pinned_egui_winit_android_activity(Path(argv[1]), metadata)
     elif cmd == "strip-winit-wayland":
         if len(argv) < 2:
             raise SystemExit("Usage: strip-winit-wayland <src_root>")

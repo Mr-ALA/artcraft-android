@@ -190,6 +190,13 @@ PY
     # ensure workspace dependencies
     python3 "$ROOT/lib/cargo_patches.py" ensure-workspace-deps "$src_dir" "$APP"
 
+    # Keep the upstream egui fork/revision, but expose the Android handles its apps initialize.
+    if [[ "$APP" == "designcraft" || "$APP" == "effectcraft" ]]; then
+        echo "Adding the Android activity bridge to the pinned egui-winit fork for $APP..."
+        cargo metadata --format-version 1 --manifest-path "$src_dir/Cargo.toml" \
+            | python3 "$ROOT/lib/cargo_patches.py" patch-pinned-egui-winit-android-activity "$src_dir"
+    fi
+
     # strip winit wayland features
     python3 "$ROOT/lib/cargo_patches.py" strip-winit-wayland "$src_dir"
 }

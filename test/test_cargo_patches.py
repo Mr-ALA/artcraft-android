@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Unit tests for lib/cargo_patches.py."""
 
+import json
 import os
 from pathlib import Path
 import py_compile
@@ -142,6 +143,112 @@ class TestCargoPatches(unittest.TestCase):
             self.assertEqual(cargo_toml.read_text(), original)
             dependencies = tomllib.loads(original)["workspace"]["dependencies"]
             self.assertNotIn("egui-winit", dependencies)
+
+    def _run_pinned_egui_winit_bridge_patch(self, src, crate_dir, revision):
+        url = "https://github.com/storytold/egui.git"
+        src.mkdir(parents=True, exist_ok=True)
+        root_manifest = src / "Cargo.toml"
+        if not root_manifest.exists():
+            root_manifest.write_text(
+                '[workspace]\nmembers = []\n\n'
+                f'[patch.crates-io]\negui-winit = {{ git = "{url}", rev = "{revision}" }}\n'
+            )
+        crate_dir.mkdir(parents=True, exist_ok=True)
+        crate_manifest = crate_dir / "Cargo.toml"
+        if not crate_manifest.exists():
+            crate_manifest.write_text('[package]\nname = "egui-winit"\nversion = "0.37.0"\n')
+        (crate_dir / "src").mkdir(exist_ok=True)
+        lib_rs = crate_dir / "src" / "lib.rs"
+        if not lib_rs.exists():
+            lib_rs.write_text("mod window_settings;\n")
+        metadata = {
+            "packages": [
+                {
+                    "name": "egui-winit",
+                    "source": f"git+{url}?rev={revision}#{revision}",
+                    "manifest_path": str(crate_dir / "Cargo.toml"),
+                }
+            ]
+        }
+        return subprocess.run(
+            [
+                sys.executable,
+                str(PATCHES_SCRIPT),
+                "patch-pinned-egui-winit-android-activity",
+                str(src),
+            ],
+            input=json.dumps(metadata),
+            capture_output=True,
+            text=True,
+            shell=False,
+        )  # nosec B603 -- trusted local tool, argv list, no shell
+
+    def test_patch_pinned_egui_winit_android_activity_is_scoped_and_idempotent(self):
+        revisions = {
+            "designcraft": "327a96f97134fe6b677b902a02534d4583043c4c",
+            "effectcraft": "dab3e05b3ee4636814834c5d846e12ebcf133dc6",
+        }
+        for app, revision in revisions.items():
+            with self.subTest(app=app), tempfile.TemporaryDirectory() as tmp_dir:
+                src = Path(tmp_dir) / "workspace"
+                crate_dir = Path(tmp_dir) / "cargo-checkout" / "egui-winit"
+                first = self._run_pinned_egui_winit_bridge_patch(src, crate_dir, revision)
+                self.assertEqual(first.returncode, 0, first.stderr)
+
+                lib_rs = crate_dir / "src" / "lib.rs"
+                bridge_rs = crate_dir / "src" / "android_activity.rs"
+                lib_text = lib_rs.read_text()
+                bridge_text = bridge_rs.read_text()
+                self.assertEqual(lib_text.count("pub mod android_activity;"), 1)
+                self.assertIn('#[cfg(target_os = "android")]\npub mod android_activity;', lib_text)
+                self.assertIn("pub fn set_activity", bridge_text)
+                self.assertIn("pub fn set_vm", bridge_text)
+                self.assertIn("pub fn activity_raw", bridge_text)
+                self.assertIn("pub fn vm_raw", bridge_text)
+                self.assertNotIn("jni::", bridge_text)
+
+                first_lib_text = lib_text
+                first_bridge_text = bridge_text
+                second = self._run_pinned_egui_winit_bridge_patch(src, crate_dir, revision)
+                self.assertEqual(second.returncode, 0, second.stderr)
+                self.assertEqual(lib_rs.read_text(), first_lib_text)
+                self.assertEqual(bridge_rs.read_text(), first_bridge_text)
+
+    def test_patch_pinned_egui_winit_android_activity_rejects_other_revisions(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            src = Path(tmp_dir) / "workspace"
+            crate_dir = Path(tmp_dir) / "cargo-checkout" / "egui-winit"
+            result = self._run_pinned_egui_winit_bridge_patch(
+                src, crate_dir, "327a96f97134fe6b677b902a02534d4583043c4c"
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            original_lib = (crate_dir / "src" / "lib.rs").read_text()
+            (crate_dir / "src" / "android_activity.rs").unlink()
+            metadata = {
+                "packages": [
+                    {
+                        "name": "egui-winit",
+                        "source": "git+https://github.com/storytold/egui.git?rev=other#other",
+                        "manifest_path": str(crate_dir / "Cargo.toml"),
+                    }
+                ]
+            }
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(PATCHES_SCRIPT),
+                    "patch-pinned-egui-winit-android-activity",
+                    str(src),
+                ],
+                input=json.dumps(metadata),
+                capture_output=True,
+                text=True,
+                shell=False,
+            )  # nosec B603 -- trusted local tool, argv list, no shell
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Cargo metadata returned 0", result.stderr)
+            self.assertEqual((crate_dir / "src" / "lib.rs").read_text(), original_lib)
+            self.assertFalse((crate_dir / "src" / "android_activity.rs").exists())
 
     def test_patch_egui_dock(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
