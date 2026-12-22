@@ -795,11 +795,17 @@ if True:
          + sig + "\n"
          "    #[cfg(target_os = \"android\")]\n"
          "    stage_log(\"enter\");"))
+    user_data_anchor = "    let user_data = prepare_user_data(argv::user_data_dir(&args[1..]).as_deref())?;"
+    if t.count(user_data_anchor) != 1:
+        user_data_anchor = "    std::fs::create_dir_all(&user_data).with_context(|| format!(\"creating {}\", user_data.display()))?;"
+        if t.count(user_data_anchor) != 1:
+            raise SystemExit("main.rs user-data checkpoint anchor gone")
+    user_data_checkpoint = (
+        user_data_anchor + "\n"
+        "    #[cfg(target_os = \"android\")]\n"
+        "    stage_log(&format!(\"user_data ok: {}\", user_data.display()));")
     pairs += [
-        ("    std::fs::create_dir_all(&user_data).with_context(|| format!(\"creating {}\", user_data.display()))?;",
-         "    std::fs::create_dir_all(&user_data).with_context(|| format!(\"creating {}\", user_data.display()))?;\n"
-         "    #[cfg(target_os = \"android\")]\n"
-         "    stage_log(&format!(\"user_data ok: {}\", user_data.display()));"),
+        (user_data_anchor, user_data_checkpoint),
         ("    product::load(&app_root, product::is_bundled(&app_root));",
          "    product::load(&app_root, product::is_bundled(&app_root));\n"
          "    #[cfg(target_os = \"android\")]\n"
