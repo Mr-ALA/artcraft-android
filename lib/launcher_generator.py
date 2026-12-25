@@ -4308,17 +4308,17 @@ else:
     staged_new_init = ""
     staged_methods = ""
     staged_logic = ""
-    control_tx_def = ""
-    control_init = ""
-    ctx_store = ""
-    export_watch_fields = ""
-    export_watch_init = ""
-    export_watch_logic = ""
-    export_watch_drop = ""
-    if app == "filmcraft":
-        export_watch_fields = "\n    watched_export_job: usize,"
-        export_watch_init = ", watched_export_job: 0"
-        export_watch_logic = """        {
+control_tx_def = ""
+control_init = ""
+ctx_store = ""
+export_watch_fields = ""
+export_watch_init = ""
+export_watch_logic = ""
+export_watch_drop = ""
+if app == "filmcraft":
+    export_watch_fields = "\n    watched_export_job: usize,"
+    export_watch_init = ", watched_export_job: 0"
+    export_watch_logic = """        {
             use std::sync::atomic::Ordering;
             static ACTIVE_EXPORTS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
             if let Some(job) = self.inner.session.jobs.iter().rev().find(|j| !j.progress.finished.load(Ordering::Relaxed)) {
@@ -4353,11 +4353,11 @@ else:
             }
         }
 """
-        export_watch_drop = """        if self.watched_export_job != 0 {
+    export_watch_drop = """        if self.watched_export_job != 0 {
             set_export_active(&self.app, false, "");
         }
 """
-    craft_unconsumed_cancel = ""
+craft_unconsumed_cancel = ""
 if deckcraft_platform_new:
     control_tx_def = """pub static CONTROL_TX: std::sync::Mutex<Option<std::sync::mpsc::Sender<craft::automation::control::ControlRequest>>> = std::sync::Mutex::new(None);
 pub static EGUI_CTX: std::sync::Mutex<Option<egui::Context>> = std::sync::Mutex::new(None);
