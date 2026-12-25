@@ -177,8 +177,6 @@ impl LauncherUi {
     /// and stacked when it isn't.
     fn details_body(&mut self, ui: &mut Ui, entry: &AppEntry, details: &AppDetails, wide: bool, t: &Tokens) {
         ui.set_width(ui.available_width());
-        let rtl = current().is_rtl();
-        let align = if rtl { egui::Align::Max } else { egui::Align::Min };
         let app_color = rgb(entry.app.color);
         if entry.app.kind == artcraft_launcher_core::catalog::AppKind::Community {
             community_disclaimer(ui, t);
@@ -193,7 +191,7 @@ impl LauncherUi {
             let right_w = total - gap - left_w;
             ui.horizontal_top(|ui| {
                 ui.spacing_mut().item_spacing.x = gap;
-                ui.with_layout(egui::Layout::top_down(align), |ui| {
+                ui.vertical(|ui| {
                     ui.set_width(left_w);
                     ui.spacing_mut().item_spacing.y = 8.0;
                     for p in details.paragraphs() {
@@ -202,7 +200,7 @@ impl LauncherUi {
                     ui.add_space(14.0);
                     features(ui, details, entry.app, t);
                 });
-                ui.with_layout(egui::Layout::top_down(align), |ui| {
+                ui.vertical(|ui| {
                     ui.set_width(right_w);
                     ui.spacing_mut().item_spacing.y = 8.0;
                     self.release_section(ui, entry, details, t, 2);
@@ -215,7 +213,7 @@ impl LauncherUi {
             let right_w = total - gap - left_w;
             ui.horizontal_top(|ui| {
                 ui.spacing_mut().item_spacing.x = gap;
-                ui.with_layout(egui::Layout::top_down(align), |ui| {
+                ui.vertical(|ui| {
                     ui.set_width(left_w);
                     ui.spacing_mut().item_spacing.y = 8.0;
                     self.gallery(ui, details, t, app_color);
@@ -224,7 +222,7 @@ impl LauncherUi {
                         ui.add(egui::Label::new(RichText::new(tr_ctx(current(), details.id, p)).size(14.5).color(t.ink)).wrap());
                     }
                 });
-                ui.with_layout(egui::Layout::top_down(align), |ui| {
+                ui.vertical(|ui| {
                     ui.set_width(right_w);
                     ui.spacing_mut().item_spacing.y = 8.0;
                     features(ui, details, entry.app, t);
@@ -236,17 +234,15 @@ impl LauncherUi {
             ui.painter().hline(ui.max_rect().x_range(), ui.cursor().top() - 11.0, t.hairline());
             self.release_section(ui, entry, details, t, 4);
         } else {
-            ui.with_layout(egui::Layout::top_down(align), |ui| {
-                self.gallery(ui, details, t, app_color);
-                ui.add_space(8.0);
-                for p in details.paragraphs() {
-                    ui.add(egui::Label::new(RichText::new(tr_ctx(current(), details.id, p)).size(14.5).color(t.ink)).wrap());
-                }
-                ui.add_space(14.0);
-                features(ui, details, entry.app, t);
-                ui.add_space(14.0);
-                self.release_section(ui, entry, details, t, 2);
-            });
+            self.gallery(ui, details, t, app_color);
+            ui.add_space(8.0);
+            for p in details.paragraphs() {
+                ui.add(egui::Label::new(RichText::new(tr_ctx(current(), details.id, p)).size(14.5).color(t.ink)).wrap());
+            }
+            ui.add_space(14.0);
+            features(ui, details, entry.app, t);
+            ui.add_space(14.0);
+            self.release_section(ui, entry, details, t, 2);
         }
     }
 
@@ -317,10 +313,8 @@ impl LauncherUi {
         let app_color = rgb(app.color);
         let status = entry.status(self.platform, self.caps.manage_apps);
         let hero = egui::Frame::new().fill(tint(app_color, if t.dark { 0.09 } else { 0.07 })).inner_margin(Margin::same(PAD as i8)).show(ui, |ui| {
-            let rtl = current().is_rtl();
             ui.set_width(ui.available_width());
-            let row_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
-            ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::CONTROL_H), row_layout, |ui| {
+            ui.horizontal(|ui| {
                 widgets::hud(ui, tl!("App details"), t.faint);
                 self.hero_top_row(ui, around, t);
             });
@@ -338,11 +332,9 @@ impl LauncherUi {
         ui.painter().hline(r.x_range(), r.bottom() - 0.5, t.hairline());
     }
 
-    /// The close button and the previous / next pair, right-aligned (left in RTL) in the hero's top row.
+    /// The close button and the previous / next pair, right-aligned in the hero's top row.
     fn hero_top_row(&mut self, ui: &mut Ui, around: (Option<&str>, Option<&str>), t: &Tokens) {
-        let rtl = current().is_rtl();
-        let layout = if rtl { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) };
-        ui.with_layout(layout, |ui| {
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if widgets::glyph_button(ui, Glyph::Close, tl!("Close (Esc)")).clicked() {
                 self.detail = None;
             }
@@ -364,11 +356,7 @@ impl LauncherUi {
     fn hero_identity(&mut self, ui: &mut Ui, entry: &AppEntry, details: &AppDetails, status: &AppStatus, t: &Tokens, wide: bool) {
         let app = entry.app;
         let hero_w = ui.available_width();
-        let rtl = current().is_rtl();
-        let row_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
-        let col_align = if rtl { egui::Align::Max } else { egui::Align::Min };
-        let opp_layout = if rtl { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) };
-        ui.allocate_ui_with_layout(vec2(ui.available_width(), ICON), row_layout, |ui| {
+        ui.horizontal(|ui| {
             if let Some(icon) = crate::icons::app(app.id) {
                 // Decorative: the wordmark beside it carries the app name.
                 ui.add(egui::Image::new(icon).fit_to_exact_size(vec2(ICON, ICON)));
@@ -376,7 +364,7 @@ impl LauncherUi {
             ui.add_space(8.0);
             // Beside the buttons when the page is wide: the text keeps what they leave.
             let text_w = if wide { (hero_w - ICON - 16.0 - ACTION_W - 24.0).max(200.0) } else { (hero_w - ICON - 16.0).max(40.0) };
-            ui.with_layout(egui::Layout::top_down(col_align), |ui| {
+            ui.vertical(|ui| {
                 ui.set_width(text_w);
                 ui.spacing_mut().item_spacing.y = 5.0;
                 widgets::wordmark(ui, app, theme::PAGE_TITLE);
@@ -389,8 +377,8 @@ impl LauncherUi {
                 ui.label(RichText::new(crate::i18n::tr(current(), app.category.label())).size(12.0).color(t.muted));
             });
             if wide {
-                // The main button and its menu, at the trailing edge, level with the name.
-                ui.with_layout(opp_layout, |ui| {
+                // The main button and its menu, at the right, level with the name.
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.allocate_ui_with_layout(vec2(ACTION_W, theme::CONTROL_H), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                         self.actions_in(ui, entry, status, ACTION_W, crate::views::Place::Details);
                     });
@@ -609,8 +597,7 @@ fn link_buttons(ui: &mut Ui, _app: &CraftApp) {
         ("mrala@duck.com", Some("mailto:mrala@duck.com".to_string()), crate::i18n::tr(lang, "No email")),
     ];
 
-    let row_layout = if lang.is_rtl() { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
-    ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::CONTROL_H), row_layout, |ui| {
+    ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
         for (label, url, disabled_tip) in links {
             let text = format!("{label} ↗");
@@ -636,28 +623,25 @@ fn link_buttons(ui: &mut Ui, _app: &CraftApp) {
 /// depends on the independent upstream repository.
 fn community_disclaimer(ui: &mut Ui, t: &Tokens) {
     let lang = current();
-    let align = if lang.is_rtl() { egui::Align::Max } else { egui::Align::Min };
     egui::Frame::new()
         .fill(t.sunken)
         .stroke(t.hairline())
         .inner_margin(theme::BOX_MARGIN)
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.with_layout(egui::Layout::top_down(align), |ui| {
-                widgets::badge(ui, crate::i18n::tr(lang, "Community App"), t.muted);
-                ui.add_space(4.0);
-                ui.add(
-                    egui::Label::new(
-                        RichText::new(crate::i18n::tr(
-                            lang,
-                            "Built from an independent open-source repository outside the core ArtCraft suite. Interface language and Arabic / RTL support depend on the upstream project's maintainers.",
-                        ))
-                        .size(13.0)
-                        .color(t.muted),
-                    )
-                    .wrap(),
-                );
-            });
+            widgets::badge(ui, crate::i18n::tr(lang, "Community App"), t.muted);
+            ui.add_space(4.0);
+            ui.add(
+                egui::Label::new(
+                    RichText::new(crate::i18n::tr(
+                        lang,
+                        "Built from an independent open-source repository outside the core ArtCraft suite. Interface language and Arabic / RTL support depend on the upstream project's maintainers.",
+                    ))
+                    .size(13.0)
+                    .color(t.muted),
+                )
+                .wrap(),
+            );
         });
 }
 

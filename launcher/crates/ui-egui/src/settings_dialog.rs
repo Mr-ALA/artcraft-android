@@ -17,22 +17,19 @@ use crate::widgets::{self, Cell, Kind};
 /// accessibility (0.37's kittest fails unnamed input widgets).
 fn row(ui: &mut Ui, label: &str, control_width: f32, add: &mut dyn FnMut(&mut Ui, egui::Id)) {
     let t = Tokens::get(ui.ctx());
-    let rtl = crate::i18n::current().is_rtl();
     let font = egui::TextStyle::Body.resolve(ui.style());
     let label_width = ui.painter().layout_no_wrap(label.to_string(), font, t.ink).size().x;
     if label_width + control_width + ui.spacing().item_spacing.x > ui.available_width() {
         let label = ui.label(label);
         add(ui, label.id);
     } else {
-        let row_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
-        let opp_layout = if rtl { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) };
-        ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::CONTROL_H), row_layout, |ui| {
+        ui.horizontal(|ui| {
             let label = ui.label(label);
-            ui.with_layout(opp_layout, |ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 // A ComboBox grows to the width its layout offers, so leaving it loose made it
                 // start at the label's last glyph and paint over the words at a narrow dialog
-                // width. A fixed-width allocation at the trailing edge keeps it clear of the label
-                // and still leaves the dialog itself as narrow as before.
+                // width. A fixed-width allocation at the right keeps it clear of the label and
+                // still leaves the dialog itself as narrow as before.
                 let width = control_width.min(ui.available_width());
                 ui.allocate_ui_with_layout(vec2(width, theme::CONTROL_H), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     add(ui, label.id);
@@ -107,24 +104,20 @@ impl LauncherUi {
     #[allow(clippy::unused_self)]
     fn settings_disclaimer(&self, ui: &mut Ui) {
         let lang = crate::i18n::current();
-        let align = if lang.is_rtl() { egui::Align::Max } else { egui::Align::Min };
-        ui.with_layout(egui::Layout::top_down(align), |ui| {
-            ui.set_width(ui.available_width());
-            ui.add(egui::Label::new(egui::RichText::new(crate::i18n::tr(lang, "Unofficial Android Port — ArtCraft Launcher")).heading()).wrap());
-            ui.add_space(4.0);
-            ui.add(egui::Label::new(crate::i18n::tr(lang, "This Android distribution is maintained independently and is not affiliated with, related to, or endorsed by ArtCraft / Storytold. Upstream open-source credits are listed in the repository README.")).wrap());
-            ui.add_space(4.0);
-            ui.add(egui::Label::new(crate::i18n::tr(lang, "Please send any bug reports, questions, or suggestions about this Android build to our repository or email — do not contact the official ArtCraft / Storytold channels.")).wrap());
-            ui.add_space(4.0);
-            ui.horizontal_wrapped(|ui| {
-                ui.hyperlink_to("GitHub: github.com/Mr-ALA/artcraft-android", "https://github.com/Mr-ALA/artcraft-android");
-                ui.label("·");
-                ui.hyperlink_to("Email: mrala@duck.com", "mailto:mrala@duck.com");
-            });
-            ui.add_space(8.0);
-            ui.separator();
-            ui.add_space(8.0);
+        ui.add(egui::Label::new(egui::RichText::new(crate::i18n::tr(lang, "Unofficial Android Port — ArtCraft Launcher")).heading()).wrap());
+        ui.add_space(4.0);
+        ui.add(egui::Label::new(crate::i18n::tr(lang, "This Android distribution is maintained independently and is not affiliated with, related to, or endorsed by ArtCraft / Storytold. Upstream open-source credits are listed in the repository README.")).wrap());
+        ui.add_space(4.0);
+        ui.add(egui::Label::new(crate::i18n::tr(lang, "Please send any bug reports, questions, or suggestions about this Android build to our repository or email — do not contact the official ArtCraft / Storytold channels.")).wrap());
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
+            ui.hyperlink_to("GitHub: github.com/Mr-ALA/artcraft-android", "https://github.com/Mr-ALA/artcraft-android");
+            ui.label("·");
+            ui.hyperlink_to("Email: mrala@duck.com", "mailto:mrala@duck.com");
         });
+        ui.add_space(8.0);
+        ui.separator();
+        ui.add_space(8.0);
     }
 
     fn settings_contents(&mut self, ui: &mut Ui, host: &mut dyn Host, wide: bool) {
@@ -382,8 +375,7 @@ impl LauncherUi {
         sheet::panel(ui, tl!("Support & Feedback"), |ui| {
             ui.label(RichText::new(crate::i18n::tr(lang, "Questions, bug reports, and suggestions for this Android build:")).color(t.muted));
             ui.add_space(6.0);
-            let row_layout = if lang.is_rtl() { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
-            ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::CONTROL_H), row_layout, |ui| {
+            ui.horizontal_wrapped(|ui| {
                 const REPO_URL: &str = "https://github.com/Mr-ALA/artcraft-android";
                 const ISSUES_URL: &str = "https://github.com/Mr-ALA/artcraft-android/issues";
                 const EMAIL_URL: &str = "mailto:mrala@duck.com";

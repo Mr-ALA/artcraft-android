@@ -196,15 +196,12 @@ impl LauncherUi {
         if bar != TitleBar::Native {
             widgets::title_bar_drag(ui);
         }
-        let rtl = current().is_rtl();
-        let row_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
-        let opp_layout = if rtl { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) };
-        ui.with_layout(row_layout, |ui| {
+        ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
             if bar == TitleBar::MacOs {
                 ui.add_space(TRAFFIC_LIGHTS_W);
             }
-            ui.with_layout(opp_layout, |ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if bar == TitleBar::Custom {
                     widgets::window_buttons(ui, h);
                 }
@@ -223,7 +220,7 @@ impl LauncherUi {
                     self.toast_from_ui(crate::i18n::tr(lang, "Checking for app and launcher updates…"), false);
                 }
                 // The controls reserve their actual widths before the secondary text gets space.
-                ui.with_layout(row_layout, |ui| {
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     if ui.available_width() >= 17.0 + widgets::hud_galley(ui, tl!("Craft App Suite"), t.muted).size().x {
                         widgets::rule(ui, h);
                         ui.add_space(16.0);
@@ -323,11 +320,7 @@ impl LauncherUi {
     /// search field. Returns whether the window is narrow enough that a second row follows.
     fn toolbar_row(&mut self, ui: &mut Ui, _t: &Tokens, _updates: usize) -> bool {
         let mut compact = false;
-        let rtl = current().is_rtl();
-        let row_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
-        let opp_layout = if rtl { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) };
-        let text_align = if rtl { egui::Align2::RIGHT_CENTER } else { egui::Align2::LEFT_CENTER };
-        ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::CONTROL_H), row_layout, |ui| {
+        ui.horizontal(|ui| {
             // Hiding an app is only undone from here, so the way back to the hidden ones stays
             // while there are any: a toggle, lit while the hidden apps are what the page shows.
             if !self.settings.hidden.is_empty() {
@@ -341,8 +334,8 @@ impl LauncherUi {
                 }
             }
             compact = ui.available_width() < theme::TOOLBAR_COMPACT_BELOW;
-            ui.with_layout(opp_layout, |ui| {
-                // Right to left (mirrored in RTL): the view switch at the trailing edge, then search, then category filter.
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                // Right to left: the view switch at the far right, then search, then category filter.
                 crate::bar::view_toggle(ui, &mut self.settings.view, [tl!("Show apps as cards"), tl!("Show apps as a table")]);
                 ui.add_space(4.0);
                 ui.add(
@@ -350,7 +343,7 @@ impl LauncherUi {
                         .hint_text(tl!("Search apps"))
                         .desired_width(200.0)
                         .min_size(vec2(0.0, theme::CONTROL_H))
-                        .align(text_align)
+                        .align(egui::Align2::LEFT_CENTER)
                         .margin(vec2(10.0, 0.0)),
                 )
                 .accessible_name(tl!("Search apps"));
@@ -503,15 +496,12 @@ impl LauncherUi {
         ];
         let icon = 13.0;
         let spacing = ui.spacing().item_spacing.x;
-        let rtl = current().is_rtl();
-        let row_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
-        let opp_layout = if rtl { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) };
-        // The icons on the trailing edge keep their size; the status gets what is left and
+        // The icons on the right keep their size; the status on the left gets what is left and
         // is cut short with "…", never drawn under them.
-        ui.with_layout(opp_layout, |ui| {
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             widgets::icon_links(ui, icon, &links);
             ui.add_space(8.0);
-            ui.with_layout(row_layout, |ui| {
+            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                 // While GitHub is rate limited, saying so matters more than when we last checked.
                 let avail = ui.available_width();
                 let text = |s: &str| RichText::new(s).size(12.0).color(t.warn);
@@ -540,7 +530,6 @@ impl LauncherUi {
 
     fn collapsible_section_header(ui: &mut Ui, title: &str, collapsed: &mut bool) {
         let t = Tokens::get(ui.ctx());
-        let rtl = current().is_rtl();
         let width = ui.available_width();
         let h = 24.0;
         let (rect, resp) = ui.allocate_exact_size(vec2(width, h), Sense::click());
@@ -548,12 +537,11 @@ impl LauncherUi {
         let color = if hovered { t.ink_strong } else { t.muted };
 
         let p = ui.painter();
-        let chevron_center = if rtl { egui::pos2(rect.right() - 5.0, rect.center().y) } else { egui::pos2(rect.left() + 5.0, rect.center().y) };
+        let chevron_center = egui::pos2(rect.left() + 5.0, rect.center().y);
         let stroke = Stroke::new(1.5, color);
         if *collapsed {
-            // Pointing chevron: > in LTR, < in RTL
-            let dir = if rtl { -1.0 } else { 1.0 };
-            let w = 2.5 * dir;
+            // Right chevron >
+            let w = 2.5;
             let ch = 4.5;
             p.line_segment([egui::pos2(chevron_center.x - w, chevron_center.y - ch), egui::pos2(chevron_center.x + w, chevron_center.y)], stroke);
             p.line_segment([egui::pos2(chevron_center.x + w, chevron_center.y), egui::pos2(chevron_center.x - w, chevron_center.y + ch)], stroke);
@@ -567,8 +555,7 @@ impl LauncherUi {
 
         let galley = egui::WidgetText::from(widgets::heading(title, 16.0, color))
             .into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Heading);
-        let text_x = if rtl { rect.right() - 18.0 - galley.size().x } else { rect.left() + 18.0 };
-        p.galley(egui::pos2(text_x, rect.center().y - galley.size().y / 2.0), galley, color);
+        p.galley(egui::pos2(rect.left() + 18.0, rect.center().y - galley.size().y / 2.0), galley, color);
 
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, title));
         if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
@@ -580,21 +567,17 @@ impl LauncherUi {
     fn community_section_note(ui: &mut Ui) {
         let t = Tokens::get(ui.ctx());
         let lang = current();
-        let align = if lang.is_rtl() { egui::Align::Max } else { egui::Align::Min };
-        ui.with_layout(egui::Layout::top_down(align), |ui| {
-            ui.set_width(ui.available_width());
-            ui.add(
-                egui::Label::new(
-                    RichText::new(crate::i18n::tr(
-                        lang,
-                        "Core ArtCraft apps support Arabic & RTL. Community apps come from independent repositories and may not support Arabic.",
-                    ))
-                    .size(12.0)
-                    .color(t.muted),
-                )
-                .wrap(),
-            );
-        });
+        ui.add(
+            egui::Label::new(
+                RichText::new(crate::i18n::tr(
+                    lang,
+                    "Core ArtCraft apps support Arabic & RTL. Community apps come from independent repositories and may not support Arabic.",
+                ))
+                .size(12.0)
+                .color(t.muted),
+            )
+            .wrap(),
+        );
     }
 
     /// Collapsible ArtCraft Suite and Community Apps sections. Pinned apps stay first under a
@@ -696,10 +679,6 @@ impl LauncherUi {
         }
 
         // The top strip: the version in the app's colour, and its GitHub page.
-        let rtl = current().is_rtl();
-        let strip_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
-        let strip_opp = if rtl { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) };
-        let card_align = if rtl { egui::Align::Max } else { egui::Align::Min };
         let status = entry.status(self.platform, self.caps.manage_apps);
         let behind = self.behind_latest(&entry);
         let version = crate::card_parts::strip_version(&entry, &status, behind.as_deref());
@@ -707,7 +686,7 @@ impl LauncherUi {
         painter.hline(strip.x_range(), strip.bottom() - 0.5, t.hairline());
         {
             let mut strip_ui = ui.new_child(
-                egui::UiBuilder::new().max_rect(strip.shrink2(vec2(CARD_PAD, 0.0))).layout(strip_layout),
+                egui::UiBuilder::new().max_rect(strip.shrink2(vec2(CARD_PAD, 0.0))).layout(egui::Layout::left_to_right(egui::Align::Center)),
             );
             if !version.is_empty() {
                 let github_w = widgets::hud_galley(&strip_ui, &format!("{} ↗", tl!("GitHub")), t.muted).size().x;
@@ -720,7 +699,7 @@ impl LauncherUi {
                     r.on_hover_text(tip);
                 }
             }
-            strip_ui.with_layout(strip_opp, |ui| {
+            strip_ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 16.0;
                 widgets::hud_link(ui, tl!("GitHub"), "https://github.com/Mr-ALA/artcraft-android");
             });
@@ -728,17 +707,16 @@ impl LauncherUi {
 
         let inner = Rect::from_min_max(egui::pos2(rect.left() + CARD_PAD, strip.bottom() + 18.0), rect.max - vec2(CARD_PAD, CARD_PAD));
         // A detached child: the card's contents never move the next card along.
-        let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::top_down(card_align)));
+        let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::top_down(egui::Align::Min)));
         child.set_clip_rect(rect.intersect(ui.clip_rect()));
         let ui = &mut child;
-        const ICON: f32 = 56.0;
-        let [name, tagline] = [FontId::new(22.0, theme::display()), FontId::proportional(13.5)];
-        const GAP: f32 = 4.0;
-        // The slot is as tall as the text beside it when that is taller, so the two share a centre.
-        let block = lines_height(ui, &[&name, &tagline], GAP);
-        let row_h = block.max(ICON);
-        ui.allocate_ui_with_layout(vec2(ui.available_width(), row_h), strip_layout, |ui| {
-            let (slot, icon_response) = ui.allocate_exact_size(vec2(ICON, row_h), Sense::hover());
+        ui.horizontal(|ui| {
+            const ICON: f32 = 56.0;
+            let [name, tagline] = [FontId::new(22.0, theme::display()), FontId::proportional(13.5)];
+            const GAP: f32 = 4.0;
+            // The slot is as tall as the text beside it when that is taller, so the two share a centre.
+            let block = lines_height(ui, &[&name, &tagline], GAP);
+            let (slot, icon_response) = ui.allocate_exact_size(vec2(ICON, block.max(ICON)), Sense::hover());
             icon_response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, fmt(tl!("{name} icon"), &[("name", app.name)])));
             // The icon rises a little on hover, over a soft drop shadow (the site's only shadow).
             let icon_rect = Rect::from_center_size(slot.center(), vec2(ICON, ICON)).translate(vec2(0.0, -4.0 * lift));
@@ -753,8 +731,7 @@ impl LauncherUi {
             centered_lines(ui, &[&name, &tagline], GAP, |ui| {
                 // The name's row is as tall as its text, not as a button.
                 ui.spacing_mut().interact_size.y = 0.0;
-                let name_h = lines_height(ui, &[&name], 0.0).max(20.0);
-                ui.allocate_ui_with_layout(vec2(ui.available_width(), name_h), strip_layout, |ui| {
+                ui.horizontal(|ui| {
                     widgets::wordmark_in(ui, app, 22.0, in_colour);
                     kind_badge(ui, app, &t);
                 });
@@ -1827,8 +1804,7 @@ pub(crate) fn launcher_asset(
 /// Each line is measured as an empty galley, which is rounded to the pixel like a label, unlike `Fonts::row_height`.
 fn centered_lines(ui: &mut Ui, fonts: &[&FontId], gap: f32, add_contents: impl FnOnce(&mut Ui)) {
     let height = lines_height(ui, fonts, gap);
-    let align = if current().is_rtl() { egui::Align::Max } else { egui::Align::Min };
-    ui.allocate_ui_with_layout(vec2(ui.available_width(), height), egui::Layout::top_down(align), |ui| {
+    ui.allocate_ui_with_layout(vec2(ui.available_width(), height), egui::Layout::top_down(egui::Align::Min), |ui| {
         ui.spacing_mut().item_spacing.y = gap;
         add_contents(ui);
     });

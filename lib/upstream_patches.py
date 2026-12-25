@@ -84,6 +84,20 @@ if app == "photocraft":
         '    pub fn catalog_rev(&self) -> u64 {',
     ):
         fixed.append("crates/engine-core/src/prefs/store.rs (section-only remember)")
+
+    # Keep the familiar LTR UI layout on Android while Arabic text renders RTL via BiDi shaping.
+    if fix(
+        "crates/ui-egui/src/app/framework.rs",
+        "        let rtl = crate::direction::is_rtl();\n",
+        "        let _rtl = crate::direction::is_rtl();\n",
+    ):
+        fixed.append("crates/ui-egui/src/app/framework.rs (keep LTR layout)")
+    if fix(
+        "crates/ui-egui/src/app/framework.rs",
+        "            .direction(if rtl { Direction::Rtl } else { Direction::Ltr })\n",
+        "            .direction(Direction::Ltr)\n",
+    ):
+        fixed.append("crates/ui-egui/src/app/framework.rs (keep LTR layout direction)")
     if fix(
         "crates/ui-egui/src/app/framework.rs",
         '            if !changed.is_empty() {\n'
@@ -415,14 +429,7 @@ elif app == "cadcraft":
     ):
         fixed.append("crates/ui-egui/src/options/dialog.rs (50% interface scale)")
 
-    # Native RTL/LTR layout direction from active interface language (Arabic / Hebrew).
-    if fix(
-        "crates/ui-egui/src/framework.rs",
-        "        let root = RootEnv::new().mode(mode).scale(Scale::new(self.options.interface_scale));\n",
-        "        let direction = if matches!(self.language(), \"ar\" | \"he\") { craft_ui::runtime::env::Direction::Rtl } else { craft_ui::runtime::env::Direction::Ltr };\n"
-        "        let root = RootEnv::new().mode(mode).scale(Scale::new(self.options.interface_scale)).direction(direction);\n",
-    ):
-        fixed.append("crates/ui-egui/src/framework.rs (RootEnv direction from language)")
+    # UI layout stays LTR (familiar positions) while Arabic text renders RTL via BiDi shaping.
 
 elif app == "gridcraft":
     # Expose GridCraft's Interface size control inside File > Options > General alongside the View
@@ -537,6 +544,14 @@ elif app == "wordcraft":
         "            clipboard_published: _,\n            ..\n        } = self;",
     ):
         fixed.append("crates/ui-egui/src/window_ui.rs (WordApp destructure ..)")
+
+    # Keep the familiar LTR UI layout on Android while Arabic text renders RTL via BiDi shaping.
+    if fix(
+        "crates/ui-egui/src/app.rs",
+        "        let direction = if lang.rtl() { craft::i18n::Direction::Rtl } else { craft::i18n::Direction::Ltr };\n",
+        "        let _ = lang.rtl();\n        let direction = craft::i18n::Direction::Ltr;\n",
+    ):
+        fixed.append("crates/ui-egui/src/app.rs (keep LTR layout direction)")
 
     if fix(
         "crates/ui-egui/src/window_ui.rs",
@@ -1941,13 +1956,8 @@ elif app == "effectcraft":
         '    menu_catalog(language).map_or(source, |catalog| lookup(catalog, command, source))\n',
     ):
         fixed.append("crates/ui-egui/src/i18n.rs (Arabic menu label fallback)")
-    if fix(
-        "crates/ui-egui/src/framework.rs",
-        '        let root = RootEnv::new().mode(mode).scale(Scale::new(scale));\n',
-        '        let direction = if crate::i18n::is_rtl_language(crate::i18n::language(self)) { craft_ui::runtime::env::Direction::Rtl } else { craft_ui::runtime::env::Direction::Ltr };\n'
-        '        let root = RootEnv::new().mode(mode).scale(Scale::new(scale)).direction(direction);\n',
-    ):
-        fixed.append("crates/ui-egui/src/framework.rs (RootEnv direction from language)")
+
+    # UI layout stays LTR (familiar positions) while Arabic text renders RTL via BiDi shaping.
 
 elif app == "filmcraft":
     # 0a. PoC Arabic support for FilmCraft's text engine (harfrust + unicode-bidi already built in):
@@ -2063,17 +2073,9 @@ elif app == "filmcraft":
     ):
         fixed.append("crates/engine/src/settings/schema.rs (interfaceLanguage ar)")
 
-    # 0c. Native RTL/LTR layout and BiDi paragraph direction from active interface language,
-    #     and pass FilmCraft's I18N catalog into craft::host::Host so framework widgets (MediaBin,
-    #     dialogs, docks) also render translated strings.
-    if fix(
-        "crates/ui-egui/src/framework.rs",
-        '        let mut root = appearance::app_root_env(app, &system).scale(Scale::new(ctx.zoom_factor()));\n',
-        '        let mut root = appearance::app_root_env(app, &system)\n'
-        '            .scale(Scale::new(ctx.zoom_factor()))\n'
-        '            .direction(craft::i18n::direction(&app.ui.language));\n',
-    ):
-        fixed.append("crates/ui-egui/src/framework.rs (RootEnv direction from language)")
+    # 0c. Pass FilmCraft's I18N catalog into craft::host::Host so framework widgets (MediaBin,
+    #     dialogs, docks) also render translated strings. UI layout stays LTR (familiar positions)
+    #     while Arabic text renders RTL via BiDi shaping.
     if fix(
         "crates/ui-egui/src/framework.rs",
         '            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.filmcraft.png"))\n'
@@ -3577,6 +3579,13 @@ elif app == "filmcraft":
     ):
         fixed.append("crates/ui-egui/src/app/playback.rs (Program frame follows the smoothed playback clock)")
 elif app == "vectorcraft":
+    # Keep the familiar LTR UI layout on Android while Arabic text renders RTL via BiDi shaping.
+    if fix(
+        "crates/ui-egui/src/app.rs",
+        "        let mut root = root_env(&self.session.prefs, native_ppp, self.print_ppi()).direction(self.ui_direction());\n",
+        "        let mut root = root_env(&self.session.prefs, native_ppp, self.print_ppi()).direction(craft::i18n::Direction::Ltr);\n",
+    ):
+        fixed.append("crates/ui-egui/src/app.rs (keep LTR layout direction)")
     if fix("crates/render/src/images.rs", '#[cfg(target_os = "linux")]', '#[cfg(any(target_os = "linux", target_os = "android"))]'):
         fixed.append("crates/render/src/images.rs (Android meminfo)")
     # nusb 0.2.9 keeps its Android usbfs backend private: `nusb::list_devices()` is compiled only
@@ -3623,6 +3632,13 @@ elif app == "lightcraft":
         fixed.append("crates/engine/src/memory.rs (Android meminfo)")
     fix("crates/engine/src/memory.rs", '#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "freebsd")))]', '#[cfg(not(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "freebsd")))]')
 elif app == "pdfcraft":
+    # Keep the familiar LTR UI layout on Android while Arabic text renders RTL via BiDi shaping.
+    if fix(
+        "crates/ui-egui/src/app.rs",
+        "        let direction = if lang.rtl() { craft_i18n::Direction::Rtl } else { craft_i18n::Direction::Ltr };\n",
+        "        let _ = lang.rtl();\n        let direction = craft_i18n::Direction::Ltr;\n",
+    ):
+        fixed.append("crates/ui-egui/src/app.rs (keep LTR layout direction)")
     if fix(
         "crates/ui-egui/src/chrome.rs",
         "    let out = TitleBar::new()\n",
@@ -4115,21 +4131,7 @@ elif app == "texturecraft":
     ):
         fixed.append("crates/ui-egui/src/viewport.rs (clamp warmup/seam polls to 250ms on Android)")
 
-    # Native RTL/LTR layout direction from active interface language (supports both v0.7.4 and main).
-    if fix(
-        "crates/ui-egui/src/framework.rs",
-        "        let mut root = RootEnv::new().mode(mode).scale(Scale::new(scale));\n",
-        "        let direction = if crate::i18n::current().code == \"ar\" { craft_ui::runtime::env::Direction::Rtl } else { craft_ui::runtime::env::Direction::Ltr };\n"
-        "        let mut root = RootEnv::new().mode(mode).scale(Scale::new(scale)).direction(direction);\n",
-    ):
-        fixed.append("crates/ui-egui/src/framework.rs (RootEnv direction v0.7.4)")
-    if fix(
-        "crates/ui-egui/src/framework.rs",
-        "        let mut root = RootEnv::new().theme(theme).mode(mode).scale(Scale::new(scale)).accents(Some(self.ui.prefs.accent.seeds()));\n",
-        "        let direction = if crate::i18n::current().code == \"ar\" { craft::ui::runtime::env::Direction::Rtl } else { craft::ui::runtime::env::Direction::Ltr };\n"
-        "        let mut root = RootEnv::new().theme(theme).mode(mode).scale(Scale::new(scale)).accents(Some(self.ui.prefs.accent.seeds())).direction(direction);\n",
-    ):
-        fixed.append("crates/ui-egui/src/framework.rs (RootEnv direction main)")
+    # UI layout stays LTR (familiar positions) while Arabic text renders RTL via BiDi shaping.
 
 elif app == "subcraft":
     # Android phones (<600 dpi) get the tighter 75% default UI size instead of the desktop 85%.
@@ -4318,6 +4320,15 @@ elif app == "prowave":
         "            // Eddy: the loop's repeats, and the handle that drags them out of the region's right\n",
     ):
         fixed.append("crates/prowave-app/src/tracks_area.rs (close Marquee region skip)")
+
+elif app == "designcraft":
+    # Keep the familiar LTR UI layout on Android while Arabic text renders RTL via BiDi shaping.
+    if fix(
+        "crates/ui-egui/src/app/input.rs",
+        "        let direction = if crate::i18n::is_rtl(&self.ui.language) { Direction::Rtl } else { Direction::Ltr };\n",
+        "        let direction = Direction::Ltr;\n",
+    ):
+        fixed.append("crates/ui-egui/src/app/input.rs (keep LTR layout direction)")
 
 
 if fixed:
