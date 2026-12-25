@@ -327,7 +327,7 @@ impl LauncherUi {
         let row_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
         let opp_layout = if rtl { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) };
         let text_align = if rtl { egui::Align2::RIGHT_CENTER } else { egui::Align2::LEFT_CENTER };
-        ui.with_layout(row_layout, |ui| {
+        ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::CONTROL_H), row_layout, |ui| {
             // Hiding an app is only undone from here, so the way back to the hidden ones stays
             // while there are any: a toggle, lit while the hidden apps are what the page shows.
             if !self.settings.hidden.is_empty() {
@@ -731,13 +731,14 @@ impl LauncherUi {
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::top_down(card_align)));
         child.set_clip_rect(rect.intersect(ui.clip_rect()));
         let ui = &mut child;
-        ui.with_layout(strip_layout, |ui| {
-            const ICON: f32 = 56.0;
-            let [name, tagline] = [FontId::new(22.0, theme::display()), FontId::proportional(13.5)];
-            const GAP: f32 = 4.0;
-            // The slot is as tall as the text beside it when that is taller, so the two share a centre.
-            let block = lines_height(ui, &[&name, &tagline], GAP);
-            let (slot, icon_response) = ui.allocate_exact_size(vec2(ICON, block.max(ICON)), Sense::hover());
+        const ICON: f32 = 56.0;
+        let [name, tagline] = [FontId::new(22.0, theme::display()), FontId::proportional(13.5)];
+        const GAP: f32 = 4.0;
+        // The slot is as tall as the text beside it when that is taller, so the two share a centre.
+        let block = lines_height(ui, &[&name, &tagline], GAP);
+        let row_h = block.max(ICON);
+        ui.allocate_ui_with_layout(vec2(ui.available_width(), row_h), strip_layout, |ui| {
+            let (slot, icon_response) = ui.allocate_exact_size(vec2(ICON, row_h), Sense::hover());
             icon_response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, fmt(tl!("{name} icon"), &[("name", app.name)])));
             // The icon rises a little on hover, over a soft drop shadow (the site's only shadow).
             let icon_rect = Rect::from_center_size(slot.center(), vec2(ICON, ICON)).translate(vec2(0.0, -4.0 * lift));
@@ -752,7 +753,8 @@ impl LauncherUi {
             centered_lines(ui, &[&name, &tagline], GAP, |ui| {
                 // The name's row is as tall as its text, not as a button.
                 ui.spacing_mut().interact_size.y = 0.0;
-                ui.with_layout(strip_layout, |ui| {
+                let name_h = lines_height(ui, &[&name], 0.0).max(20.0);
+                ui.allocate_ui_with_layout(vec2(ui.available_width(), name_h), strip_layout, |ui| {
                     widgets::wordmark_in(ui, app, 22.0, in_colour);
                     kind_badge(ui, app, &t);
                 });

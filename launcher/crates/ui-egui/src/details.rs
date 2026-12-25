@@ -320,7 +320,7 @@ impl LauncherUi {
             let rtl = current().is_rtl();
             ui.set_width(ui.available_width());
             let row_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
-            ui.with_layout(row_layout, |ui| {
+            ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::CONTROL_H), row_layout, |ui| {
                 widgets::hud(ui, tl!("App details"), t.faint);
                 self.hero_top_row(ui, around, t);
             });
@@ -368,7 +368,7 @@ impl LauncherUi {
         let row_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
         let col_align = if rtl { egui::Align::Max } else { egui::Align::Min };
         let opp_layout = if rtl { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) };
-        ui.with_layout(row_layout, |ui| {
+        ui.allocate_ui_with_layout(vec2(ui.available_width(), ICON), row_layout, |ui| {
             if let Some(icon) = crate::icons::app(app.id) {
                 // Decorative: the wordmark beside it carries the app name.
                 ui.add(egui::Image::new(icon).fit_to_exact_size(vec2(ICON, ICON)));
@@ -610,7 +610,7 @@ fn link_buttons(ui: &mut Ui, _app: &CraftApp) {
     ];
 
     let row_layout = if lang.is_rtl() { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
-    ui.with_layout(row_layout, |ui| {
+    ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::CONTROL_H), row_layout, |ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
         for (label, url, disabled_tip) in links {
             let text = format!("{label} ↗");

@@ -26,7 +26,7 @@ fn row(ui: &mut Ui, label: &str, control_width: f32, add: &mut dyn FnMut(&mut Ui
     } else {
         let row_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
         let opp_layout = if rtl { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) };
-        ui.with_layout(row_layout, |ui| {
+        ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::CONTROL_H), row_layout, |ui| {
             let label = ui.label(label);
             ui.with_layout(opp_layout, |ui| {
                 // A ComboBox grows to the width its layout offers, so leaving it loose made it
@@ -383,7 +383,7 @@ impl LauncherUi {
             ui.label(RichText::new(crate::i18n::tr(lang, "Questions, bug reports, and suggestions for this Android build:")).color(t.muted));
             ui.add_space(6.0);
             let row_layout = if lang.is_rtl() { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
-            ui.with_layout(row_layout, |ui| {
+            ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::CONTROL_H), row_layout, |ui| {
                 const REPO_URL: &str = "https://github.com/Mr-ALA/artcraft-android";
                 const ISSUES_URL: &str = "https://github.com/Mr-ALA/artcraft-android/issues";
                 const EMAIL_URL: &str = "mailto:mrala@duck.com";
