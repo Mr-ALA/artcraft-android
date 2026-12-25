@@ -4308,9 +4308,52 @@ else:
     staged_new_init = ""
     staged_methods = ""
     staged_logic = ""
-control_tx_def = ""
-control_init = ""
-ctx_store = ""
+    control_tx_def = ""
+    control_init = ""
+    ctx_store = ""
+    export_watch_fields = ""
+    export_watch_init = ""
+    export_watch_logic = ""
+    export_watch_drop = ""
+    if app == "filmcraft":
+        export_watch_fields = "\n    watched_export_job: usize,"
+        export_watch_init = ", watched_export_job: 0"
+        export_watch_logic = """        {
+            use std::sync::atomic::Ordering;
+            if let Some(job) = self.inner.session.jobs.iter().rev().find(|j| !j.progress.finished.load(Ordering::Relaxed)) {
+                let ptr = std::sync::Arc::as_ptr(&job.progress) as usize;
+                if self.watched_export_job != ptr {
+                    self.watched_export_job = ptr;
+                    let progress = std::sync::Arc::clone(&job.progress);
+                    let app_watch = self.app.clone();
+                    let label = job.label.clone();
+                    set_export_active(&app_watch, true, &format!("{label}..."));
+                    std::thread::spawn(move || {
+                        while !progress.finished.load(Ordering::Relaxed) && ALIVE.load(Ordering::Relaxed) {
+                            let done = progress.done.load(Ordering::Relaxed);
+                            let total = progress.total.load(Ordering::Relaxed);
+                            let msg = if total > 0 {
+                                let pct = (done.saturating_mul(100) / total).min(100);
+                                format!("{label} ({pct}%)")
+                            } else {
+                                format!("{label}...")
+                            };
+                            set_export_active(&app_watch, true, &msg);
+                            std::thread::sleep(std::time::Duration::from_secs(1));
+                        }
+                        set_export_active(&app_watch, false, "");
+                    });
+                }
+            } else if self.watched_export_job != 0 {
+                self.watched_export_job = 0;
+            }
+        }
+"""
+        export_watch_drop = """        if self.watched_export_job != 0 {
+            set_export_active(&self.app, false, "");
+        }
+"""
+    craft_unconsumed_cancel = ""
 if deckcraft_platform_new:
     control_tx_def = """pub static CONTROL_TX: std::sync::Mutex<Option<std::sync::mpsc::Sender<craft::automation::control::ControlRequest>>> = std::sync::Mutex::new(None);
 pub static EGUI_CTX: std::sync::Mutex<Option<egui::Context>> = std::sync::Mutex::new(None);
@@ -4477,6 +4520,11 @@ try:
         craft_dep = 'craft = { workspace = true }\n'
     else:
         craft_dep = ''
+    craft_unconsumed_cancel = (
+        " || craft::ui::runtime::keys::with_window_intents(ui.ctx(), false, |intents| intents.take(craft::ui::runtime::keys::Intent::Cancel))"
+        if craft_dep
+        else ""
+    )
     if wordcraft_islahi_recipe:
         wordcraft_dep = (
             'wordcraft-fonts = { workspace = true }\n'
@@ -4582,6 +4630,30 @@ intent_filter = {intent_filter_value}
 [[package.metadata.android.uses_permission]]
 name = "android.permission.RECORD_AUDIO"
 """
+    export_service_permissions = ""
+    export_service_block = ""
+    if app in ("filmcraft", "effectcraft"):
+        export_service_permissions = """
+# Keep screen/CPU alive and run a foreground notification during long exports so auto-lock
+# and HarmonyOS background throttling do not abort the export or kill the process.
+[[package.metadata.android.uses_permission]]
+name = "android.permission.WAKE_LOCK"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.FOREGROUND_SERVICE"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.POST_NOTIFICATIONS"
+"""
+        export_service_block = """
+[[package.metadata.android.application.service]]
+name = ".ExportForegroundService"
+exported = false
+foreground_service_type = "dataSync"
+"""
 
     manifest = f'''[package]
 name = "{app}-android"
@@ -4640,7 +4712,7 @@ name = "android.permission.INTERNET"
 # Audio input for recording (SoundCraft only). Required at runtime;
 # cpal's AAudio backend requests the input stream only if the app opens it, but Android rejects
 # the stream without the manifest permission.
-{soundcraft_permission}
+{soundcraft_permission}{export_service_permissions}
 
 [package.metadata.android.application]
 label = "{title}"
@@ -4650,7 +4722,7 @@ label = "{title}"
 theme = "@style/Theme.Artcraft"
 icon = "@mipmap/ic_launcher"
 
-{activity_block}'''
+{activity_block}{export_service_block}'''
     (staging_dir / "Cargo.toml").write_text(manifest)
 
     if saf:
@@ -4664,6 +4736,13 @@ icon = "@mipmap/ic_launcher"
         java_dir = staging_dir / "java" / Path(*pkg.split("."))
         java_dir.mkdir(parents=True, exist_ok=True)
         (java_dir / f"{saf['activity']}.java").write_text(java_src)
+        if app in ("filmcraft", "effectcraft"):
+            svc_tpl = root / "templates" / "android" / "ExportForegroundService.java"
+            if svc_tpl.is_file():
+                (java_dir / "ExportForegroundService.java").write_text(
+                    svc_tpl.read_text(encoding="utf-8").replace("__PACKAGE__", pkg),
+                    encoding="utf-8",
+                )
 
     imports = []
     # Pull in the shared Android system-font module (written next to our rust source below) so the
@@ -4991,6 +5070,7 @@ fn apply_bar_appearance(app: &AndroidApp, light_theme: bool) {
 /// Finish the Activity, ending the app. The Activity's own `onDestroy` ends the process once it
 /// is finishing (see templates/android/SafActivity.java). Runs on the Java main thread, like the
 /// fullscreen and bar-appearance calls, because `Activity.finish()` must be called there.
+#[allow(dead_code)]
 fn finish_activity(app: &AndroidApp) {
     let app_clone = app.clone();
     app.run_on_java_main_thread(Box::new(move || {
@@ -5007,6 +5087,30 @@ fn finish_activity(app: &AndroidApp) {
             log::error!("Could not finish the activity: {error}");
         }
     }));
+}
+
+/// Toggle `FLAG_KEEP_SCREEN_ON` and `ExportForegroundService` via `SafActivity.setExportActive`.
+/// Safe to call from any thread (including background export watcher threads while screen is locked).
+#[allow(dead_code)]
+fn set_export_active(app: &AndroidApp, active: bool, status: &str) {
+    // SAFETY: AndroidApp owns the live VM pointer for the lifetime of the activity.
+    let jvm = unsafe { JavaVM::from_raw(app.vm_as_ptr() as *mut _) };
+    let result = jvm.attach_current_thread(|env| -> jni::errors::Result<()> {
+        let activity_raw = app.activity_as_ptr() as jni::sys::jobject;
+        // SAFETY: AndroidApp retains this global Activity reference; as_cast_raw borrows it.
+        let activity = unsafe { env.as_cast_raw::<JObject>(&activity_raw)? };
+        let jstatus = env.new_string(status)?;
+        env.call_method(
+            &*activity,
+            jni_str!("setExportActive"),
+            jni_sig!("(ZLjava/lang/String;)V"),
+            &[JValue::Bool(active), JValue::Object(&jstatus)],
+        )?;
+        Ok(())
+    });
+    if let Err(error) = result {
+        log::warn!("Could not update export foreground state: {error}");
+    }
 }
 
 /// Ask the Activity whether the screen is dense enough (>600 dpi) to give the app its own UI scale
@@ -5765,9 +5869,10 @@ static INTENT_READY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBo
     probe: InputProbe,
     bars_theme: Option<bool>,
     back_pending: bool,
+    pending_undo: bool,
     closing: bool,
     close_asked: bool,
-    _mcp: Option<mcp_http::Endpoint>,{saf_fields}{intent_field}{persist_fields}{staged_fields}{frame_input_fields}{system_theme_field}
+    _mcp: Option<mcp_http::Endpoint>,{saf_fields}{intent_field}{persist_fields}{staged_fields}{frame_input_fields}{system_theme_field}{export_watch_fields}
 }}
 
 impl AndroidShell {{
@@ -5783,7 +5888,7 @@ impl AndroidShell {{
         mobile_text_bar::set_clipboard_getter(move || android_clipboard_get(&app_clip));
         let app_clip_set = app.clone();
         mobile_text_bar::set_clipboard_setter(move |text| android_clipboard_set(&app_clip_set, text));
-{app_clipboard_init}        {persist_new_body}Self {{ inner, app, modifiers: egui::Modifiers::default(), fullscreen_applied: false, probe: InputProbe::default(), bars_theme: None, back_pending: false, closing: false, close_asked: false, _mcp{saf_new_init}{intent_init}{persist_new_init}{staged_new_init}{frame_input_init}{system_theme_init} }}
+{app_clipboard_init}        {persist_new_body}Self {{ inner, app, modifiers: egui::Modifiers::default(), fullscreen_applied: false, probe: InputProbe::default(), bars_theme: None, back_pending: false, pending_undo: false, closing: false, close_asked: false, _mcp{saf_new_init}{intent_init}{persist_new_init}{staged_new_init}{frame_input_init}{system_theme_init}{export_watch_init} }}
     }}
 {saf_poll_method}{intent_method}{persist_methods}{staged_methods}{frame_input_methods}
     /// Keep the system-bar icon contrast on the app's active theme: egui's light/dark choice is
@@ -5816,28 +5921,35 @@ impl AndroidShell {{
         }}
     }}
 
-    /// Map Android's system back button onto Escape.
-    ///
-    /// winit's Android backend consumes `KEYCODE_BACK` (it reports the key as handled), so the
-    /// framework's own back handling never runs and the button only reaches egui as
-    /// `Key::BrowserBack` — which almost no app listens for. Every app already treats Escape as
-    /// "close the dialog / cancel / go back", so the back press is re-labelled as Escape, giving
-    /// the button its usual meaning with no app change. The press is also remembered, so
-    /// [`AndroidShell::ui`] can finish the app when nothing consumed it (the normal Android
-    /// "back exits" behaviour).
+    /// Map Android's system back button/gesture onto Escape (dismiss open modal/dialog/menu first)
+    /// and double-press Volume Up (`Key::BrowserForward`) onto Redo (`Ctrl+Shift+Z`).
+    /// Unconsumed back presses trigger Undo (`Ctrl+Z`) on the next frame instead of closing.
     fn map_android_back(&mut self, raw: &mut egui::RawInput) {{
         let mut pressed = false;
+        let mut injected = Vec::new();
+        if self.pending_undo {{
+            self.pending_undo = false;
+            let mods = egui::Modifiers {{ alt: false, ctrl: true, shift: false, mac_cmd: false, command: true }};
+            injected.push(egui::Event::Key {{ key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: true, repeat: false, modifiers: mods }});
+            injected.push(egui::Event::Key {{ key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: false, repeat: false, modifiers: mods }});
+        }}
+        let redo_mods = egui::Modifiers {{ alt: false, ctrl: true, shift: true, mac_cmd: false, command: true }};
         for event in &mut raw.events {{
-            if let egui::Event::Key {{ key, pressed: is_pressed, .. }} = event
-                && *key == egui::Key::BrowserBack
-            {{
-                *key = egui::Key::Escape;
-                pressed |= *is_pressed;
+            if let egui::Event::Key {{ key, physical_key, pressed: is_pressed, modifiers, .. }} = event {{
+                if *key == egui::Key::BrowserBack {{
+                    *key = egui::Key::Escape;
+                    pressed |= *is_pressed;
+                }} else if *key == egui::Key::BrowserForward {{
+                    *key = egui::Key::Z;
+                    *physical_key = Some(egui::Key::Z);
+                    *modifiers = redo_mods;
+                }}
             }}
         }}
+        raw.events.extend(injected);
         if pressed {{
             self.back_pending = true;
-            log::info!("Android: back press mapped to Escape");
+            log::info!("Android: back press mapped to Escape (dismiss first, else Undo)");
         }}
     }}
 
@@ -5846,6 +5958,7 @@ impl AndroidShell {{
     /// app. `close_requested` is the desktop's own check — the desktop runs it when its window
     /// closes — so the app opens the same "Do you want to quit without saving unsaved changes?"
     /// prompt it shows on the desktop instead of vanishing with unsaved work.
+    #[allow(dead_code)]
     fn request_close(&mut self, ctx: &egui::Context) {{
         if self.closing {{
             return;
@@ -5887,12 +6000,12 @@ impl Drop for AndroidShell {{
     fn drop(&mut self) {{
         // The Activity is about to go: stop the watcher before the native thread returns.
         ALIVE.store(false, std::sync::atomic::Ordering::Relaxed);
-    }}
+{export_watch_drop}    }}
 }}
 
 impl eframe::App for AndroidShell {{
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {{
-{ctx_store}{intent_logic}{saf_logic_poll}{persist_logic}{staged_logic}        {inner_logic}
+{ctx_store}{intent_logic}{saf_logic_poll}{persist_logic}{staged_logic}{export_watch_logic}        {inner_logic}
 {ime_hide_logic}        self.sync_bar_appearance(ctx);
 {interact_cursor_logic}{viewport_close_guard}{quit_check}    }}
 
@@ -5903,17 +6016,14 @@ impl eframe::App for AndroidShell {{
 {show_file_dialogs_hook}        mobile_text_bar::show_text_bar(ui.ctx());
         if self.back_pending {{
             self.back_pending = false;
-            // A back press was mapped onto Escape. If the app consumed that Escape (a dialog
-            // closed, a panel went back), the button did its job; otherwise back means "leave",
-            // as it does on Android — which the app may still refuse, by asking first.
-            if ui.ctx().input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {{
-                if self.close_asked {{
-                    // The app had its say last time (it opened a prompt, which this press just
-                    // dismissed); don't ask it again straight away.
-                    self.close_asked = false;
-                }} else {{
-                    self.request_close(ui.ctx());
-                }}
+            // Swipe Back dismisses any open modal dialog, menu or popup first (via Escape /
+            // craft-ui Intent::Cancel). When nothing consumed it, queue Undo (Ctrl+Z) instead
+            // of closing the app (exit normally via Android Home / Recents).
+            let unconsumed = ui.ctx().input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)){craft_unconsumed_cancel};
+            if unconsumed {{
+                self.pending_undo = true;
+                ui.ctx().request_repaint();
+                log::info!("Android: unconsumed back press -> queuing Undo (Ctrl+Z)");
             }}
         }}
     }}

@@ -630,6 +630,35 @@ pub(super) fn owns(_state: &mut State, _owner: &[u8]) -> Option<bool> {
             except Exception as error:
                 print(f"  -> best-effort step skipped: {error}")
 
+        # 1b. Surface Android hardware-button & gesture shortcuts inside the shared Keyboard
+        #     Shortcuts dialog across all craft-libs apps.
+        for view_rs in base.glob("craft-libs-*/**/crates/menu/src/shortcuts/view.rs"):
+            try:
+                view_rs.chmod(stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+                text = view_rs.read_text(encoding="utf-8")
+                if "Android Controls:" in text:
+                    continue
+                anchor = "    if env.options.layout == Layout::CommandLists {\n"
+                if anchor in text:
+                    android_banner = (
+                        '    #[cfg(target_os = "android")]\n'
+                        '    {\n'
+                        '        let rtl = cx.env.direction().is_rtl();\n'
+                        '        let line = if rtl {\n'
+                        '            "اختصارات أندرويد: السحب للرجوع = إغلاق / تراجع  •  رفع الصوت مرتين = إعادة  •  النقر بإصبعين = تراجع  •  النقر بثلاثة أصابع = إعادة  •  السحب بإصبعين = تحريك  •  الضم = تكبير وتصغير"\n'
+                        '        } else {\n'
+                        '            "Android Controls: Swipe Back = Dismiss / Undo  •  Double Vol+ = Redo  •  2-Finger Tap = Undo  •  3-Finger Tap = Redo  •  2-Finger Drag = Pan  •  Pinch = Zoom"\n'
+                        '        };\n'
+                        '        craft_ui::display::Text::new(line)\n'
+                        '            .shade(craft_ui::display::Shade::Muted)\n'
+                        '            .show(ui);\n'
+                        '    }\n'
+                    )
+                    view_rs.write_text(text.replace(anchor, android_banner + anchor, 1), encoding="utf-8")
+                    print(f"  -> patched craft-menu shortcuts dialog with Android controls in {view_rs}")
+            except Exception as error:
+                print(f"  -> best-effort step skipped: {error}")
+
         # 2. Allow single-finger touch drag-to-scroll inside all scrollable containers & collections.
         for scroll_rs in base.glob("craft-libs-*/**/contract/body/scroll.rs"):
             try:

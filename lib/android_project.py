@@ -207,6 +207,14 @@ def manifest_xml(android_meta):
             lines.append("            </intent-filter>")
         lines.append("        </activity>")
 
+    for service in _as_list(application.get("service")):
+        s_attrs = [f'android:name="{_esc(service.get("name", ""))}"']
+        if service.get("exported") is not None:
+            s_attrs.append(f'android:exported="{"true" if service["exported"] else "false"}"')
+        if service.get("foreground_service_type") is not None:
+            s_attrs.append(f'android:foregroundServiceType="{_esc(service["foreground_service_type"])}"')
+        lines.append(f'        <service {" ".join(s_attrs)} />')
+
     lines.append("    </application>")
     lines.append("</manifest>")
     return "\n".join(lines) + "\n"

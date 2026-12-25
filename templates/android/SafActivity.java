@@ -160,6 +160,62 @@ public final class __CLASS__ extends NativeActivity {
     private volatile ArtCraftInputView inputView;
     private boolean lastHardwareKeyboardActive = false;
 
+    private static final long VOL_UP_DOUBLE_TAP_MS = 320L;
+    private final android.os.Handler mainHandler = new android.os.Handler(Looper.getMainLooper());
+    private boolean volUpPending = false;
+    private long volUpDownAt = 0L;
+    private final Runnable volUpSingleTap = () -> {
+        volUpPending = false;
+        try {
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI);
+            }
+        } catch (Throwable ignored) {}
+    };
+
+    /**
+     * Keep screen awake and optionally start/update {@code ExportForegroundService} while a media
+     * export or background render is active so auto-lock / HarmonyOS background throttling do not
+     * kill the process mid-export.
+     */
+    public void setExportActive(final boolean active, final String statusText) {
+        runOnUiThread(() -> {
+            try {
+                Window w = getWindow();
+                if (w != null) {
+                    if (active) {
+                        w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    } else {
+                        w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    }
+                }
+            } catch (Throwable ignored) {}
+            try {
+                // Only start/stop ExportForegroundService if bundled in this APK's package
+                Class<?> svc = Class.forName(getPackageName() + ".ExportForegroundService");
+                Intent intent = new Intent(this, svc);
+                if (active) {
+                    intent.setAction("com.artcraft.action.EXPORT_START");
+                    intent.putExtra("status", statusText == null ? "Exporting..." : statusText);
+                    intent.putExtra("title", getApplicationInfo().loadLabel(getPackageManager()).toString());
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        startForegroundService(intent);
+                    } else {
+                        startService(intent);
+                    }
+                } else {
+                    intent.setAction("com.artcraft.action.EXPORT_STOP");
+                    startService(intent);
+                }
+            } catch (ClassNotFoundException ignored) {
+                // App does not bundle ExportForegroundService; FLAG_KEEP_SCREEN_ON still applies.
+            } catch (Throwable e) {
+                ALogger.w(TAG, "ExportForegroundService call failed: " + e);
+            }
+        });
+    }
+
     private boolean isHardwareKeyboardActive() {
         try {
             Configuration cfg = getResources().getConfiguration();
@@ -1443,6 +1499,7 @@ public final class __CLASS__ extends NativeActivity {
      */
     @Override
     protected void onDestroy() {
+        mainHandler.removeCallbacks(volUpSingleTap);
         try {
             if (audioManager != null) {
                 audioManager.setSpeakerphoneOn(originalSpeakerphoneOn);
@@ -1452,6 +1509,9 @@ public final class __CLASS__ extends NativeActivity {
             ALogger.e(TAG, "Could not restore audio routing", error);
         }
         if (isFinishing()) {
+            try {
+                setExportActive(false, "");
+            } catch (Throwable ignored) {}
             io.shutdown();
             try {
                 if (!io.awaitTermination(20, TimeUnit.SECONDS)) {
@@ -2504,6 +2564,37 @@ public final class __CLASS__ extends NativeActivity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event != null && event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                if (event.getRepeatCount() > 0) {
+                    mainHandler.removeCallbacks(volUpSingleTap);
+                    volUpPending = false;
+                    try {
+                        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                        if (am != null) {
+                            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI);
+                        }
+                    } catch (Throwable ignored) {}
+                    return true;
+                }
+                long now = SystemClock.uptimeMillis();
+                if (volUpPending && (now - volUpDownAt) <= VOL_UP_DOUBLE_TAP_MS) {
+                    mainHandler.removeCallbacks(volUpSingleTap);
+                    volUpPending = false;
+                    super.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_FORWARD, 0));
+                    super.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_FORWARD, 0));
+                    return true;
+                }
+                volUpPending = true;
+                volUpDownAt = now;
+                mainHandler.removeCallbacks(volUpSingleTap);
+                mainHandler.postDelayed(volUpSingleTap, VOL_UP_DOUBLE_TAP_MS);
+                return true;
+            }
+            if (event.getAction() == KeyEvent.ACTION_UP) {
+                return true;
+            }
+        }
         if (isImeResetKey(event) && !isFromSoftKeyboard(event)) {
             resetImeComposingSync();
         }

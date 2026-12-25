@@ -11,9 +11,11 @@
 #![allow(unsafe_code)]
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
+use craft_video::hevc::decode::params::Sps as HevcSps;
+use filmcraft_bitstream::unescape_rbsp;
 use rayon::prelude::*;
 
 use filmcraft_codecs::hw::{NalCodec, NalStreamInfo};
@@ -22,7 +24,7 @@ use filmcraft_export::{
     BitrateMode, EncodedPacket, EncoderFrame, ExportError, ExportSettings, Format,
     HardwareEncoding, PrepareAhead, Result, VideoEncoder,
 };
-use filmcraft_isobmff::{AvcConfig, SampleEntry};
+use filmcraft_isobmff::{AvcConfig, HevcConfig, HevcNalArray, SampleEntry};
 use filmcraft_time::FrameRate;
 use ndk::media::media_codec::{
     DequeuedInputBufferResult, DequeuedOutputBufferInfoResult, MediaCodec, MediaCodecDirection,
@@ -92,6 +94,98 @@ pub fn annex_b_to_length_prefixed(data: &[u8]) -> std::result::Result<Vec<u8>, S
     Ok(out)
 }
 
+#[inline]
+fn hevc_nal_type(nal: &[u8]) -> Option<u8> {
+    nal.first().map(|b| (b >> 1) & 0x3f)
+}
+
+/// Convert Annex B HEVC NAL units to 4-byte big-endian length-prefixed NAL units (HVCC).
+/// Drops parameter sets (VPS / SPS / PPS) and access unit delimiters (AUD), which live in `hvcC`.
+pub fn hevc_annex_b_to_length_prefixed(data: &[u8]) -> std::result::Result<Vec<u8>, String> {
+    let nals = annex_b_nals(data);
+    if nals.is_empty() {
+        return Err("the HEVC encoder produced no NAL units".into());
+    }
+    let mut out = Vec::with_capacity(data.len());
+    for n in nals {
+        let nt = hevc_nal_type(n);
+        // Drop VPS (32), SPS (33), PPS (34), AUD (35)
+        if matches!(nt, Some(32..=35) | None) {
+            continue;
+        }
+        let len = u32::try_from(n.len()).map_err(|_| "an HEVC NAL unit longer than 4 GiB".to_string())?;
+        out.extend_from_slice(&len.to_be_bytes());
+        out.extend_from_slice(n);
+    }
+    if out.is_empty() {
+        return Err("the HEVC encoder produced no picture data".into());
+    }
+    Ok(out)
+}
+
+/// Build an ISO BMFF `hvcC` configuration record from HEVC VPS/SPS/PPS NAL units.
+fn build_hevc_config(vps: &[u8], sps: &[u8], pps: &[u8], size: (u32, u32)) -> std::result::Result<HevcConfig, String> {
+    const PTL_START: usize = 1;
+    const PTL_LEN: usize = 12;
+    for (nal, kind, name) in [(vps, 32u8, "VPS"), (sps, 33, "SPS"), (pps, 34, "PPS")] {
+        if hevc_nal_type(nal) != Some(kind) || nal.len() <= 2 {
+            return Err(format!("HEVC {name} NAL unit is invalid"));
+        }
+        if u16::try_from(nal.len()).is_err() {
+            return Err(format!("HEVC {name} exceeds 16-bit hvcC length"));
+        }
+    }
+    let rbsp = unescape_rbsp(sps.get(2..).unwrap_or_default());
+    let parsed = HevcSps::parse(&rbsp).map_err(|e| format!("unreadable HEVC SPS: {e}"))?;
+    let ptl_bytes = rbsp
+        .get(PTL_START..PTL_START + PTL_LEN)
+        .ok_or("HEVC SPS truncated before profile/tier/level")?;
+    let constraints = ptl_bytes
+        .get(5..11)
+        .ok_or("HEVC SPS truncated before constraint flags")?;
+    let general_constraint_indicator_flags = constraints.iter().fold(0u64, |acc, b| (acc << 8) | u64::from(*b));
+    let temporal_id_nested = rbsp.first().is_some_and(|b| b & 1 != 0);
+    let ptl = &parsed.ptl;
+    let (_, _, w, h) = parsed.crop_rect();
+    if (w, h) != size {
+        log::warn!("HEVC SPS crop {w}x{h} differs from requested {}x{}", size.0, size.1);
+    }
+    Ok(HevcConfig {
+        general_profile_space: ptl.profile_space,
+        general_tier_flag: ptl.tier,
+        general_profile_idc: ptl.profile_idc,
+        general_profile_compatibility_flags: ptl.compatibility,
+        general_constraint_indicator_flags,
+        general_level_idc: ptl.level_idc,
+        min_spatial_segmentation_idc: 0,
+        parallelism_type: 0,
+        chroma_format_idc: u8::try_from(parsed.chroma_format_idc).map_err(|_| "chroma format".to_string())?,
+        bit_depth_luma: u8::try_from(parsed.bit_depth_luma).map_err(|_| "luma bit depth".to_string())?,
+        bit_depth_chroma: u8::try_from(parsed.bit_depth_chroma).map_err(|_| "chroma bit depth".to_string())?,
+        avg_frame_rate: 0,
+        constant_frame_rate: 0,
+        num_temporal_layers: u8::try_from(parsed.max_sub_layers_minus1.saturating_add(1)).map_err(|_| "temporal layers".to_string())?,
+        temporal_id_nested,
+        length_size: 4,
+        arrays: vec![
+            HevcNalArray { completeness: true, nal_type: 32, nalus: vec![vps.to_vec()] },
+            HevcNalArray { completeness: true, nal_type: 33, nalus: vec![sps.to_vec()] },
+            HevcNalArray { completeness: true, nal_type: 34, nalus: vec![pps.to_vec()] },
+        ],
+    })
+}
+
+/// Cached probe for Android hardware HEVC (`video/hevc`) encoding availability.
+pub fn hevc_available() -> bool {
+    static HEVC_OK: OnceLock<bool> = OnceLock::new();
+    *HEVC_OK.get_or_init(|| {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            MediaCodec::from_encoder_type("video/hevc").is_some()
+        }))
+        .unwrap_or(false)
+    })
+}
+
 /// The hardware encoder factory registered in FilmCraft's export registry.
 pub fn factory(
     format: Format,
@@ -100,10 +194,13 @@ pub fn factory(
     rate: FrameRate,
     s: &ExportSettings,
 ) -> Option<Result<Box<dyn VideoEncoder>>> {
-    if format != Format::H264 {
-        return None;
-    }
-    if s.hardware_encoding == HardwareEncoding::Off {
+    let is_hevc = match format {
+        Format::H264 => false,
+        Format::Hevc => true,
+        _ => return None,
+    };
+    // H.264 honors the HardwareEncoding toggle; HEVC has no software fallback encoder on Android.
+    if !is_hevc && s.hardware_encoding == HardwareEncoding::Off {
         log::info!("MediaCodec hardware encoding declined: hardware encoding is off");
         filmcraft_export::note_hw_encode_declined();
         return None;
@@ -114,7 +211,7 @@ pub fn factory(
         return None;
     }
     if s.signal.is_hdr() {
-        log::info!("MediaCodec hardware encoding declined: HDR not supported in 8-bit AVC");
+        log::info!("MediaCodec hardware encoding declined: HDR not supported in 8-bit hardware export");
         filmcraft_export::note_hw_encode_declined();
         return None;
     }
@@ -129,9 +226,12 @@ pub fn factory(
         return None;
     }
 
-    match MediaCodecEncoder::new(w, h, rate, s) {
+    match MediaCodecEncoder::new(w, h, rate, s, is_hevc) {
         Ok(enc) => {
-            log::info!("MediaCodec hardware encoding session started for {w}x{h}");
+            log::info!(
+                "MediaCodec hardware {} encoding session started for {w}x{h}",
+                if is_hevc { "HEVC" } else { "H.264" }
+            );
             filmcraft_export::note_hw_encode_session();
             Some(Ok(Box::new(enc)))
         }
@@ -145,9 +245,103 @@ pub fn factory(
 
 type Nv12Frame = Vec<u8>;
 
+/// ARM64 NEON-accelerated BT.709 RGBA pair -> NV12 row conversion (16 pixels per iteration),
+/// returning the number of pixels written by SIMD so the caller finishes any remaining tail.
+#[inline]
+fn rgba_pair_to_nv12_simd(
+    row0_src: &[u8],
+    row1_src: &[u8],
+    y_row0: &mut [u8],
+    y_row1: &mut [u8],
+    uv_row: &mut [u8],
+) -> usize {
+    #[cfg(target_arch = "aarch64")]
+    {
+        use std::arch::aarch64::{
+            uint8x8x2_t, vaddq_s16, vaddq_u16, vcombine_s16, vcombine_u8, vdup_n_u8, vdupq_n_s16,
+            vdupq_n_s32, vdupq_n_u16, vget_high_s16, vget_high_u8, vget_low_s16, vget_low_u8,
+            vld4q_u8, vmaxq_s16, vmin_u8, vminq_s16, vmlal_n_s16, vmlal_u8, vmovl_u8, vmovn_u16,
+            vpaddlq_u8, vqadd_u8, vreinterpretq_s16_u16, vreinterpretq_u16_s16, vshrn_n_s32,
+            vshrn_n_u16, vst1q_u8, vst2_u8,
+        };
+        let px = (row0_src.len() / 4)
+            .min(row1_src.len() / 4)
+            .min(y_row0.len())
+            .min(y_row1.len())
+            .min(uv_row.len());
+        let simd_px = px & !15usize;
+        if simd_px == 0 {
+            return 0;
+        }
+        // SAFETY: simd_px <= px guarantees every 16-pixel iteration reads 64 bytes within
+        // row0_src/row1_src and writes 16 bytes within y_row0/y_row1/uv_row.
+        unsafe {
+            let c54 = vdup_n_u8(54);
+            let c183 = vdup_n_u8(183);
+            let c18 = vdup_n_u8(18);
+            let c16 = vdup_n_u8(16);
+            let c235 = vdup_n_u8(235);
+            let c128_u16 = vdupq_n_u16(128);
+            let c2_u16 = vdupq_n_u16(2);
+            let c128_s32 = vdupq_n_s32(128);
+            let c128_s16 = vdupq_n_s16(128);
+            let c16_s16 = vdupq_n_s16(16);
+            let c240_s16 = vdupq_n_s16(240);
+
+            let mut x = 0usize;
+            while x < simd_px {
+                let p0 = vld4q_u8(row0_src.as_ptr().add(x * 4));
+                let p1 = vld4q_u8(row1_src.as_ptr().add(x * 4));
+
+                let y0_lo = vmlal_u8(vmlal_u8(vmlal_u8(c128_u16, vget_low_u8(p0.0), c54), vget_low_u8(p0.1), c183), vget_low_u8(p0.2), c18);
+                let y0_hi = vmlal_u8(vmlal_u8(vmlal_u8(c128_u16, vget_high_u8(p0.0), c54), vget_high_u8(p0.1), c183), vget_high_u8(p0.2), c18);
+                let y0 = vcombine_u8(
+                    vmin_u8(vqadd_u8(vshrn_n_u16::<8>(y0_lo), c16), c235),
+                    vmin_u8(vqadd_u8(vshrn_n_u16::<8>(y0_hi), c16), c235),
+                );
+                vst1q_u8(y_row0.as_mut_ptr().add(x), y0);
+
+                let y1_lo = vmlal_u8(vmlal_u8(vmlal_u8(c128_u16, vget_low_u8(p1.0), c54), vget_low_u8(p1.1), c183), vget_low_u8(p1.2), c18);
+                let y1_hi = vmlal_u8(vmlal_u8(vmlal_u8(c128_u16, vget_high_u8(p1.0), c54), vget_high_u8(p1.1), c183), vget_high_u8(p1.2), c18);
+                let y1 = vcombine_u8(
+                    vmin_u8(vqadd_u8(vshrn_n_u16::<8>(y1_lo), c16), c235),
+                    vmin_u8(vqadd_u8(vshrn_n_u16::<8>(y1_hi), c16), c235),
+                );
+                vst1q_u8(y_row1.as_mut_ptr().add(x), y1);
+
+                let r_avg = vshrn_n_u16::<2>(vaddq_u16(vaddq_u16(vpaddlq_u8(p0.0), vpaddlq_u8(p1.0)), c2_u16));
+                let g_avg = vshrn_n_u16::<2>(vaddq_u16(vaddq_u16(vpaddlq_u8(p0.1), vpaddlq_u8(p1.1)), c2_u16));
+                let b_avg = vshrn_n_u16::<2>(vaddq_u16(vaddq_u16(vpaddlq_u8(p0.2), vpaddlq_u8(p1.2)), c2_u16));
+
+                let r_s16 = vreinterpretq_s16_u16(vmovl_u8(r_avg));
+                let g_s16 = vreinterpretq_s16_u16(vmovl_u8(g_avg));
+                let b_s16 = vreinterpretq_s16_u16(vmovl_u8(b_avg));
+
+                let u_lo = vmlal_n_s16(vmlal_n_s16(vmlal_n_s16(c128_s32, vget_low_s16(r_s16), -29), vget_low_s16(g_s16), -99), vget_low_s16(b_s16), 128);
+                let u_hi = vmlal_n_s16(vmlal_n_s16(vmlal_n_s16(c128_s32, vget_high_s16(r_s16), -29), vget_high_s16(g_s16), -99), vget_high_s16(b_s16), 128);
+                let u_s16 = vminq_s16(vmaxq_s16(vaddq_s16(vcombine_s16(vshrn_n_s32::<8>(u_lo), vshrn_n_s32::<8>(u_hi)), c128_s16), c16_s16), c240_s16);
+                let u_u8 = vmovn_u16(vreinterpretq_u16_s16(u_s16));
+
+                let v_lo = vmlal_n_s16(vmlal_n_s16(vmlal_n_s16(c128_s32, vget_low_s16(r_s16), 128), vget_low_s16(g_s16), -116), vget_low_s16(b_s16), -12);
+                let v_hi = vmlal_n_s16(vmlal_n_s16(vmlal_n_s16(c128_s32, vget_high_s16(r_s16), 128), vget_high_s16(g_s16), -116), vget_high_s16(b_s16), -12);
+                let v_s16 = vminq_s16(vmaxq_s16(vaddq_s16(vcombine_s16(vshrn_n_s32::<8>(v_lo), vshrn_n_s32::<8>(v_hi)), c128_s16), c16_s16), c240_s16);
+                let v_u8 = vmovn_u16(vreinterpretq_u16_s16(v_s16));
+
+                vst2_u8(uv_row.as_mut_ptr().add(x), uint8x8x2_t(u_u8, v_u8));
+                x += 16;
+            }
+        }
+        simd_px
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    {
+        let _ = (row0_src, row1_src, y_row0, y_row1, uv_row);
+        0
+    }
+}
+
 /// Direct, high-performance BT.709 RGBA to NV12 (YUV420 semi-planar) integer conversion.
-/// Direct, high-performance BT.709 RGBA to NV12 (YUV420 semi-planar) integer conversion.
-/// Parallelized with Rayon across CPU cores for maximum mobile throughput.
+/// Parallelized with Rayon + ARM64 NEON SIMD across CPU cores for maximum mobile throughput.
 /// Writes directly into contiguous NV12 buffer:
 /// [0..w*h]: Y plane
 /// [w*h..w*h + (w*h)/2]: Interleaved UV plane (U, V, U, V...)
@@ -173,12 +367,13 @@ pub fn rgba_to_nv12(rgba: &[u8], w: usize, h: usize, out: &mut Vec<u8>) {
             .for_each(|((rgba_pair, y_rows), uv_row)| {
                 let (row0_src, row1_src) = rgba_pair.split_at(w * 4);
                 let (y_row0, y_row1) = y_rows.split_at_mut(w);
+                let done = rgba_pair_to_nv12_simd(row0_src, row1_src, y_row0, y_row1, uv_row);
 
-                let chunk0_iter = row0_src.chunks_exact(8);
-                let chunk1_iter = row1_src.chunks_exact(8);
-                let y0_iter = y_row0.chunks_exact_mut(2);
-                let y1_iter = y_row1.chunks_exact_mut(2);
-                let uv_iter = uv_row.chunks_exact_mut(2);
+                let chunk0_iter = row0_src[done * 4..].chunks_exact(8);
+                let chunk1_iter = row1_src[done * 4..].chunks_exact(8);
+                let y0_iter = y_row0[done..].chunks_exact_mut(2);
+                let y1_iter = y_row1[done..].chunks_exact_mut(2);
+                let uv_iter = uv_row[done..].chunks_exact_mut(2);
 
                 for ((((c0, c1), y0), y1), uv) in chunk0_iter.zip(chunk1_iter).zip(y0_iter).zip(y1_iter).zip(uv_iter) {
                     let r00 = c0[0] as i32;
@@ -332,12 +527,13 @@ pub fn rgba_to_nv12_direct(rgba: &[u8], w: usize, h: usize, stride: usize, slice
             .for_each(|((rgba_pair, y_rows), uv_row)| {
                 let (row0_src, row1_src) = rgba_pair.split_at(w * 4);
                 let (y_row0, y_row1) = y_rows.split_at_mut(w);
+                let done = rgba_pair_to_nv12_simd(row0_src, row1_src, y_row0, y_row1, uv_row);
 
-                let chunk0_iter = row0_src.chunks_exact(8);
-                let chunk1_iter = row1_src.chunks_exact(8);
-                let y0_iter = y_row0.chunks_exact_mut(2);
-                let y1_iter = y_row1.chunks_exact_mut(2);
-                let uv_iter = uv_row.chunks_exact_mut(2);
+                let chunk0_iter = row0_src[done * 4..].chunks_exact(8);
+                let chunk1_iter = row1_src[done * 4..].chunks_exact(8);
+                let y0_iter = y_row0[done..].chunks_exact_mut(2);
+                let y1_iter = y_row1[done..].chunks_exact_mut(2);
+                let uv_iter = uv_row[done..].chunks_exact_mut(2);
 
                 for ((((c0, c1), y0), y1), uv) in chunk0_iter.zip(chunk1_iter).zip(y0_iter).zip(y1_iter).zip(uv_iter) {
                     let r00 = c0[0] as i32;
@@ -442,6 +638,7 @@ pub fn rgba_to_nv12_direct(rgba: &[u8], w: usize, h: usize, stride: usize, slice
 pub struct MediaCodecEncoder {
     codec: MediaCodec,
     surface: Option<NativeWindow>,
+    is_hevc: bool,
     w: u32,
     h: u32,
     stride: usize,
@@ -453,14 +650,17 @@ pub struct MediaCodecEncoder {
     key_interval_sec: i32,
     cbr: bool,
     nv12: Vec<u8>,
+    vps: Option<Vec<u8>>,
     sps: Option<Vec<u8>>,
     pps: Option<Vec<u8>>,
+    hvcc: Option<HevcConfig>,
     eos_seen: bool,
     ready: Arc<Mutex<HashMap<u64, Nv12Frame>>>,
 }
 
 impl MediaCodecEncoder {
-    pub fn new(w: u32, h: u32, rate: FrameRate, s: &ExportSettings) -> std::result::Result<Self, String> {
+    pub fn new(w: u32, h: u32, rate: FrameRate, s: &ExportSettings, is_hevc: bool) -> std::result::Result<Self, String> {
+        let mime = if is_hevc { "video/hevc" } else { "video/avc" };
         let timescale = u32::try_from(rate.num).ok().filter(|n| *n > 0).ok_or("invalid frame rate numerator")?;
         let duration = u32::try_from(rate.den).ok().filter(|d| *d > 0).ok_or("invalid frame rate denominator")?;
         let fps = f64::from(timescale) / f64::from(duration);
@@ -473,7 +673,7 @@ impl MediaCodecEncoder {
 
         let make_surface_format = |with_operating_rate: bool| {
             let mut format = MediaFormat::new();
-            format.set_str("mime", "video/avc");
+            format.set_str("mime", mime);
             format.set_i32("width", w as i32);
             format.set_i32("height", h as i32);
             format.set_i32("color-format", 2130706441); // COLOR_FormatSurface = 0x7F000789
@@ -489,11 +689,11 @@ impl MediaCodecEncoder {
         };
 
         let try_surface = |with_operating_rate: bool| -> std::result::Result<(MediaCodec, NativeWindow), String> {
-            let codec = MediaCodec::from_encoder_type("video/avc")
-                .ok_or_else(|| "MediaCodec::from_encoder_type(\"video/avc\") returned None".to_string())?;
+            let codec = MediaCodec::from_encoder_type(mime)
+                .ok_or_else(|| format!("MediaCodec::from_encoder_type(\"{mime}\") returned None"))?;
 
             if let Ok(name) = codec.name() {
-                log::info!("MediaCodec hardware surface encoder selected: {name}");
+                log::info!("MediaCodec hardware surface encoder selected: {name} ({mime})");
             }
 
             let format = make_surface_format(with_operating_rate);
@@ -511,7 +711,7 @@ impl MediaCodecEncoder {
 
         let make_buffer_format = |with_operating_rate: bool| {
             let mut format = MediaFormat::new();
-            format.set_str("mime", "video/avc");
+            format.set_str("mime", mime);
             format.set_i32("width", w as i32);
             format.set_i32("height", h as i32);
             format.set_i32("color-format", 21); // COLOR_FormatYUV420SemiPlanar
@@ -527,11 +727,11 @@ impl MediaCodecEncoder {
         };
 
         let try_buffer = |with_operating_rate: bool| -> std::result::Result<MediaCodec, String> {
-            let codec = MediaCodec::from_encoder_type("video/avc")
-                .ok_or_else(|| "MediaCodec::from_encoder_type(\"video/avc\") returned None".to_string())?;
+            let codec = MediaCodec::from_encoder_type(mime)
+                .ok_or_else(|| format!("MediaCodec::from_encoder_type(\"{mime}\") returned None"))?;
 
             if let Ok(name) = codec.name() {
-                log::info!("MediaCodec hardware buffer encoder selected: {name}");
+                log::info!("MediaCodec hardware buffer encoder selected: {name} ({mime})");
             }
 
             let format = make_buffer_format(with_operating_rate);
@@ -545,7 +745,7 @@ impl MediaCodecEncoder {
 
         let (codec, surface) = match try_surface(true).or_else(|_| try_surface(false)) {
             Ok((c, s)) => {
-                log::info!("MediaCodec surface encoder initialized successfully for {w}x{h}");
+                log::info!("MediaCodec surface encoder initialized successfully for {w}x{h} ({mime})");
                 (c, Some(s))
             }
             Err(e) => {
@@ -571,6 +771,7 @@ impl MediaCodecEncoder {
         Ok(Self {
             codec,
             surface,
+            is_hevc,
             w,
             h,
             stride,
@@ -582,8 +783,10 @@ impl MediaCodecEncoder {
             key_interval_sec,
             cbr,
             nv12: Vec::new(),
+            vps: None,
             sps: None,
             pps: None,
+            hvcc: None,
             eos_seen: false,
             ready: Arc::new(Mutex::new(HashMap::new())),
         })
@@ -595,7 +798,8 @@ impl MediaCodecEncoder {
         if self.surface.is_none() {
             return true;
         }
-        log::warn!("Switching MediaCodec encoder from surface mode to buffer mode fallback");
+        let mime = if self.is_hevc { "video/hevc" } else { "video/avc" };
+        log::warn!("Switching MediaCodec encoder ({mime}) from surface mode to buffer mode fallback");
         let _ = self.codec.stop();
         self.surface = None;
         let fps = f64::from(self.timescale) / f64::from(self.duration);
@@ -605,7 +809,7 @@ impl MediaCodecEncoder {
         let (w, h) = (self.w, self.h);
         let make_format = |with_operating_rate: bool| {
             let mut format = MediaFormat::new();
-            format.set_str("mime", "video/avc");
+            format.set_str("mime", mime);
             format.set_i32("width", w as i32);
             format.set_i32("height", h as i32);
             format.set_i32("color-format", 21); // COLOR_FormatYUV420SemiPlanar
@@ -620,8 +824,8 @@ impl MediaCodecEncoder {
             format
         };
         let try_buffer = |with_op: bool| -> std::result::Result<MediaCodec, String> {
-            let codec = MediaCodec::from_encoder_type("video/avc")
-                .ok_or_else(|| "MediaCodec::from_encoder_type failed".to_string())?;
+            let codec = MediaCodec::from_encoder_type(mime)
+                .ok_or_else(|| format!("MediaCodec::from_encoder_type(\"{mime}\") failed"))?;
             let fmt = make_format(with_op);
             codec.configure(&fmt, None, MediaCodecDirection::Encoder)
                 .map_err(|e| format!("configure failed: {e:?}"))?;
@@ -685,6 +889,44 @@ impl MediaCodecEncoder {
         }
     }
 
+    fn parse_hevc_param_set(
+        data: &[u8],
+        vps: &mut Option<Vec<u8>>,
+        sps: &mut Option<Vec<u8>>,
+        pps: &mut Option<Vec<u8>>,
+    ) {
+        let nals = annex_b_nals(data);
+        let iter: Box<dyn Iterator<Item = &[u8]>> = if nals.is_empty() && !data.is_empty() {
+            Box::new(std::iter::once(data))
+        } else {
+            Box::new(nals.into_iter())
+        };
+        for nal in iter {
+            match hevc_nal_type(nal) {
+                Some(32) => *vps = Some(nal.to_vec()),
+                Some(33) => *sps = Some(nal.to_vec()),
+                Some(34) => *pps = Some(nal.to_vec()),
+                _ => {}
+            }
+        }
+    }
+
+    fn update_param_sets(&mut self, data: &[u8]) {
+        if self.is_hevc {
+            Self::parse_hevc_param_set(data, &mut self.vps, &mut self.sps, &mut self.pps);
+            if self.hvcc.is_none() {
+                if let (Some(v), Some(s), Some(p)) = (&self.vps, &self.sps, &self.pps) {
+                    match build_hevc_config(v, s, p, (self.w, self.h)) {
+                        Ok(cfg) => self.hvcc = Some(cfg),
+                        Err(e) => log::warn!("Could not build hvcC record: {e}"),
+                    }
+                }
+            }
+        } else {
+            Self::parse_param_set(data, &mut self.sps, &mut self.pps);
+        }
+    }
+
     fn drain_output(&mut self, initial_timeout: Duration, packets: &mut Vec<EncodedPacket>) -> Result<()> {
         let mut timeout = initial_timeout;
         loop {
@@ -700,12 +942,17 @@ impl MediaCodecEncoder {
                         if let Some(slice) = raw.get(offset..offset.saturating_add(size)) {
                             if (flags & 2) != 0 {
                                 // BUFFER_FLAG_CODEC_CONFIG = 2
-                                Self::parse_param_set(slice, &mut self.sps, &mut self.pps);
+                                self.update_param_sets(slice);
                             } else {
-                                if self.sps.is_none() || self.pps.is_none() {
-                                    Self::parse_param_set(slice, &mut self.sps, &mut self.pps);
+                                if self.sps.is_none() || self.pps.is_none() || (self.is_hevc && self.vps.is_none()) {
+                                    self.update_param_sets(slice);
                                 }
-                                match annex_b_to_length_prefixed(slice) {
+                                let conv = if self.is_hevc {
+                                    hevc_annex_b_to_length_prefixed(slice)
+                                } else {
+                                    annex_b_to_length_prefixed(slice)
+                                };
+                                match conv {
                                     Ok(data) => {
                                         let key = (flags & 1) != 0;
                                         packets.push(EncodedPacket {
@@ -734,11 +981,13 @@ impl MediaCodecEncoder {
                 }
                 Ok(DequeuedOutputBufferInfoResult::OutputFormatChanged) => {
                     let fmt = self.codec.output_format();
-                    if let Some(csd0) = fmt.buffer("csd-0") {
-                        Self::parse_param_set(csd0, &mut self.sps, &mut self.pps);
+                    let csd0 = fmt.buffer("csd-0").map(|b| b.to_vec());
+                    let csd1 = fmt.buffer("csd-1").map(|b| b.to_vec());
+                    if let Some(b) = csd0 {
+                        self.update_param_sets(&b);
                     }
-                    if let Some(csd1) = fmt.buffer("csd-1") {
-                        Self::parse_param_set(csd1, &mut self.sps, &mut self.pps);
+                    if let Some(b) = csd1 {
+                        self.update_param_sets(&b);
                     }
                     timeout = Duration::ZERO;
                 }
@@ -766,6 +1015,12 @@ impl VideoEncoder for MediaCodecEncoder {
 
     fn sample_entry(&self) -> SampleEntry {
         let (w, h) = (self.w.min(u32::from(u16::MAX)) as u16, self.h.min(u32::from(u16::MAX)) as u16);
+        if self.is_hevc {
+            if self.hvcc.is_none() {
+                log::warn!("MediaCodecEncoder::sample_entry: missing hvcC, using default");
+            }
+            return SampleEntry::hevc(self.hvcc.clone().unwrap_or_default(), w, h);
+        }
         let sps_list = match &self.sps {
             Some(s) if s.len() >= 4 => vec![s.clone()],
             _ => {
@@ -781,6 +1036,14 @@ impl VideoEncoder for MediaCodecEncoder {
             }
         };
         SampleEntry::avc(AvcConfig::new(sps_list, pps_list, 4), w, h)
+    }
+
+    fn hardware(&self) -> Option<&'static str> {
+        Some("MediaCodec")
+    }
+
+    fn id(&self) -> &'static str {
+        "mediacodec"
     }
 
     fn timescale(&self) -> u32 {

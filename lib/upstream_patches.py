@@ -2010,7 +2010,7 @@ elif app == "filmcraft":
     ):
         fixed.append("crates/platform/src/lib.rs (android_mediacodec module)")
 
-    # 3. Register android_mediacodec factory in crates/platform/src/lib.rs.
+    # 3. Register android_mediacodec factory (H.264/HEVC) in crates/platform/src/lib.rs.
     if fix(
         "crates/platform/src/lib.rs",
         '    #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]\n'
@@ -2044,6 +2044,7 @@ elif app == "filmcraft":
         '        ONCE.call_once(|| {\n'
         '            filmcraft_codecs::register_video_decoder(android_mediacodec::decoder_factory);\n'
         '            filmcraft_export::register_encoder(android_mediacodec::factory);\n'
+        '            filmcraft_export::register_format_probe(filmcraft_export::Format::Hevc, android_mediacodec::hevc_available);\n'
         '            filmcraft_codecs::hw::set_hw_backend("MediaCodec");\n'
         '            android_mediacodec::register_scaler();\n'
         '        });\n'
@@ -2081,6 +2082,31 @@ elif app == "filmcraft":
         '    #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux", target_os = "android")))]\n',
     ):
         fixed.append("crates/platform/src/lib.rs (MediaCodec registration)")
+
+    # 3a. Default HardwareEncoding to Auto on Android so H.264/HEVC exports use AMediaCodec automatically.
+    if fix(
+        "crates/export/src/settings.rs",
+        '#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]\n'
+        '#[serde(rename_all = "camelCase")]\n'
+        'pub enum HardwareEncoding {\n'
+        '    #[default]\n'
+        '    Off,\n'
+        '    /// Use the hardware encoder when the system has one and it takes the settings; otherwise the\n'
+        '    /// software encoder.\n'
+        '    Auto,\n'
+        '}\n',
+        '#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]\n'
+        '#[serde(rename_all = "camelCase")]\n'
+        'pub enum HardwareEncoding {\n'
+        '    #[cfg_attr(not(target_os = "android"), default)]\n'
+        '    Off,\n'
+        '    /// Use the hardware encoder when the system has one and it takes the settings; otherwise the\n'
+        '    /// software encoder.\n'
+        '    #[cfg_attr(target_os = "android", default)]\n'
+        '    Auto,\n'
+        '}\n',
+    ):
+        fixed.append("crates/export/src/settings.rs (HardwareEncoding default Auto on Android)")
 
     # 3b. Support hardware_decoder_for on Android in crates/platform/src/lib.rs.
     if fix(
@@ -2203,21 +2229,22 @@ elif app == "filmcraft":
             mediacodec_target.write_text(content)
             fixed.append("crates/platform/src/android_mediacodec.rs (updated from template)")
 
-    # 5. Show hardware encoding status in export completion message and write export report log.
+    # 5. Write export report log with pipeline stats and stage timings alongside the exported file.
     if fix(
         "crates/export/src/job.rs",
-        '            progress.set_status(format!("Done in {secs:.1}s"));\n',
+        '            progress.set_status(match self.warnings.first() {\n'
+        '                Some(why) => format!("Done in {secs:.1}s ({encoder} - {why})"),\n'
+        '                None => format!("Done in {secs:.1}s ({encoder})"),\n'
+        '            });\n',
+        '            let st = match self.warnings.first() {\n'
+        '                Some(why) => format!("Done in {secs:.1}s ({encoder} - {why})"),\n'
+        '                None => format!("Done in {secs:.1}s ({encoder})"),\n'
+        '            };\n'
+        '            progress.set_status(st.clone());\n'
         '            let enc = crate::hw_encode_stats();\n'
         '            let dec = filmcraft_codecs::hw::hw_stats();\n'
         '            let gop = filmcraft_codecs::gop_stats();\n'
         '            let gpu = crate::gpu_render_stats();\n'
-        '            let hw_info = if gop.frames == 0 {\n'
-        '                format!(" (Still/Gen, GPU: {}, Enc: {} HW)", gpu.frames, enc.frames)\n'
-        '            } else {\n'
-        '                format!(" (Dec: {}/{} HW, GPU: {}, Enc: {} HW)", dec.frames, gop.frames, gpu.frames, enc.frames)\n'
-        '            };\n'
-        '            let st = format!("Done in {secs:.1}s{hw_info}");\n'
-        '            progress.set_status(st.clone());\n'
         '            let log_path = format!("{}.log", self.settings.path);\n'
         '            let mut diag = String::new();\n'
         '            diag.push_str("=== FILMCRAFT EXPORT REPORT ===\\n");\n'
@@ -2308,18 +2335,18 @@ elif app == "filmcraft":
     ):
         fixed.append("crates/gpu/src/lib.rs (bound texture upload cache on Android)")
 
-    # 10. Bound in-flight export memory budget and batch size on Android to prevent OOM/LMK during 4K exports.
+    # 10. Tune in-flight export memory budget (96 MiB) and batch size (4) on Android to saturate HW encoder safely.
     if fix(
         "crates/export/src/job.rs",
         'pub const IN_FLIGHT_BUDGET: u64 = 1 << 29;\n',
-        'pub const IN_FLIGHT_BUDGET: u64 = if cfg!(target_os = "android") { 1 << 26 } else { 1 << 29 };\n',
+        'pub const IN_FLIGHT_BUDGET: u64 = if cfg!(target_os = "android") { 96 << 20 } else { 1 << 29 };\n',
     ):
         fixed.append("crates/export/src/job.rs (bound in-flight memory budget on Android)")
 
     if fix(
         "crates/export/src/job.rs",
         '            batch: rayon::current_num_threads().clamp(2, 16) as i64,\n',
-        '            batch: if cfg!(target_os = "android") { 2 } else { rayon::current_num_threads().clamp(2, 16) as i64 },\n',
+        '            batch: if cfg!(target_os = "android") { 4 } else { rayon::current_num_threads().clamp(2, 16) as i64 },\n',
     ):
         fixed.append("crates/export/src/job.rs (bound default batch size on Android)")
 
@@ -2385,7 +2412,7 @@ elif app == "filmcraft":
         '        let (mut u, mut v) = (pool::take_u8(cw * ch), pool::take_u8(cw * ch));\n'
         '        for y in 0..ch {\n'
         '            // two passes over the row: each is a simple strided copy the compiler vectorises\n'
-        '            let pairs = row(src.chroma, src.stride, coy + y, cox * 2, cw * 2)?.as_chunks::<2>().0;\n'
+        '            let pairs = row(src.chroma, src.chroma_stride, coy + y, cox * 2, cw * 2)?.as_chunks::<2>().0;\n'
         '            u.extend(pairs.iter().map(|p| p[0]));\n'
         '            v.extend(pairs.iter().map(|p| p[1]));\n'
         '        }\n'
@@ -2409,7 +2436,7 @@ elif app == "filmcraft":
         '        v.resize(cw * ch, 0);\n'
         '        let total_chroma_needed = cw.saturating_mul(ch).saturating_mul(2);\n'
         '        let mut done = false;\n'
-        '        if cox == 0 && coy == 0 && src.stride == w && src.rows >= h {\n'
+        '        if cox == 0 && coy == 0 && src.chroma_stride == w && src.rows >= h {\n'
         '            if let Some(chroma_slice) = src.chroma.get(..total_chroma_needed) {\n'
         '                deinterleave_uv(chroma_slice, &mut u, &mut v);\n'
         '                done = true;\n'
@@ -2417,7 +2444,7 @@ elif app == "filmcraft":
         '        }\n'
         '        if !done {\n'
         '            for y in 0..ch {\n'
-        '                let row_bytes = row(src.chroma, src.stride, coy + y, cox * 2, cw * 2)?;\n'
+        '                let row_bytes = row(src.chroma, src.chroma_stride, coy + y, cox * 2, cw * 2)?;\n'
         '                let row_start = y * cw;\n'
         '                let row_end = row_start + cw;\n'
         '                if let (Some(row_u), Some(row_v)) = (u.get_mut(row_start..row_end), v.get_mut(row_start..row_end)) {\n'
@@ -3188,20 +3215,6 @@ elif app == "filmcraft":
         '        if !self.can_surface_render() {\n'
         '            return false;\n'
         '        }\n'
-        '        let is_1to1 = (self.opts.scale - 1.0).abs() < 1e-4;\n'
-        '        if cfg!(target_os = "android") {\n'
-        '            if is_1to1 {\n'
-        '                filmcraft_codecs::hw::set_direct_surface(window_ptr, self.w, self.h);\n'
-        '                self.surface_bound.store(true, std::sync::atomic::Ordering::Relaxed);\n'
-        '                log::info!("Pipeline configured direct 1:1 decoder-to-encoder hardware surface bridge for {}x{}", self.w, self.h);\n'
-        '                return true;\n'
-        '            } else if let Some(decoder_win) = filmcraft_codecs::hw::init_surface_scaler(window_ptr, self.src_w, self.src_h, self.w, self.h) {\n'
-        '                filmcraft_codecs::hw::set_direct_surface(decoder_win, self.src_w, self.src_h);\n'
-        '                self.surface_bound.store(true, std::sync::atomic::Ordering::Relaxed);\n'
-        '                log::info!("Pipeline configured zero-copy HardwareSurfaceScaler: {}x{} -> {}x{}", self.src_w, self.src_h, self.w, self.h);\n'
-        '                return true;\n'
-        '            }\n'
-        '        }\n'
         '        if let Some(pool) = &self.renderer {\n'
         '            let (w, h) = (self.w, self.h);\n'
         '            let mut free = pool.renderers.lock().unwrap_or_else(std::sync::PoisonError::into_inner);\n'
@@ -3247,12 +3260,6 @@ elif app == "filmcraft":
         '        filmcraft_render::plan::plan_frame(&self.project, self.seq, t, self.opts, self.surface_caps(), sources)\n'
         '    }\n\n'
         '    pub fn render_plan_to_surface(&self, plan: &filmcraft_render::plan::FramePlan) -> Option<bool> {\n'
-        '        if filmcraft_codecs::hw::has_direct_surface() {\n'
-        '            if filmcraft_codecs::hw::has_surface_scaler() {\n'
-        '                return Some(filmcraft_codecs::hw::blit_surface_scaler());\n'
-        '            }\n'
-        '            return Some(true);\n'
-        '        }\n'
         '        let mut guard = self.surface_renderer.lock().unwrap_or_else(std::sync::PoisonError::into_inner);\n'
         '        let r = guard.as_mut()?;\n'
         '        r.render_plan_to_surface(plan)\n'

@@ -1636,28 +1636,35 @@ impl AndroidShell {
         }
     }
 
-    /// Map Android's system back button onto Escape.
-    ///
-    /// winit's Android backend consumes `KEYCODE_BACK` (it reports the key as handled), so the
-    /// framework's own back handling never runs and the button only reaches egui as
-    /// `Key::BrowserBack` — which almost no app listens for. Every app already treats Escape as
-    /// "close the dialog / cancel / go back", so the back press is re-labelled as Escape, giving
-    /// the button its usual meaning with no app change. The press is also remembered, so
-    /// [`AndroidShell::ui`] can finish the app when nothing consumed it (the normal Android
-    /// "back exits" behaviour).
+    /// Map Android's system back button onto Escape (to dismiss dialogs/menus first) and
+    /// double-press Volume Up (`Key::BrowserForward`) onto Redo (`Ctrl+Shift+Z`).
+    /// Unconsumed back presses trigger Undo (`Ctrl+Z`) on the next frame instead of closing.
     fn map_android_back(&mut self, raw: &mut egui::RawInput) {
         let mut pressed = false;
+        let mut injected = Vec::new();
+        if self.close_asked {
+            self.close_asked = false;
+            let mods = egui::Modifiers { alt: false, ctrl: true, shift: false, mac_cmd: false, command: true };
+            injected.push(egui::Event::Key { key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: true, repeat: false, modifiers: mods });
+            injected.push(egui::Event::Key { key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: false, repeat: false, modifiers: mods });
+        }
+        let redo_mods = egui::Modifiers { alt: false, ctrl: true, shift: true, mac_cmd: false, command: true };
         for event in &mut raw.events {
-            if let egui::Event::Key { key, pressed: is_pressed, .. } = event
-                && *key == egui::Key::BrowserBack
-            {
-                *key = egui::Key::Escape;
-                pressed |= *is_pressed;
+            if let egui::Event::Key { key, physical_key, pressed: is_pressed, modifiers, .. } = event {
+                if *key == egui::Key::BrowserBack {
+                    *key = egui::Key::Escape;
+                    pressed |= *is_pressed;
+                } else if *key == egui::Key::BrowserForward {
+                    *key = egui::Key::Z;
+                    *physical_key = Some(egui::Key::Z);
+                    *modifiers = redo_mods;
+                }
             }
         }
+        raw.events.extend(injected);
         if pressed {
             self.back_pending = true;
-            log::info!("Android: back press mapped to Escape");
+            log::info!("Android: back press mapped to Escape (dismiss first, else Undo)");
         }
     }
 
@@ -1740,17 +1747,13 @@ impl eframe::App for AndroidShell {
         mobile_text_bar::show_text_bar(ui.ctx());
         if self.back_pending {
             self.back_pending = false;
-            // A back press was mapped onto Escape. If the app consumed that Escape (a dialog
-            // closed, a panel went back), the button did its job; otherwise back means "leave",
-            // as it does on Android — which the app may still refuse, by asking first.
+            // Swipe Back dismisses any open modal dialog, menu or popup first (via Escape).
+            // When nothing consumed it, queue Undo (Ctrl+Z) for the next frame instead of closing
+            // the app (exit normally via Android Home / Recents).
             if ui.ctx().input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
-                if self.close_asked {
-                    // The app had its say last time (it opened a prompt, which this press just
-                    // dismissed); don't ask it again straight away.
-                    self.close_asked = false;
-                } else {
-                    self.request_close(ui.ctx());
-                }
+                self.close_asked = true;
+                ui.ctx().request_repaint();
+                log::info!("Android: unconsumed back press -> queuing Undo (Ctrl+Z)");
             }
         }
     }
