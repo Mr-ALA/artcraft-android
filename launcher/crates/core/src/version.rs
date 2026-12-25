@@ -137,9 +137,15 @@ pub fn is_newer(latest: &Version, installed: &Version) -> bool {
 /// Platforms that only record `X.Y.Z` (the MSI ProductVersion, `CFBundleShortVersionString`)
 /// drop a pre-release suffix. A numeric-only installed version therefore counts as current when it
 /// matches a pre-release's numbers, rather than nagging forever.
+///
+/// Exception: Android records the full `versionName`, and `-android[.N]` is a post-release
+/// Android revision on top of `X.Y.Z` (not a pre-release), so `X.Y.Z-android.N` (`N > 0`) IS an
+/// update over a bare `X.Y.Z` install.
 pub fn is_update(latest: &Version, installed: &Version) -> bool {
+    let is_android_rev = latest.pre.as_str() == "android" || latest.pre.as_str().starts_with("android.");
     if installed.pre.is_empty()
         && !latest.pre.is_empty()
+        && !is_android_rev
         && (latest.major, latest.minor, latest.patch) == (installed.major, installed.minor, installed.patch)
     {
         return false;
@@ -200,6 +206,10 @@ mod tests {
         assert!(!is_update(&v("0.5.0"), &v("0.6.0")));
         // An MSI that recorded 0.3.0 for 0.3.0-rc.2 is not out of date against 0.3.0-rc.2.
         assert!(!is_update(&v("0.3.0-rc.2"), &v("0.3.0")));
+        // Android revision builds (-android.N, N > 0) ARE updates over a bare X.Y.Z install.
+        assert!(is_update(&v("0.24.6-android.2"), &v("0.24.6")));
+        assert!(is_update(&v("0.21.1-android.5"), &v("0.21.1-android.4")));
+        assert!(!is_update(&v("0.24.6-android"), &v("0.24.6")));
         assert!(is_stable(&v("1.0.0")) && !is_stable(&v("1.0.0-beta.1")));
     }
 }
