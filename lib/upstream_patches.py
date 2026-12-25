@@ -1943,6 +1943,29 @@ elif app == "filmcraft":
     ):
         fixed.append("crates/engine/src/settings/schema.rs (interfaceLanguage ar)")
 
+    # 0c. Native RTL/LTR layout and BiDi paragraph direction from active interface language,
+    #     and pass FilmCraft's I18N catalog into craft::host::Host so framework widgets (MediaBin,
+    #     dialogs, docks) also render translated strings.
+    if fix(
+        "crates/ui-egui/src/framework.rs",
+        '        let mut root = appearance::app_root_env(app, &system).scale(Scale::new(ctx.zoom_factor()));\n',
+        '        let mut root = appearance::app_root_env(app, &system)\n'
+        '            .scale(Scale::new(ctx.zoom_factor()))\n'
+        '            .direction(craft::i18n::direction(&app.ui.language));\n',
+    ):
+        fixed.append("crates/ui-egui/src/framework.rs (RootEnv direction from language)")
+    if fix(
+        "crates/ui-egui/src/framework.rs",
+        '            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.filmcraft.png"))\n'
+        '            .files(files)\n'
+        '            .install(ctx);\n',
+        '            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.filmcraft.png"))\n'
+        '            .i18n(Arc::clone(&crate::i18n::I18N))\n'
+        '            .files(files)\n'
+        '            .install(ctx);\n',
+    ):
+        fixed.append("crates/ui-egui/src/framework.rs (Host i18n catalog)")
+
     # 0. Allow unsafe code in workspace for hardware surface interop.
     if fix(
         "Cargo.toml",

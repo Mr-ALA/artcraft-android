@@ -6111,7 +6111,13 @@ impl eframe::App for AndroidShell {{
                     name: "FilmCraft",
                     version: env!("CARGO_PKG_VERSION"),
                 })
-                .files(std::sync::Arc::new(AndroidSafFiles::new(
+"""
+                + (
+                    "                .i18n(std::sync::Arc::clone(&filmcraft_ui_egui::i18n::I18N))\n"
+                    if re.search(r"pub static I18N\b", ui_text)
+                    else ""
+                )
+                + """                .files(std::sync::Arc::new(AndroidSafFiles::new(
                     saf_bridge.clone_ref(),
                     std::sync::Arc::clone(&saf_state),
                     cc.egui_ctx.clone(),
