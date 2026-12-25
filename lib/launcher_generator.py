@@ -4320,6 +4320,7 @@ else:
         export_watch_init = ", watched_export_job: 0"
         export_watch_logic = """        {
             use std::sync::atomic::Ordering;
+            static ACTIVE_EXPORTS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
             if let Some(job) = self.inner.session.jobs.iter().rev().find(|j| !j.progress.finished.load(Ordering::Relaxed)) {
                 let ptr = std::sync::Arc::as_ptr(&job.progress) as usize;
                 if self.watched_export_job != ptr {
@@ -4327,6 +4328,7 @@ else:
                     let progress = std::sync::Arc::clone(&job.progress);
                     let app_watch = self.app.clone();
                     let label = job.label.clone();
+                    ACTIVE_EXPORTS.fetch_add(1, Ordering::AcqRel);
                     set_export_active(&app_watch, true, &format!("{label}..."));
                     std::thread::spawn(move || {
                         while !progress.finished.load(Ordering::Relaxed) && ALIVE.load(Ordering::Relaxed) {
@@ -4341,7 +4343,9 @@ else:
                             set_export_active(&app_watch, true, &msg);
                             std::thread::sleep(std::time::Duration::from_secs(1));
                         }
-                        set_export_active(&app_watch, false, "");
+                        if ACTIVE_EXPORTS.fetch_sub(1, Ordering::AcqRel) == 1 {
+                            set_export_active(&app_watch, false, "");
+                        }
                     });
                 }
             } else if self.watched_export_job != 0 {
@@ -4517,7 +4521,7 @@ try:
     elif deckcraft_platform_new:
         craft_dep = 'craft = { workspace = true, features = ["ui", "window", "platform", "settings", "automation"] }\n'
     elif app == "filmcraft" and re.search(r"pub fn install_headless\b", ui_text):
-        craft_dep = 'craft = { workspace = true }\n'
+        craft_dep = 'craft = { workspace = true, features = ["ui"] }\n'
     else:
         craft_dep = ''
     craft_unconsumed_cancel = (
@@ -5111,6 +5115,20 @@ fn set_export_active(app: &AndroidApp, active: bool, status: &str) {
     if let Err(error) = result {
         log::warn!("Could not update export foreground state: {error}");
     }
+}
+
+/// Poll pending double-press Volume Up redo triggers from `SafActivity.pollRedo()`.
+fn poll_android_redo(app: &AndroidApp) -> Result<i32, String> {
+    // SAFETY: AndroidApp owns the live VM pointer for the lifetime of the activity.
+    let jvm = unsafe { JavaVM::from_raw(app.vm_as_ptr() as *mut _) };
+    let activity_raw = app.activity_as_ptr() as jni::sys::jobject;
+    jvm.attach_current_thread(|env| -> jni::errors::Result<i32> {
+        // SAFETY: AndroidApp retains this global Activity reference; as_cast_raw borrows it.
+        let activity = unsafe { env.as_cast_raw::<JObject>(&activity_raw)? };
+        env.call_method(&*activity, jni_str!("pollRedo"), jni_sig!("()I"), &[])?
+            .i()
+    })
+    .map_err(|e| format!("{e}"))
 }
 
 /// Ask the Activity whether the screen is dense enough (>600 dpi) to give the app its own UI scale
@@ -5856,6 +5874,8 @@ impl InputProbe {{
 /// watcher that kept asking it for files after that would call into a dead object. The flag is
 /// cleared when the shell is dropped, which happens before the native thread returns.
 static ALIVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+/// Pending double-press Volume Up redo triggers queued from `SafActivity.pollRedo()`.
+static PENDING_REDO: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 /// Set at startup, on focus gain, and by `watch_incoming` whenever `intentPending() > 0`, so
 /// `poll_incoming_files` does not make a per-frame JNI call during normal typing.
 #[allow(dead_code)]
@@ -5921,6 +5941,34 @@ impl AndroidShell {{
         }}
     }}
 
+    /// Poll `SafActivity.pollRedo()` in the background so double-press Volume Up wakes egui
+    /// even while idle and reliably delivers Redo (`Ctrl+Shift+Z`) in `NativeActivity`.
+    fn watch_redo(&mut self, ctx: &egui::Context) {{
+        static REDO_WATCHER: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+        if REDO_WATCHER.set(()).is_err() {{
+            return;
+        }}
+        let app = self.app.clone();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || loop {{
+            std::thread::sleep(std::time::Duration::from_millis(80));
+            if !ALIVE.load(std::sync::atomic::Ordering::Relaxed) {{
+                break;
+            }}
+            match poll_android_redo(&app) {{
+                Ok(n) if n > 0 => {{
+                    PENDING_REDO.fetch_add(n as usize, std::sync::atomic::Ordering::AcqRel);
+                    ctx.request_repaint();
+                }}
+                Ok(_) => {{}}
+                Err(error) => {{
+                    log::info!("Activity does not expose pollRedo: {{error}}");
+                    break;
+                }}
+            }}
+        }});
+    }}
+
     /// Map Android's system back button/gesture onto Escape (dismiss open modal/dialog/menu first)
     /// and double-press Volume Up (`Key::BrowserForward`) onto Redo (`Ctrl+Shift+Z`).
     /// Unconsumed back presses trigger Undo (`Ctrl+Z`) on the next frame instead of closing.
@@ -5934,6 +5982,11 @@ impl AndroidShell {{
             injected.push(egui::Event::Key {{ key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: false, repeat: false, modifiers: mods }});
         }}
         let redo_mods = egui::Modifiers {{ alt: false, ctrl: true, shift: true, mac_cmd: false, command: true }};
+        let redo_count = PENDING_REDO.swap(0, std::sync::atomic::Ordering::AcqRel);
+        for _ in 0..redo_count {{
+            injected.push(egui::Event::Key {{ key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: true, repeat: false, modifiers: redo_mods }});
+            injected.push(egui::Event::Key {{ key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: false, repeat: false, modifiers: redo_mods }});
+        }}
         for event in &mut raw.events {{
             if let egui::Event::Key {{ key, physical_key, pressed: is_pressed, modifiers, .. }} = event {{
                 if *key == egui::Key::BrowserBack {{
@@ -6005,6 +6058,7 @@ impl Drop for AndroidShell {{
 
 impl eframe::App for AndroidShell {{
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {{
+        self.watch_redo(ctx);
 {ctx_store}{intent_logic}{saf_logic_poll}{persist_logic}{staged_logic}{export_watch_logic}        {inner_logic}
 {ime_hide_logic}        self.sync_bar_appearance(ctx);
 {interact_cursor_logic}{viewport_close_guard}{quit_check}    }}

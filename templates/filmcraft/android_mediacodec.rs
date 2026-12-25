@@ -911,20 +911,42 @@ impl MediaCodecEncoder {
         }
     }
 
-    fn update_param_sets(&mut self, data: &[u8]) {
-        if self.is_hevc {
-            Self::parse_hevc_param_set(data, &mut self.vps, &mut self.sps, &mut self.pps);
-            if self.hvcc.is_none() {
-                if let (Some(v), Some(s), Some(p)) = (&self.vps, &self.sps, &self.pps) {
-                    match build_hevc_config(v, s, p, (self.w, self.h)) {
-                        Ok(cfg) => self.hvcc = Some(cfg),
+    fn update_param_sets_fields(
+        is_hevc: bool,
+        w: u32,
+        h: u32,
+        vps: &mut Option<Vec<u8>>,
+        sps: &mut Option<Vec<u8>>,
+        pps: &mut Option<Vec<u8>>,
+        hvcc: &mut Option<HevcConfig>,
+        data: &[u8],
+    ) {
+        if is_hevc {
+            Self::parse_hevc_param_set(data, vps, sps, pps);
+            if hvcc.is_none() {
+                if let (Some(v), Some(s), Some(p)) = (vps.as_deref(), sps.as_deref(), pps.as_deref()) {
+                    match build_hevc_config(v, s, p, (w, h)) {
+                        Ok(cfg) => *hvcc = Some(cfg),
                         Err(e) => log::warn!("Could not build hvcC record: {e}"),
                     }
                 }
             }
         } else {
-            Self::parse_param_set(data, &mut self.sps, &mut self.pps);
+            Self::parse_param_set(data, sps, pps);
         }
+    }
+
+    fn update_param_sets(&mut self, data: &[u8]) {
+        Self::update_param_sets_fields(
+            self.is_hevc,
+            self.w,
+            self.h,
+            &mut self.vps,
+            &mut self.sps,
+            &mut self.pps,
+            &mut self.hvcc,
+            data,
+        );
     }
 
     fn drain_output(&mut self, initial_timeout: Duration, packets: &mut Vec<EncodedPacket>) -> Result<()> {
@@ -942,10 +964,28 @@ impl MediaCodecEncoder {
                         if let Some(slice) = raw.get(offset..offset.saturating_add(size)) {
                             if (flags & 2) != 0 {
                                 // BUFFER_FLAG_CODEC_CONFIG = 2
-                                self.update_param_sets(slice);
+                                Self::update_param_sets_fields(
+                                    self.is_hevc,
+                                    self.w,
+                                    self.h,
+                                    &mut self.vps,
+                                    &mut self.sps,
+                                    &mut self.pps,
+                                    &mut self.hvcc,
+                                    slice,
+                                );
                             } else {
                                 if self.sps.is_none() || self.pps.is_none() || (self.is_hevc && self.vps.is_none()) {
-                                    self.update_param_sets(slice);
+                                    Self::update_param_sets_fields(
+                                        self.is_hevc,
+                                        self.w,
+                                        self.h,
+                                        &mut self.vps,
+                                        &mut self.sps,
+                                        &mut self.pps,
+                                        &mut self.hvcc,
+                                        slice,
+                                    );
                                 }
                                 let conv = if self.is_hevc {
                                     hevc_annex_b_to_length_prefixed(slice)

@@ -164,6 +164,12 @@ public final class __CLASS__ extends NativeActivity {
     private final android.os.Handler mainHandler = new android.os.Handler(Looper.getMainLooper());
     private boolean volUpPending = false;
     private long volUpDownAt = 0L;
+    private final AtomicInteger pendingRedo = new AtomicInteger(0);
+
+    public int pollRedo() {
+        return pendingRedo.getAndSet(0);
+    }
+
     private final Runnable volUpSingleTap = () -> {
         volUpPending = false;
         try {
@@ -194,19 +200,27 @@ public final class __CLASS__ extends NativeActivity {
             try {
                 // Only start/stop ExportForegroundService if bundled in this APK's package
                 Class<?> svc = Class.forName(getPackageName() + ".ExportForegroundService");
-                Intent intent = new Intent(this, svc);
                 if (active) {
+                    String title = getApplicationInfo().loadLabel(getPackageManager()).toString();
+                    String status = statusText == null ? "Exporting..." : statusText;
+                    try {
+                        Object updated = svc.getMethod("updateActiveStatus", String.class, String.class)
+                                .invoke(null, title, status);
+                        if (Boolean.TRUE.equals(updated)) {
+                            return;
+                        }
+                    } catch (Throwable ignored) {}
+                    Intent intent = new Intent(this, svc);
                     intent.setAction("com.artcraft.action.EXPORT_START");
-                    intent.putExtra("status", statusText == null ? "Exporting..." : statusText);
-                    intent.putExtra("title", getApplicationInfo().loadLabel(getPackageManager()).toString());
+                    intent.putExtra("status", status);
+                    intent.putExtra("title", title);
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         startForegroundService(intent);
                     } else {
                         startService(intent);
                     }
                 } else {
-                    intent.setAction("com.artcraft.action.EXPORT_STOP");
-                    startService(intent);
+                    stopService(new Intent(this, svc));
                 }
             } catch (ClassNotFoundException ignored) {
                 // App does not bundle ExportForegroundService; FLAG_KEEP_SCREEN_ON still applies.
@@ -2581,8 +2595,8 @@ public final class __CLASS__ extends NativeActivity {
                 if (volUpPending && (now - volUpDownAt) <= VOL_UP_DOUBLE_TAP_MS) {
                     mainHandler.removeCallbacks(volUpSingleTap);
                     volUpPending = false;
-                    super.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_FORWARD, 0));
-                    super.dispatchKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_FORWARD, 0));
+                    pendingRedo.incrementAndGet();
+                    wakeNativeLoop();
                     return true;
                 }
                 volUpPending = true;

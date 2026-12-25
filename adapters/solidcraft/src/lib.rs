@@ -128,6 +128,20 @@ fn finish_activity(app: &AndroidApp) {
     }));
 }
 
+/// Poll pending double-press Volume Up redo triggers from `SafActivity.pollRedo()`.
+fn poll_android_redo(app: &AndroidApp) -> Result<i32, String> {
+    // SAFETY: AndroidApp owns the live VM pointer for the lifetime of the activity.
+    let jvm = unsafe { JavaVM::from_raw(app.vm_as_ptr() as *mut _) };
+    let activity_raw = app.activity_as_ptr() as jni::sys::jobject;
+    jvm.attach_current_thread(|env| -> jni::errors::Result<i32> {
+        // SAFETY: AndroidApp retains this global Activity reference; as_cast_raw borrows it.
+        let activity = unsafe { env.as_cast_raw::<JObject>(&activity_raw)? };
+        env.call_method(&*activity, jni_str!("pollRedo"), jni_sig!("()I"), &[])?
+            .i()
+    })
+    .map_err(|e| format!("{e}"))
+}
+
 /// Ask the Activity whether the screen is dense enough (>600 dpi) to give the app its own UI scale
 /// instead of the system's. Returns `None` when the answer cannot be read, in which case the caller
 /// leaves the UI scale alone.
@@ -1462,6 +1476,8 @@ persist_write(dir, "prefs.json", inner.prefs().as_bytes());
 /// watcher that kept asking it for files after that would call into a dead object. The flag is
 /// cleared when the shell is dropped, which happens before the native thread returns.
 static ALIVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+/// Pending double-press Volume Up redo triggers queued from `SafActivity.pollRedo()`.
+static PENDING_REDO: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 pub static CONTROL_TX: std::sync::Mutex<Option<std::sync::mpsc::Sender<solidcraft_control::ControlRequest>>> = std::sync::Mutex::new(None);
 pub static EGUI_CTX: std::sync::Mutex<Option<egui::Context>> = std::sync::Mutex::new(None);
@@ -1636,6 +1652,34 @@ impl AndroidShell {
         }
     }
 
+    /// Poll `SafActivity.pollRedo()` in the background so double-press Volume Up wakes egui
+    /// even while idle and reliably delivers Redo (`Ctrl+Shift+Z`) in `NativeActivity`.
+    fn watch_redo(&mut self, ctx: &egui::Context) {
+        static REDO_WATCHER: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+        if REDO_WATCHER.set(()).is_err() {
+            return;
+        }
+        let app = self.app.clone();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_millis(80));
+            if !ALIVE.load(std::sync::atomic::Ordering::Relaxed) {
+                break;
+            }
+            match poll_android_redo(&app) {
+                Ok(n) if n > 0 => {
+                    PENDING_REDO.fetch_add(n as usize, std::sync::atomic::Ordering::AcqRel);
+                    ctx.request_repaint();
+                }
+                Ok(_) => {}
+                Err(error) => {
+                    log::info!("Activity does not expose pollRedo: {error}");
+                    break;
+                }
+            }
+        });
+    }
+
     /// Map Android's system back button onto Escape (to dismiss dialogs/menus first) and
     /// double-press Volume Up (`Key::BrowserForward`) onto Redo (`Ctrl+Shift+Z`).
     /// Unconsumed back presses trigger Undo (`Ctrl+Z`) on the next frame instead of closing.
@@ -1649,6 +1693,11 @@ impl AndroidShell {
             injected.push(egui::Event::Key { key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: false, repeat: false, modifiers: mods });
         }
         let redo_mods = egui::Modifiers { alt: false, ctrl: true, shift: true, mac_cmd: false, command: true };
+        let redo_count = PENDING_REDO.swap(0, std::sync::atomic::Ordering::AcqRel);
+        for _ in 0..redo_count {
+            injected.push(egui::Event::Key { key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: true, repeat: false, modifiers: redo_mods });
+            injected.push(egui::Event::Key { key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: false, repeat: false, modifiers: redo_mods });
+        }
         for event in &mut raw.events {
             if let egui::Event::Key { key, physical_key, pressed: is_pressed, modifiers, .. } = event {
                 if *key == egui::Key::BrowserBack {
@@ -1724,6 +1773,7 @@ impl eframe::App for AndroidShell {
         if let Ok(mut g) = EGUI_CTX.lock() {
             *g = Some(ctx.clone());
         }
+        self.watch_redo(ctx);
         self.watch_incoming(ctx);
         self.poll_incoming_files();
         self.poll_file_picker(ctx);

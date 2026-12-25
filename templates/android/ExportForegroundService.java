@@ -26,6 +26,7 @@ public final class ExportForegroundService extends Service {
     private static final String ACTION_STOP = "com.artcraft.action.EXPORT_STOP";
     private static final long WAKELOCK_TIMEOUT_MS = 4L * 60L * 60L * 1000L;
 
+    private static volatile ExportForegroundService activeInstance;
     private PowerManager.WakeLock wakeLock;
 
     @Override
@@ -48,9 +49,19 @@ public final class ExportForegroundService extends Service {
         if (status == null || status.isEmpty()) {
             status = "Exporting...";
         }
+        activeInstance = this;
         acquireWakeLock();
         startOrUpdateNotification(title, status);
         return START_NOT_STICKY;
+    }
+
+    public static boolean updateActiveStatus(String title, String status) {
+        ExportForegroundService inst = activeInstance;
+        if (inst == null) {
+            return false;
+        }
+        inst.updateNotificationOnly(title, status);
+        return true;
     }
 
     private void acquireWakeLock() {
@@ -95,7 +106,7 @@ public final class ExportForegroundService extends Service {
         }
     }
 
-    private void startOrUpdateNotification(String title, String status) {
+    private Notification buildNotification(String title, String status) {
         ensureChannel();
         Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? new Notification.Builder(this, CHANNEL_ID)
@@ -121,8 +132,20 @@ public final class ExportForegroundService extends Service {
                 builder.setContentIntent(pi);
             }
         } catch (Throwable ignored) {}
+        return builder.build();
+    }
 
-        Notification notif = builder.build();
+    private void updateNotificationOnly(String title, String status) {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                nm.notify(NOTIF_ID, buildNotification(title, status));
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private void startOrUpdateNotification(String title, String status) {
+        Notification notif = buildNotification(title, status);
         try {
             if (Build.VERSION.SDK_INT >= 34) {
                 startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
@@ -141,6 +164,7 @@ public final class ExportForegroundService extends Service {
     }
 
     private void stopExport() {
+        activeInstance = null;
         releaseWakeLock();
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -154,7 +178,15 @@ public final class ExportForegroundService extends Service {
 
     @Override
     public void onDestroy() {
+        activeInstance = null;
         releaseWakeLock();
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE);
+            } else {
+                stopForeground(true);
+            }
+        } catch (Throwable ignored) {}
         super.onDestroy();
     }
 }
