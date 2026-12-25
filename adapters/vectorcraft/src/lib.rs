@@ -50,6 +50,23 @@ const ANDROID_SHELL_MARKER: &str = "ARTCRAFT_VECTORCRAFT_ANDROID_SHELL_V2_MODIFI
 /// cleared when the app is dropped, which happens before the native thread returns.
 static ALIVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 
+/// Pending double-press Volume Up redo triggers queued from `VectorCraftActivity.pollRedo()`.
+static PENDING_REDO: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Poll pending double-press Volume Up redo triggers from `VectorCraftActivity.pollRedo()`.
+fn poll_android_redo(app: &AndroidApp) -> Result<i32, String> {
+    // SAFETY: AndroidApp owns the live VM pointer for the lifetime of the activity.
+    let jvm = unsafe { JavaVM::from_raw(app.vm_as_ptr() as *mut _) };
+    let activity_raw = app.activity_as_ptr() as jni::sys::jobject;
+    jvm.attach_current_thread(|env| -> jni::errors::Result<i32> {
+        // SAFETY: AndroidApp retains this global Activity reference; as_cast_raw borrows it.
+        let activity = unsafe { env.as_cast_raw::<JObject>(&activity_raw)? };
+        env.call_method(&*activity, jni_str!("pollRedo"), jni_sig!("()I"), &[])?
+            .i()
+    })
+    .map_err(|e| format!("{e}"))
+}
+
 struct AndroidFileBridge {
     app: AndroidApp,
     vm: Arc<JavaVM>,
@@ -1122,6 +1139,8 @@ struct VectorCraftAndroidApp {
     // when the one-time orphan sweep of the directory is due.
     staged_seen: Vec<String>,
     staged_sweep_at: Option<std::time::Instant>,
+    back_pending: bool,
+    pending_undo: bool,
     last_system_theme: Option<egui::Theme>,
     _mcp: Option<mcp_http::Endpoint>,
 }
@@ -1270,6 +1289,70 @@ impl VectorCraftAndroidApp {
         self.staged_seen = current;
     }
 
+    /// Poll `VectorCraftActivity.pollRedo()` on a lightweight watcher thread so double-press Vol+
+    /// wakes the UI even while idle and delivers Redo (`Ctrl+Shift+Z`) in `NativeActivity`.
+    fn watch_redo(&mut self, ctx: &egui::Context) {
+        static REDO_WATCHER: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+        if REDO_WATCHER.set(()).is_err() {
+            return;
+        }
+        let app = self.bridge.app.clone();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_millis(80));
+            if !ALIVE.load(std::sync::atomic::Ordering::Relaxed) {
+                break;
+            }
+            match poll_android_redo(&app) {
+                Ok(n) if n > 0 => {
+                    PENDING_REDO.fetch_add(n as usize, std::sync::atomic::Ordering::AcqRel);
+                    ctx.request_repaint();
+                }
+                Ok(_) => {}
+                Err(error) => {
+                    log::info!("Activity does not expose pollRedo: {error}");
+                    break;
+                }
+            }
+        });
+    }
+
+    /// Map Android Back to Escape (dismiss open modal/menu first; unconsumed triggers Undo) and
+    /// inject double-press Volume Up Redo (`Ctrl+Shift+Z`) events.
+    fn map_android_back(&mut self, raw: &mut egui::RawInput) {
+        let mut pressed = false;
+        let mut injected = Vec::new();
+        if self.pending_undo {
+            self.pending_undo = false;
+            let mods = egui::Modifiers { alt: false, ctrl: true, shift: false, mac_cmd: false, command: true };
+            injected.push(egui::Event::Key { key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: true, repeat: false, modifiers: mods });
+            injected.push(egui::Event::Key { key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: false, repeat: false, modifiers: mods });
+        }
+        let redo_mods = egui::Modifiers { alt: false, ctrl: true, shift: true, mac_cmd: false, command: true };
+        let redo_count = PENDING_REDO.swap(0, std::sync::atomic::Ordering::AcqRel);
+        for _ in 0..redo_count {
+            injected.push(egui::Event::Key { key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: true, repeat: false, modifiers: redo_mods });
+            injected.push(egui::Event::Key { key: egui::Key::Z, physical_key: Some(egui::Key::Z), pressed: false, repeat: false, modifiers: redo_mods });
+        }
+        for event in &mut raw.events {
+            if let egui::Event::Key { key, physical_key, pressed: is_pressed, modifiers, .. } = event {
+                if *key == egui::Key::BrowserBack {
+                    *key = egui::Key::Escape;
+                    pressed |= *is_pressed;
+                } else if *key == egui::Key::BrowserForward {
+                    *key = egui::Key::Z;
+                    *physical_key = Some(egui::Key::Z);
+                    *modifiers = redo_mods;
+                }
+            }
+        }
+        raw.events.extend(injected);
+        if pressed {
+            self.back_pending = true;
+            log::info!("Android: back press mapped to Escape (dismiss first, else Undo)");
+        }
+    }
+
     /// Save settings, preferences and the recent-files list, at most every two seconds. Android
     /// can kill a backgrounded app without a clean exit, so waiting for `on_exit` alone would lose
     /// whatever changed since the last write.
@@ -1361,6 +1444,7 @@ impl eframe::App for VectorCraftAndroidApp {
         if let Ok(mut g) = EGUI_CTX.lock() {
             *g = Some(ctx.clone());
         }
+        self.watch_redo(ctx);
         // Wake the app when a file the system handed us is waiting, then deliver it through the
         // same inbox.
         watch_incoming(&self.bridge, ctx);
@@ -1400,6 +1484,7 @@ impl eframe::App for VectorCraftAndroidApp {
         mobile_text_bar::process_raw_input(ctx, raw);
         // VectorCraft handles native multi_touch & multi_tap via craft-libs.
         apply_android_modifiers(&mut self.modifiers, raw);
+        self.map_android_back(raw);
         vectorcraft_ui_egui::topbar_modifiers::apply_to_raw_input(&self.modifiers, raw);
         // The Shift/Ctrl/Alt buttons stand in for the soft keyboard: with a hardware
         // keyboard attached they are in the way.
@@ -1422,6 +1507,16 @@ impl eframe::App for VectorCraftAndroidApp {
         system_fonts::install_system_fonts(ui.ctx());
         self.inner.ui(ui);
         mobile_text_bar::show_text_bar(ui.ctx());
+        if self.back_pending {
+            self.back_pending = false;
+            let unconsumed = ui.ctx().input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
+                || craft::ui::runtime::keys::with_window_intents(ui.ctx(), false, |intents| intents.take(craft::ui::runtime::keys::Intent::Cancel));
+            if unconsumed {
+                self.pending_undo = true;
+                ui.ctx().request_repaint();
+                log::info!("Android: unconsumed back press -> queuing Undo (Ctrl+Z)");
+            }
+        }
     }
 
     fn on_exit(&mut self) {
@@ -1570,6 +1665,8 @@ fn android_main(android_app: AndroidApp) {
                 intent_warmup: 2,
                 staged_seen: Vec::new(),
                 staged_sweep_at: Some(std::time::Instant::now() + std::time::Duration::from_secs(30)),
+                back_pending: false,
+                pending_undo: false,
                 last_system_theme: initial_system_theme,
                 _mcp,
             }))

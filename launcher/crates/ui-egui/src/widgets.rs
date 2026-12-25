@@ -48,8 +48,16 @@ fn upper_with(text: &str, georgian_caps: bool) -> String {
     })
 }
 
-/// `text` laid out upper case in `family`, `spacing` points between letters.
+/// Whether `text` contains any Arabic script characters (keeps cursive joining intact by avoiding
+/// extra letter spacing).
+pub(crate) fn has_arabic(text: &str) -> bool {
+    text.chars().any(|c| matches!(c, '\u{0600}'..='\u{06FF}' | '\u{0750}'..='\u{077F}' | '\u{08A0}'..='\u{08FF}' | '\u{FB50}'..='\u{FDFF}' | '\u{FE70}'..='\u{FEFF}'))
+}
+
+/// `text` laid out upper case in `family`, `spacing` points between letters (zero for Arabic so
+/// cursive letters stay joined).
 pub fn caps(ui: &Ui, text: &str, size: f32, family: egui::FontFamily, spacing: f32, color: Color32) -> Arc<Galley> {
+    let spacing = if has_arabic(text) { 0.0 } else { spacing };
     let format = egui::TextFormat { font_id: egui::FontId::new(size, family), color, extra_letter_spacing: spacing, ..Default::default() };
     ui.painter().layout_job(egui::text::LayoutJob::single_section(upper(text), format))
 }
@@ -57,6 +65,13 @@ pub fn caps(ui: &Ui, text: &str, size: f32, family: egui::FontFamily, spacing: f
 /// A `.hud-label`: 11 px Geist Mono, upper case, widely spaced.
 pub fn hud_galley(ui: &Ui, text: &str, color: Color32) -> Arc<Galley> {
     caps(ui, text, theme::HUD_SIZE, theme::mono(), theme::HUD_SPACING, color)
+}
+
+/// Paints `galley` at the leading edge of `rect` (right in RTL, left in LTR), centred vertically.
+fn paint_leading(ui: &Ui, rect: Rect, galley: Arc<Galley>, color: Color32) {
+    let x = if ui.layout().prefer_right_to_left() { rect.right() - galley.size().x } else { rect.left() };
+    let pos = egui::pos2(x, rect.center().y - galley.size().y / 2.0);
+    ui.painter().galley_with_override_text_color(pos, galley, color);
 }
 
 /// Paints `galley` at the left of `rect`, centred vertically.
@@ -74,7 +89,7 @@ fn paint_centred(ui: &Ui, rect: Rect, galley: Arc<Galley>, color: Color32) {
 pub fn hud(ui: &mut Ui, text: &str, color: Color32) -> Response {
     let galley = hud_galley(ui, text, color);
     let (rect, resp) = ui.allocate_exact_size(galley.size(), Sense::hover());
-    paint_left(ui, rect, galley, color);
+    paint_leading(ui, rect, galley, color);
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, text));
     resp
 }
@@ -92,7 +107,7 @@ pub fn hud_elided_spans(ui: &mut Ui, spans: &[(&str, Color32)], max_width: f32) 
         let format = egui::TextFormat {
             font_id: egui::FontId::new(theme::HUD_SIZE, theme::mono()),
             color: *color,
-            extra_letter_spacing: theme::HUD_SPACING,
+            extra_letter_spacing: if has_arabic(text) { 0.0 } else { theme::HUD_SPACING },
             ..Default::default()
         };
         job.append(&upper(text), 0.0, format);
@@ -101,7 +116,8 @@ pub fn hud_elided_spans(ui: &mut Ui, spans: &[(&str, Color32)], max_width: f32) 
     let galley = ui.painter().layout_job(job);
     let elided = galley.elided;
     let (rect, resp) = ui.allocate_exact_size(galley.size(), Sense::hover());
-    let pos = egui::pos2(rect.left(), rect.center().y - galley.size().y / 2.0);
+    let x = if ui.layout().prefer_right_to_left() { rect.right() - galley.size().x } else { rect.left() };
+    let pos = egui::pos2(x, rect.center().y - galley.size().y / 2.0);
     // Each piece keeps the colour it was laid out with; nothing overrides it.
     let fallback = spans.first().map_or(Color32::PLACEHOLDER, |(_, c)| *c);
     ui.painter().galley(pos, galley, fallback);
@@ -357,7 +373,7 @@ pub fn hud_link(ui: &mut Ui, text: &str, url: &str) -> Response {
     let t = Tokens::get(ui.ctx());
     let galley = hud_galley(ui, &format!("{text} ↗"), t.muted);
     let (rect, resp) = ui.allocate_exact_size(galley.size(), Sense::click());
-    paint_left(ui, rect, galley, if resp.hovered() { t.ink_strong } else { t.muted });
+    paint_leading(ui, rect, galley, if resp.hovered() { t.ink_strong } else { t.muted });
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Link, true, text));
     let resp = resp.on_hover_text(url).on_hover_cursor(egui::CursorIcon::PointingHand);
     if resp.clicked() {
@@ -857,7 +873,8 @@ pub fn wordmark_in(ui: &mut Ui, app: &artcraft_launcher_core::CraftApp, size: f3
 
 /// A heading in the display face, tracked in like the site's (`tracking-[-0.02em]`).
 pub fn heading(text: &str, size: f32, color: Color32) -> RichText {
-    RichText::new(text).size(size).family(theme::display()).color(color).extra_letter_spacing(-0.02 * size)
+    let spacing = if has_arabic(text) { 0.0 } else { -0.02 * size };
+    RichText::new(text).size(size).family(theme::display()).color(color).extra_letter_spacing(spacing)
 }
 
 #[cfg(test)]

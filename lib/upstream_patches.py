@@ -415,6 +415,15 @@ elif app == "cadcraft":
     ):
         fixed.append("crates/ui-egui/src/options/dialog.rs (50% interface scale)")
 
+    # Native RTL/LTR layout direction from active interface language (Arabic / Hebrew).
+    if fix(
+        "crates/ui-egui/src/framework.rs",
+        "        let root = RootEnv::new().mode(mode).scale(Scale::new(self.options.interface_scale));\n",
+        "        let direction = if matches!(self.language(), \"ar\" | \"he\") { craft_ui::runtime::env::Direction::Rtl } else { craft_ui::runtime::env::Direction::Ltr };\n"
+        "        let root = RootEnv::new().mode(mode).scale(Scale::new(self.options.interface_scale)).direction(direction);\n",
+    ):
+        fixed.append("crates/ui-egui/src/framework.rs (RootEnv direction from language)")
+
 elif app == "gridcraft":
     # Expose GridCraft's Interface size control inside File > Options > General alongside the View
     # ribbon control so Chromebook/tablet users looking in Options find it right away (#212).
@@ -1828,6 +1837,117 @@ elif app == "effectcraft":
                     fixed.append(f"{engine_toml} (ureq for Android model downloads)")
         except tomllib.TOMLDecodeError as err:
             print(f"  Note: could not add ureq to {title}'s {engine_toml} ({err}); the Android model download will not build")
+
+    # Wire embedded Arabic catalog (merged by lib/packaging.sh into crates/ui-egui/src/i18n/ar.tsv)
+    # and native RTL/LTR layout direction. Keep strictly free of unwrap/expect/panic.
+    if fix(
+        "crates/ui-egui/src/i18n/ui.rs",
+        '    static FR: OnceLock<Index> = OnceLock::new();\n'
+        '    let (index, rows) = match language {\n',
+        '    static FR: OnceLock<Index> = OnceLock::new();\n'
+        '    static AR: OnceLock<Index> = OnceLock::new();\n'
+        '    let (index, rows) = match language {\n',
+    ):
+        fixed.append("crates/ui-egui/src/i18n/ui.rs (AR OnceLock)")
+    if fix(
+        "crates/ui-egui/src/i18n/ui.rs",
+        '        "sv" => (&SV, SWEDISH),\n',
+        '        "ar" => {\n'
+        '            return Some(AR.get_or_init(|| {\n'
+        '                let mut map: Index = HashMap::new();\n'
+        '                for line in include_str!("ar.tsv").lines() {\n'
+        '                    let line = line.trim_end();\n'
+        '                    if line.is_empty() || line.starts_with(\'#\') {\n'
+        '                        continue;\n'
+        '                    }\n'
+        '                    let mut parts = line.split(\'\\t\');\n'
+        '                    let (Some(ctx), Some(key), Some(val)) = (parts.next(), parts.next(), parts.next()) else {\n'
+        '                        continue;\n'
+        '                    };\n'
+        '                    if ctx.is_empty() && !key.is_empty() && !val.is_empty() {\n'
+        '                        map.insert(key, val);\n'
+        '                    }\n'
+        '                }\n'
+        '                map\n'
+        '            }));\n'
+        '        }\n'
+        '        "sv" => (&SV, SWEDISH),\n',
+    ):
+        fixed.append("crates/ui-egui/src/i18n/ui.rs (embedded ar.tsv catalog)")
+    if fix(
+        "crates/ui-egui/src/i18n/ui.rs",
+        'pub fn tr(text: &str) -> &str {\n'
+        '    catalog(current()).and_then(|c| c.get(text)).copied().unwrap_or(text)\n'
+        '}\n',
+        'pub(crate) fn tr_in<\'a>(language: &str, text: &\'a str) -> &\'a str {\n'
+        '    catalog(language).and_then(|c| c.get(text)).copied().unwrap_or(text)\n'
+        '}\n\n'
+        'pub fn tr(text: &str) -> &str {\n'
+        '    tr_in(current(), text)\n'
+        '}\n',
+    ):
+        fixed.append("crates/ui-egui/src/i18n/ui.rs (tr_in helper)")
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        'pub(crate) fn has_arabic_catalog() -> bool {\n'
+        '    #[cfg(test)]\n'
+        '    if TEST_ARABIC_CATALOG.with(|c| c.get().is_some()) {\n'
+        '        return true;\n'
+        '    }\n'
+        '    ARABIC_CATALOG.get().is_some()\n'
+        '}\n',
+        'pub(crate) fn has_arabic_catalog() -> bool {\n'
+        '    #[cfg(target_os = "android")]\n'
+        '    {\n'
+        '        true\n'
+        '    }\n'
+        '    #[cfg(not(target_os = "android"))]\n'
+        '    {\n'
+        '        #[cfg(test)]\n'
+        '        if TEST_ARABIC_CATALOG.with(|c| c.get().is_some()) {\n'
+        '            return true;\n'
+        '        }\n'
+        '        ARABIC_CATALOG.get().is_some()\n'
+        '    }\n'
+        '}\n',
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (enable Arabic catalog on Android)")
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        '        "sv" => "sv",\n',
+        '        "sv" => "sv",\n'
+        '        "ar" => "ar",\n',
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (supported ar)")
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        '        "sv" => Some(("Ångra", "Det går inte att ångra", "Gör om", "Det går inte att göra om")),\n',
+        '        "sv" => Some(("Ångra", "Det går inte att ångra", "Gör om", "Det går inte att göra om")),\n'
+        '        "ar" => Some(("تراجع", "لا يوجد ما يمكن التراجع عنه", "إعادة", "لا يوجد ما يمكن إعادته")),\n',
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (Arabic undo/redo history labels)")
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        '    menu_catalog(language).map_or(source, |catalog| lookup(catalog, command, source))\n',
+        '    if language == "ar" {\n'
+        '        if let Some(catalog) = menu_catalog(language) {\n'
+        '            let hit = lookup(catalog, command, source);\n'
+        '            if hit != source {\n'
+        '                return hit;\n'
+        '            }\n'
+        '        }\n'
+        '        return ui::tr_in("ar", source);\n'
+        '    }\n'
+        '    menu_catalog(language).map_or(source, |catalog| lookup(catalog, command, source))\n',
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (Arabic menu label fallback)")
+    if fix(
+        "crates/ui-egui/src/framework.rs",
+        '        let root = RootEnv::new().mode(mode).scale(Scale::new(scale));\n',
+        '        let direction = if crate::i18n::is_rtl_language(crate::i18n::language(self)) { craft_ui::runtime::env::Direction::Rtl } else { craft_ui::runtime::env::Direction::Ltr };\n'
+        '        let root = RootEnv::new().mode(mode).scale(Scale::new(scale)).direction(direction);\n',
+    ):
+        fixed.append("crates/ui-egui/src/framework.rs (RootEnv direction from language)")
 
 elif app == "filmcraft":
     # 0a. PoC Arabic support for FilmCraft's text engine (harfrust + unicode-bidi already built in):
@@ -3994,6 +4114,22 @@ elif app == "texturecraft":
         "        }",
     ):
         fixed.append("crates/ui-egui/src/viewport.rs (clamp warmup/seam polls to 250ms on Android)")
+
+    # Native RTL/LTR layout direction from active interface language (supports both v0.7.4 and main).
+    if fix(
+        "crates/ui-egui/src/framework.rs",
+        "        let mut root = RootEnv::new().mode(mode).scale(Scale::new(scale));\n",
+        "        let direction = if crate::i18n::current().code == \"ar\" { craft_ui::runtime::env::Direction::Rtl } else { craft_ui::runtime::env::Direction::Ltr };\n"
+        "        let mut root = RootEnv::new().mode(mode).scale(Scale::new(scale)).direction(direction);\n",
+    ):
+        fixed.append("crates/ui-egui/src/framework.rs (RootEnv direction v0.7.4)")
+    if fix(
+        "crates/ui-egui/src/framework.rs",
+        "        let mut root = RootEnv::new().theme(theme).mode(mode).scale(Scale::new(scale)).accents(Some(self.ui.prefs.accent.seeds()));\n",
+        "        let direction = if crate::i18n::current().code == \"ar\" { craft::ui::runtime::env::Direction::Rtl } else { craft::ui::runtime::env::Direction::Ltr };\n"
+        "        let mut root = RootEnv::new().theme(theme).mode(mode).scale(Scale::new(scale)).accents(Some(self.ui.prefs.accent.seeds())).direction(direction);\n",
+    ):
+        fixed.append("crates/ui-egui/src/framework.rs (RootEnv direction main)")
 
 elif app == "subcraft":
     # Android phones (<600 dpi) get the tighter 75% default UI size instead of the desktop 85%.

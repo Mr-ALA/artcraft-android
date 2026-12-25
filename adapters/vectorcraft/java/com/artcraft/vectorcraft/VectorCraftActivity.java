@@ -9,6 +9,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Rect;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -130,6 +131,26 @@ public final class VectorCraftActivity extends NativeActivity {
 
     private final ConcurrentLinkedQueue<String> imeQueue = new ConcurrentLinkedQueue<>();
     private ArtCraftInputView inputView;
+
+    private static final long VOL_UP_DOUBLE_TAP_MS = 320L;
+    private final android.os.Handler mainHandler = new android.os.Handler(Looper.getMainLooper());
+    private boolean volUpPending = false;
+    private long volUpDownAt = 0L;
+    private final AtomicInteger pendingRedo = new AtomicInteger(0);
+
+    public int pollRedo() {
+        return pendingRedo.getAndSet(0);
+    }
+
+    private final Runnable volUpSingleTap = () -> {
+        volUpPending = false;
+        try {
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI);
+            }
+        } catch (Throwable ignored) {}
+    };
 
     private void wakeNativeLoop() {
         try {
@@ -982,6 +1003,7 @@ public final class VectorCraftActivity extends NativeActivity {
      */
     @Override
     protected void onDestroy() {
+        mainHandler.removeCallbacks(volUpSingleTap);
         if (isFinishing()) {
             io.shutdown();
             try {
@@ -995,6 +1017,42 @@ public final class VectorCraftActivity extends NativeActivity {
             android.os.Process.killProcess(android.os.Process.myPid());
         }
         super.onDestroy();
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event != null && event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                if (event.getRepeatCount() > 0) {
+                    mainHandler.removeCallbacks(volUpSingleTap);
+                    volUpPending = false;
+                    try {
+                        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                        if (am != null) {
+                            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI);
+                        }
+                    } catch (Throwable ignored) {}
+                    return true;
+                }
+                long now = SystemClock.uptimeMillis();
+                if (volUpPending && (now - volUpDownAt) <= VOL_UP_DOUBLE_TAP_MS) {
+                    mainHandler.removeCallbacks(volUpSingleTap);
+                    volUpPending = false;
+                    pendingRedo.incrementAndGet();
+                    wakeNativeLoop();
+                    return true;
+                }
+                volUpPending = true;
+                volUpDownAt = now;
+                mainHandler.removeCallbacks(volUpSingleTap);
+                mainHandler.postDelayed(volUpSingleTap, VOL_UP_DOUBLE_TAP_MS);
+                return true;
+            }
+            if (event.getAction() == KeyEvent.ACTION_UP) {
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     @Override

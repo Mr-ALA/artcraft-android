@@ -18,6 +18,15 @@ on:
         options:
           - stable
           - main
+      release_build:
+        description: 'Optional Android release build suffix (-android.N)'
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: upstream-sync-main
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -154,7 +163,8 @@ jobs:
                       continue
                   up_tag = (rel.get("tag_name") or "").lstrip("v")
                   pub_ver = published.get(app)
-                  if up_tag and up_tag != pub_ver:
+                  pub_base = re.sub(r"-android\.\d+$", "", pub_ver) if pub_ver else None
+                  if up_tag and up_tag != pub_base:
                       to_build.append(app)
                       notes.append(f"- **{app}**: `{pub_ver or 'none'}` → `{up_tag}` ({rel.get('html_url', '')})")
 
@@ -215,13 +225,20 @@ jobs:
           CARGO_BUILD_JOBS: "4"
           ARTCRAFT_SKIP_SIGNING: "1"
           SOURCE_VERSION: ${{ github.event.inputs.source_version || 'stable' }}
+          RELEASE_BUILD_INPUT: ${{ github.event.inputs.release_build || '' }}
         run: |
-          if [ "${{ matrix.app }}" = "filmcraft" ]; then
-            RELEASE_BUILD=4 bash ./build.sh -${{ matrix.app }} -main
-          elif [ "$SOURCE_VERSION" = "main" ]; then
-            bash ./build.sh -${{ matrix.app }} -main
+          RB="$RELEASE_BUILD_INPUT"
+          if [ -z "$RB" ] && [ "${{ matrix.app }}" = "filmcraft" ]; then
+            RB="4"
+          fi
+          EXTRA_ARGS=()
+          if [ "${{ matrix.app }}" = "filmcraft" ] || [ "$SOURCE_VERSION" = "main" ]; then
+            EXTRA_ARGS+=(-main)
+          fi
+          if [ -n "$RB" ]; then
+            RELEASE_BUILD="$RB" bash ./build.sh -${{ matrix.app }} "${EXTRA_ARGS[@]}"
           else
-            bash ./build.sh -${{ matrix.app }}
+            bash ./build.sh -${{ matrix.app }} "${EXTRA_ARGS[@]}"
           fi
 
       - name: Upload unsigned APK artifact
@@ -344,6 +361,17 @@ jobs:
               cp -f "$f" "release-apks/$base"
             fi
           done
+          # Recompute NEXT_TAG from the live latest release right before creating it to avoid tag collisions.
+          LIVE_TAG="$(gh release view -R "$REPO" --json tagName --jq .tagName 2>/dev/null || echo "")"
+          if [ -n "$LIVE_TAG" ]; then
+            NEXT_TAG="$(python3 - "$LIVE_TAG" "$NEXT_TAG" <<'PY'
+          import re, sys
+          live, fallback = sys.argv[1], sys.argv[2]
+          m = re.match(r"^v?(\d+)\.(\d+)\.(\d+)$", live)
+          print(f"v{m.group(1)}.{m.group(2)}.{int(m.group(3)) + 1}" if m else fallback)
+          PY
+          )"
+          fi
           gh release create "$NEXT_TAG" release-apks/*.apk -R "$REPO" \
             --title "$NEXT_TAG — Automated Suite Build & Sync" \
             --notes "Automated upstream sync & build:

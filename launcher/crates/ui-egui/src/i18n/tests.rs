@@ -440,6 +440,40 @@ fn japanese_locales_and_counts_work() {
 }
 
 #[test]
+fn arabic_locales_plurals_and_full_coverage_work() {
+    use super::lang::plural_arabic;
+    for tag in ["ar", "ar-SA", "ar-EG", "ar_AE.UTF-8", "AR_sa"] {
+        assert_eq!(lang_from_tag(tag), Some(Lang::AR), "{tag}");
+    }
+    assert_eq!(super::detect::first_supported(["xx-XX", "ar-SA", "en-US"]), Some(Lang::AR));
+    assert!(Lang::AR.is_rtl());
+    assert!(!Lang::EN.is_rtl());
+    assert_eq!(plural_arabic(0), 0);
+    assert_eq!(plural_arabic(1), 1);
+    assert_eq!(plural_arabic(2), 2);
+    for n in [3, 4, 10, 103, 110] {
+        assert_eq!(plural_arabic(n), 3, "{n}");
+    }
+    for n in [11, 12, 50, 99, 111, 199] {
+        assert_eq!(plural_arabic(n), 4, "{n}");
+    }
+    for n in [100, 101, 102, 200, 1000] {
+        assert_eq!(plural_arabic(n), 5, "{n}");
+    }
+    assert_eq!(tr(Lang::AR, "Settings"), "الإعدادات");
+    assert_eq!(tr(Lang::AR, "ArtCraft Launcher"), "ArtCraft Launcher");
+    assert_eq!(tr(Lang::AR, "Craft App Suite"), "Craft App Suite");
+    assert_eq!(tr(Lang::AR, "Launcher"), "Launcher");
+    for key in [
+        "Community App",
+        "Built from an independent open-source repository outside the core ArtCraft suite. Interface language and Arabic / RTL support depend on the upstream project's maintainers.",
+        "Core ArtCraft apps support Arabic & RTL. Community apps come from independent repositories and may not support Arabic.",
+    ] {
+        assert_ne!(tr(Lang::AR, key), key, "missing Arabic translation for {key:?}");
+    }
+}
+
+#[test]
 fn georgian_locales_and_counts_work() {
     for tag in ["ka", "ka-GE", "ka_GE.UTF-8", "KA_ge"] {
         assert_eq!(lang_from_tag(tag), Some(Lang::KA), "{tag}");
@@ -582,6 +616,8 @@ fn language_labels_come_from_the_registry() {
     assert_eq!(Settings::language_label(Lang::JA.code(), Some(Lang::JA)), "Japanese (日本語)");
     assert_eq!(Settings::language_label(Lang::KA.code(), None), "Georgian");
     assert_eq!(Settings::language_label(Lang::KA.code(), Some(Lang::KA)), "Georgian (ქართული)");
+    assert_eq!(Settings::language_label(Lang::AR.code(), None), "Arabic");
+    assert_eq!(Settings::language_label(Lang::AR.code(), Some(Lang::AR)), "Arabic (العربية)");
     assert_eq!(Settings::language_label(Settings::LANGUAGE_AUTO, None), "Auto");
     assert_eq!(Settings::language_label("xx", None), "Auto");
 }

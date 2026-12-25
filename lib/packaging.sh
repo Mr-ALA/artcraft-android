@@ -48,16 +48,17 @@ embed_craft_assets() {
         export CRAFT_I18N_DIR="$craft_i18n_dir"
         echo "  -> embedding the craft-i18n catalogs"
     fi
-    if [[ "$APP" == "filmcraft" && -d "$ROOT/$SRC/crates/ui-egui/src/i18n" ]]; then
+    if [[ ( "$APP" == "filmcraft" || "$APP" == "effectcraft" ) && -d "$ROOT/$SRC/crates/ui-egui/src/i18n" ]]; then
         local ar_out="$ROOT/$SRC/crates/ui-egui/src/i18n/ar.tsv"
-        python3 - "$ar_out" \
+        python3 - "$ar_out" "$APP" \
             "$craft_i18n_dir/locales/ar/common.tsv" \
-            "$craft_i18n_dir/locales/ar/filmcraft.tsv" \
-            "$ROOT/data/i18n/filmcraft-ar-extra.tsv" <<'PY'
+            "$craft_i18n_dir/locales/ar/${APP}.tsv" \
+            "$ROOT/data/i18n/${APP}-ar-extra.tsv" <<'PY'
 import pathlib, sys
 
 out_path = pathlib.Path(sys.argv[1])
-sources = [pathlib.Path(p) for p in sys.argv[2:]]
+app_name = sys.argv[2]
+sources = [pathlib.Path(p) for p in sys.argv[3:]]
 entries = {}
 loaded = []
 for src in sources:
@@ -75,7 +76,7 @@ for src in sources:
             entries[(ctx, key)] = val
 
 lines = [
-    "# Merged Arabic (ar) catalog for FilmCraft (common.tsv + filmcraft.tsv + filmcraft-ar-extra.tsv).",
+    f"# Merged Arabic (ar) catalog for {app_name}.",
     "# Sources: " + (", ".join(loaded) if loaded else "none"),
 ]
 for (ctx, key), val in sorted(entries.items(), key=lambda kv: (kv[0][0], kv[0][1])):

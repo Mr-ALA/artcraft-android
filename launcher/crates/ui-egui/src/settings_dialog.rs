@@ -17,19 +17,22 @@ use crate::widgets::{self, Cell, Kind};
 /// accessibility (0.37's kittest fails unnamed input widgets).
 fn row(ui: &mut Ui, label: &str, control_width: f32, add: &mut dyn FnMut(&mut Ui, egui::Id)) {
     let t = Tokens::get(ui.ctx());
+    let rtl = crate::i18n::current().is_rtl();
     let font = egui::TextStyle::Body.resolve(ui.style());
     let label_width = ui.painter().layout_no_wrap(label.to_string(), font, t.ink).size().x;
     if label_width + control_width + ui.spacing().item_spacing.x > ui.available_width() {
         let label = ui.label(label);
         add(ui, label.id);
     } else {
-        ui.horizontal(|ui| {
+        let row_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
+        let opp_layout = if rtl { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) };
+        ui.with_layout(row_layout, |ui| {
             let label = ui.label(label);
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.with_layout(opp_layout, |ui| {
                 // A ComboBox grows to the width its layout offers, so leaving it loose made it
                 // start at the label's last glyph and paint over the words at a narrow dialog
-                // width. A fixed-width allocation at the right keeps it clear of the label and
-                // still leaves the dialog itself as narrow as before.
+                // width. A fixed-width allocation at the trailing edge keeps it clear of the label
+                // and still leaves the dialog itself as narrow as before.
                 let width = control_width.min(ui.available_width());
                 ui.allocate_ui_with_layout(vec2(width, theme::CONTROL_H), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     add(ui, label.id);
@@ -103,20 +106,25 @@ impl LauncherUi {
 
     #[allow(clippy::unused_self)]
     fn settings_disclaimer(&self, ui: &mut Ui) {
-        ui.add(egui::Label::new(egui::RichText::new("Unofficial Android Port — ArtCraft Launcher").heading()).wrap());
-        ui.add_space(4.0);
-        ui.add(egui::Label::new("This Android distribution is maintained independently and is not affiliated with, related to, or endorsed by ArtCraft / Storytold. Upstream open-source credits are listed in the repository README.").wrap());
-        ui.add_space(4.0);
-        ui.add(egui::Label::new("Please send any bug reports, questions, or suggestions about this Android build to our repository or email — do not contact the official ArtCraft / Storytold channels.").wrap());
-        ui.add_space(4.0);
-        ui.horizontal_wrapped(|ui| {
-            ui.hyperlink_to("GitHub: github.com/Mr-ALA/artcraft-android", "https://github.com/Mr-ALA/artcraft-android");
-            ui.label("·");
-            ui.hyperlink_to("Email: mrala@duck.com", "mailto:mrala@duck.com");
+        let lang = crate::i18n::current();
+        let align = if lang.is_rtl() { egui::Align::Max } else { egui::Align::Min };
+        ui.with_layout(egui::Layout::top_down(align), |ui| {
+            ui.set_width(ui.available_width());
+            ui.add(egui::Label::new(egui::RichText::new(crate::i18n::tr(lang, "Unofficial Android Port — ArtCraft Launcher")).heading()).wrap());
+            ui.add_space(4.0);
+            ui.add(egui::Label::new(crate::i18n::tr(lang, "This Android distribution is maintained independently and is not affiliated with, related to, or endorsed by ArtCraft / Storytold. Upstream open-source credits are listed in the repository README.")).wrap());
+            ui.add_space(4.0);
+            ui.add(egui::Label::new(crate::i18n::tr(lang, "Please send any bug reports, questions, or suggestions about this Android build to our repository or email — do not contact the official ArtCraft / Storytold channels.")).wrap());
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.hyperlink_to("GitHub: github.com/Mr-ALA/artcraft-android", "https://github.com/Mr-ALA/artcraft-android");
+                ui.label("·");
+                ui.hyperlink_to("Email: mrala@duck.com", "mailto:mrala@duck.com");
+            });
+            ui.add_space(8.0);
+            ui.separator();
+            ui.add_space(8.0);
         });
-        ui.add_space(8.0);
-        ui.separator();
-        ui.add_space(8.0);
     }
 
     fn settings_contents(&mut self, ui: &mut Ui, host: &mut dyn Host, wide: bool) {
@@ -178,10 +186,23 @@ impl LauncherUi {
         if pref.needs_cjk_font() && !theme::cjk_font_available(pref) {
             // In English on purpose: the language asked for can't be drawn.
             let text = "No font for this language was found on this system, so the interface stays in English. \
-                        Installing one (for example Noto Sans CJK or Noto Sans Georgian) and restarting fixes it.";
+                        Installing one (for example Noto Sans CJK, Noto Sans Georgian, or Noto Sans Arabic) and restarting fixes it.";
             ui.add(egui::Label::new(RichText::new(text).size(12.0).color(t.warn)).wrap());
             ui.add_space(14.0);
         }
+        let lang = crate::i18n::current();
+        ui.add(
+            egui::Label::new(
+                RichText::new(crate::i18n::tr(
+                    lang,
+                    "Core ArtCraft apps support Arabic & RTL. Community apps come from independent repositories and may not support Arabic.",
+                ))
+                .size(12.0)
+                .color(t.muted),
+            )
+            .wrap(),
+        );
+        ui.add_space(10.0);
     }
 
     /// Update scheduling and opt-ins. Values are written live; enabling automatic updates while the
@@ -218,10 +239,11 @@ impl LauncherUi {
             });
             self.launcher_version_notes(ui);
             ui.add_space(6.0);
-            if widgets::button(ui, "Check for Updates (Apps & Launcher)", Kind::Secondary, 0.0).clicked() {
+            let lang = crate::i18n::current();
+            if widgets::button(ui, crate::i18n::tr(lang, "Check for Updates (Apps & Launcher)"), Kind::Secondary, 0.0).clicked() {
                 self.check_now_from_ui();
                 host.check_launcher_update();
-                self.toast_from_ui("Checking for app and launcher updates…", false);
+                self.toast_from_ui(crate::i18n::tr(lang, "Checking for app and launcher updates…"), false);
             }
         });
     }
@@ -356,17 +378,19 @@ impl LauncherUi {
     /// Repository, issue tracker and maintainer email links.
     fn settings_community(&mut self, ui: &mut Ui) {
         let t = Tokens::get(ui.ctx());
+        let lang = crate::i18n::current();
         sheet::panel(ui, tl!("Support & Feedback"), |ui| {
-            ui.label(RichText::new("Questions, bug reports, and suggestions for this Android build:").color(t.muted));
+            ui.label(RichText::new(crate::i18n::tr(lang, "Questions, bug reports, and suggestions for this Android build:")).color(t.muted));
             ui.add_space(6.0);
-            ui.horizontal_wrapped(|ui| {
+            let row_layout = if lang.is_rtl() { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
+            ui.with_layout(row_layout, |ui| {
                 const REPO_URL: &str = "https://github.com/Mr-ALA/artcraft-android";
                 const ISSUES_URL: &str = "https://github.com/Mr-ALA/artcraft-android/issues";
                 const EMAIL_URL: &str = "mailto:mrala@duck.com";
                 if widgets::button(ui, tl!("GitHub"), Kind::Primary, 0.0).on_hover_text(REPO_URL).clicked() {
                     widgets::open_external_link(ui.ctx(), REPO_URL);
                 }
-                if widgets::button(ui, "Issues / Suggestions", Kind::Secondary, 0.0).on_hover_text(ISSUES_URL).clicked() {
+                if widgets::button(ui, crate::i18n::tr(lang, "Issues / Suggestions"), Kind::Secondary, 0.0).on_hover_text(ISSUES_URL).clicked() {
                     widgets::open_external_link(ui.ctx(), ISSUES_URL);
                 }
                 if widgets::button(ui, "mrala@duck.com", Kind::Secondary, 0.0).on_hover_text(EMAIL_URL).clicked() {
@@ -378,12 +402,13 @@ impl LauncherUi {
 
     fn settings_appearance(&mut self, ui: &mut Ui) {
         let mut theme_choice = self.settings.theme;
+        let lang = crate::i18n::current();
         sheet::panel(ui, tl!("Appearance"), |ui| {
             ui.horizontal(|ui| {
                 widgets::cells(ui, &mut theme_choice, &ThemeChoice::ALL.map(|c| (c, Cell { label: c.label(), tip: c.label(), count: None })));
             });
             ui.checkbox(&mut self.settings.hide_community_apps, tl!("Hide community apps"));
-            ui.checkbox(&mut self.settings.open_settings_on_start, "Open Settings when launcher starts");
+            ui.checkbox(&mut self.settings.open_settings_on_start, crate::i18n::tr(lang, "Open Settings when launcher starts"));
         });
         self.settings.theme = theme_choice;
     }

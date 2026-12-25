@@ -26,24 +26,28 @@ pub(crate) fn frame(t: &Tokens) -> Frame {
 /// edge. Returns its height.
 pub(crate) fn hero(ui: &mut Ui, icon: Option<ImageSource<'static>>, title: &str, caption: &str, right: impl FnOnce(&mut Ui)) -> f32 {
     let t = Tokens::get(ui.ctx());
+    let rtl = crate::i18n::current().is_rtl();
     let top = ui.cursor().top();
     let shown =
         Frame::new().fill(tint(t.accent, if t.dark { 0.09 } else { 0.07 })).inner_margin(Margin::symmetric(theme::PAD as i8, 18)).show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.horizontal(|ui| {
+            let row_layout = if rtl { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
+            let opp_layout = if rtl { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) };
+            let col_align = if rtl { egui::Align::Max } else { egui::Align::Min };
+            ui.with_layout(row_layout, |ui| {
                 if let Some(icon) = icon {
                     // Decorative: the heading beside it carries the title.
                     ui.add(egui::Image::new(icon).fit_to_exact_size(vec2(44.0, 44.0)));
                     ui.add_space(6.0);
                 }
-                ui.vertical(|ui| {
+                ui.with_layout(egui::Layout::top_down(col_align), |ui| {
                     ui.spacing_mut().item_spacing.y = 4.0;
                     ui.label(widgets::heading(title, theme::SHEET_TITLE, t.ink_strong));
                     if !caption.is_empty() {
                         widgets::hud(ui, caption, t.faint);
                     }
                 });
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), right);
+                ui.with_layout(opp_layout, right);
             });
         });
     let r = shown.response.rect;
@@ -92,11 +96,15 @@ pub(crate) fn columns(ui: &mut Ui, wide: bool, gap: f32, left: impl FnOnce(&mut 
 /// A titled box: a hairline frame with a small caps heading, for one group of settings.
 pub(crate) fn panel(ui: &mut Ui, title: &str, body: impl FnOnce(&mut Ui)) {
     let t = Tokens::get(ui.ctx());
+    let align = if crate::i18n::current().is_rtl() { egui::Align::Max } else { egui::Align::Min };
     Frame::new().stroke(t.hairline()).inner_margin(theme::BOX_MARGIN).show(ui, |ui| {
         ui.set_width(ui.available_width());
-        widgets::hud(ui, title, t.faint);
-        ui.add_space(8.0);
-        body(ui);
+        ui.with_layout(egui::Layout::top_down(align), |ui| {
+            ui.set_width(ui.available_width());
+            widgets::hud(ui, title, t.faint);
+            ui.add_space(8.0);
+            body(ui);
+        });
     });
     ui.add_space(14.0);
 }
@@ -105,11 +113,15 @@ pub(crate) fn panel(ui: &mut Ui, title: &str, body: impl FnOnce(&mut Ui)) {
 /// visible heading (egui 0.37's `Response::labelled_by`), without adding a second identical label.
 pub(crate) fn panel_with_heading(ui: &mut Ui, title: &str, body: impl FnOnce(&mut Ui, egui::Id)) {
     let t = Tokens::get(ui.ctx());
+    let align = if crate::i18n::current().is_rtl() { egui::Align::Max } else { egui::Align::Min };
     Frame::new().stroke(t.hairline()).inner_margin(theme::BOX_MARGIN).show(ui, |ui| {
         ui.set_width(ui.available_width());
-        let heading = widgets::hud(ui, title, t.faint);
-        ui.add_space(8.0);
-        body(ui, heading.id);
+        ui.with_layout(egui::Layout::top_down(align), |ui| {
+            ui.set_width(ui.available_width());
+            let heading = widgets::hud(ui, title, t.faint);
+            ui.add_space(8.0);
+            body(ui, heading.id);
+        });
     });
     ui.add_space(14.0);
 }

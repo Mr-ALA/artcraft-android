@@ -1,0 +1,419 @@
+# العربية (ar) interface catalog for ArtCraft Launcher.
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+#   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+#            word is a label that tells apart two meanings of the same English.
+#   escapes  \n  \t  \\  inside a column. `{name}` placeholders must appear in both columns (in any
+#            order), and a trailing "…" in one needs one in the other.
+#   @plural  English `one|other`; the translation lists this language's plural forms, `|`-separated.
+#   Lines starting with # and blank lines are ignored. A missing entry shows in English.
+#
+# Clean room: every entry was written from the plain meaning of the English text in ordinary
+# computing vocabulary. No other product's localisation, string table or translated UI was
+# consulted or copied; add entries the same way.
+
+	3D & VFX	ثلاثي الأبعاد والمؤثرات
+	A new version is available. Download it to replace this version?	يتوفر إصدار جديد. هل تريد تنزيله لاستبدال هذا الإصدار؟
+	A new version is available. Would you like to relaunch with the updated version?	يتوفر إصدار جديد. هل تريد إعادة التشغيل بالإصدار المحدّث؟
+	A quote isn't closed.	علامة الاقتباس غير مغلقة.
+	All Categories	كل الفئات
+	All releases	جميع الإصدارات
+	Animation	الرسوم المتحركة
+	App	التطبيق
+	App details	تفاصيل التطبيق
+	Appearance	المظهر
+	Apps are placed inside this folder.	تُوضع التطبيقات داخل هذا المجلد.
+	Apps on this computer	التطبيقات على هذا الجهاز
+	Apps you can install	التطبيقات المتاحة للتثبيت
+	Apps you hid	التطبيقات المخفية
+	Arch package (.pkg.tar.zst)	حزمة Arch (.pkg.tar.zst)
+	ArtCraft Launcher	ArtCraft Launcher
+	ArtCraft Launcher is still running	ArtCraft Launcher ما زال قيد التشغيل
+	ArtCraft Launcher {version}	ArtCraft Launcher {version}
+	ArtCraft Launcher {version} is available.	يتوفر ArtCraft Launcher {version}.
+	ArtCraft Suite	مجموعة ArtCraft
+	ArtCraft on GitHub	ArtCraft على GitHub
+	ArtCraft on {name}	ArtCraft على {name}
+	Audio	الصوت
+	Auto	تلقائي
+	Automatically	تلقائيًا
+	Automatically download and install updates	تنزيل التحديثات وتثبيتها تلقائيًا
+	Available	متاح
+	Available to install	متاح للتثبيت
+	Browse…	تصفح…
+	Built from an independent open-source repository outside the core ArtCraft suite. Interface language and Arabic / RTL support depend on the upstream project's maintainers.	مبني من مستودع مفتوح المصدر مستقل خارج مجموعة ArtCraft الأساسية. تعتمد لغة الواجهة ودعم العربية واتجاه من اليمين إلى اليسار على مطوري المشروع الأصلي.
+	CAD & Engineering	CAD والهندسة
+	Cancel	إلغاء
+	Cancel download	إلغاء التنزيل
+	Cancel update	إلغاء التحديث
+	Check for Updates	التحقق من التحديثات
+	Check for Updates (Apps & Launcher)	التحقق من التحديثات (التطبيقات والمشغّل)
+	Check for updates	التحقق من التحديثات
+	Check for updates for all apps and the launcher itself	التحقق من تحديثات جميع التطبيقات والمشغّل نفسه
+	Checked {ago}	تم التحقق {ago}
+	Checked {ago} · using {sources}	تم التحقق {ago} · عبر {sources}
+	Checking for app and launcher updates…	جارٍ التحقق من تحديثات التطبيقات والمشغّل…
+	Checking for updates…	جارٍ التحقق من وجود تحديثات…
+	Checking…	جارٍ التحقق…
+	Choose version	اختيار الإصدار
+	Classic apps	التطبيقات الكلاسيكية
+	Click to enlarge	انقر للتكبير
+	Click to reverse the order	انقر لعكس الترتيب
+	Click to sort by this column	انقر للفرز حسب هذا العمود
+	Close	إغلاق
+	Close (Esc)	إغلاق (Esc)
+	Coming soon	قريبًا
+	Community	مجتمع
+	Community App	تطبيق مجتمعي
+	Community Apps	تطبيقات المجتمع
+	Core ArtCraft apps support Arabic & RTL. Community apps come from independent repositories and may not support Arabic.	تدعم تطبيقات ArtCraft الأساسية اللغة العربية واتجاه من اليمين إلى اليسار. أما تطبيقات المجتمع فتأتي من مستودعات مستقلة وقد لا تدعم العربية.
+	Couldn't change the login item: {e}	تعذر تغيير عنصر تسجيل الدخول: {e}
+	Couldn't check for updates: {f}	تعذر التحقق من التحديثات: {f}
+	Custom folders use AppImage on Linux.	تستخدم المجلدات المخصصة AppImage على Linux.
+	Dark	داكن
+	Debian package (.deb)	حزمة Debian (.deb)
+	Default install folder	مجلد التثبيت الافتراضي
+	Design	التصميم
+	Developer Tools	أدوات المطورين
+	Discard download	تجاهل التنزيل
+	Disk image (.dmg)	صورة قرص (.dmg)
+	Dismiss	تجاهل
+	Done	تم
+	Download	تنزيل
+	Download again	التنزيل مجددًا
+	Download cancelled	تم إلغاء التنزيل
+	Download for {os}	تنزيل لنظام {os}
+	Download paused	تم إيقاف التنزيل مؤقتًا
+	Downloading	جارٍ التنزيل
+	Downloading {done} of {total}	جارٍ تنزيل {done} من {total}
+	Downloading…	جارٍ التنزيل…
+	Downloads for {platform}	تنزيلات {platform}
+	Downloads the new version, replaces this one and opens it again	ينزّل الإصدار الجديد، ويستبدل هذا الإصدار، ثم يعيد فتحه
+	Email (mrala@duck.com)	البريد الإلكتروني (mrala@duck.com)
+	Email: mrala@duck.com	البريد الإلكتروني: mrala@duck.com
+	Enlarge picture	تكبير الصورة
+	Every Craft app	كل تطبيقات Craft
+	Features	الميزات
+	Flags added each time the app is opened	خيارات تُضاف في كل مرة يُفتح فيها التطبيق
+	Flatpak bundle	حزمة Flatpak
+	Forget this update	تجاهل هذا التحديث
+	Frequently used	المستخدمة كثيرًا
+	Full changelog	سجل التغييرات الكامل
+	GIS & Mapping	نظم المعلومات الجغرافية والخرائط
+	GitHub	GitHub
+	GitHub limit hit; back in {min} min	تم بلوغ حد GitHub؛ سيعود بعد {min} د
+	GitHub repository	مستودع GitHub
+	GitHub's hourly limit was reached; full details return in {min} min	تم بلوغ الحد الساعي لـ GitHub؛ ستعود التفاصيل الكاملة بعد {min} د
+	Grid	شبكة
+	Hidden Apps	التطبيقات المخفية
+	Hide App	إخفاء التطبيق
+	Hide community apps	إخفاء تطبيقات المجتمع
+	Include pre-releases (betas and release candidates)	تضمين الإصدارات التجريبية (beta وrelease candidate)
+	Inspired by	مستوحى من
+	Install	تثبيت
+	Install cancelled	تم إلغاء التثبيت
+	Install cancelled. The download is kept for the next try.	تم إلغاء التثبيت. يُحتفَظ بالتنزيل للمحاولة التالية.
+	Install folder	مجلد التثبيت
+	Install new apps as	تثبيت التطبيقات الجديدة بصيغة
+	Install version {version}	تثبيت الإصدار {version}
+	Installed	مثبت
+	Installed apps with a newer version	التطبيقات المثبتة التي يتوفر لها إصدار أحدث
+	Installed version	الإصدار المثبت
+	Installed · latest {latest}	مثبّت · الأحدث {latest}
+	Installed · up to date	مثبّت · محدّث
+	Installer (.msi)	مثبّت (.msi)
+	Installing for {platform}	جارٍ التثبيت لنظام {platform}
+	Installing on Linux	التثبيت على Linux
+	Installing on Windows	التثبيت على Windows
+	Installing, then restarting…	جارٍ التثبيت، ثم إعادة التشغيل…
+	Installing…	جارٍ التثبيت…
+	Issues	المشكلات
+	Issues / Suggestions	المشكلات / الاقتراحات
+	It's in the tray: open it or quit it from the tray icon, or turn this off in the settings.	ما زال في شريط النظام: افتحه أو أنهِهِ من أيقونة شريط النظام، أو عطّل هذا الخيار في الإعدادات.
+	Join the ArtCraft Discord	الانضمام إلى Discord الخاص بـ ArtCraft
+	Join the ArtCraft community on Discord	انضم إلى مجتمع ArtCraft على Discord
+	Join the Discord	الانضمام إلى Discord
+	Keep running in the tray when the window is closed	إبقاؤه قيد التشغيل في شريط النظام عند إغلاق النافذة
+	Language	اللغة
+	Last updated: {date}	آخر تحديث: {date}
+	Later	لاحقًا
+	Latest	الأحدث
+	Latest release	أحدث إصدار
+	Latest version	أحدث إصدار
+	Launcher version	إصدار المشغّل
+	Learn more	معرفة المزيد
+	Light	فاتح
+	Like {name}	مشابه لـ {name}
+	Loading ArtCraft Launcher…	جارٍ تحميل ArtCraft Launcher…
+	Loading pictures…	جارٍ تحميل الصور…
+	Match system	مطابقة النظام
+	Maximize	تكبير
+	Minimize	تصغير
+	More actions for {name}	مزيد من الإجراءات لـ {name}
+	Move down	تحريك لأسفل
+	Move up	تحريك لأعلى
+	NEW	جديد
+	Name (A–Z)	الاسم (أ–ي)
+	Name (Z–A)	الاسم (ي–أ)
+	New apps	تطبيقات جديدة
+	New installs use this folder. Updates stay in their current location.	تستخدم التثبيتات الجديدة هذا المجلد. وتبقى التحديثات في موقعها الحالي.
+	Newest release	أحدث إصدار
+	Next app	التطبيق التالي
+	Next picture (→)	الصورة التالية (→)
+	No apps match	لا توجد تطبيقات مطابقة
+	No downloads for this system	لا توجد تنزيلات لهذا النظام
+	No email	لا يوجد بريد إلكتروني
+	No issue tracker	لا يوجد متتبع مشكلات
+	No notes were published with this release.	لم تُنشر ملاحظات مع هذا الإصدار.
+	No release published yet	لم يُنشر أي إصدار بعد
+	No releases available	لا توجد إصدارات متاحة
+	No repository available	لا يوجد مستودع متاح
+	Not available	غير متاح
+	Not available here	غير متاح هنا
+	Not checked yet	لم يُتحقق بعد
+	Not installed	غير مثبت
+	Notify me when an installed app has an update	إعلامي عند توفر تحديث لتطبيق مثبت
+	OK	موافق
+	Offline	غير متصل
+	On Linux, custom folders use AppImage format.	على Linux، تستخدم المجلدات المخصصة صيغة AppImage.
+	Only when I ask	فقط عند طلبي
+	Open	فتح
+	Open ArtCraft Launcher to update.	افتح ArtCraft Launcher للتحديث.
+	Open Settings when launcher starts	فتح الإعدادات عند بدء تشغيل المشغّل
+	Open Source Tools for Creatives, Makers, and Builders	أدوات مفتوحة المصدر للمبدعين والصنّاع والمطورين
+	Open link	فتح الرابط
+	Open on GitHub	فتح على GitHub
+	Open {installed} without updating. {latest} stays available.	فتح {installed} دون تحديث. سيبقى {latest} متاحًا.
+	Open {version}	فتح {version}
+	Pause download	إيقاف التنزيل مؤقتًا
+	Photography	التصوير
+	Pictures couldn't be loaded. Reopen this page to try again.	تعذر تحميل الصور. أعد فتح هذه الصفحة للمحاولة مجددًا.
+	Pin to top	تثبيت في الأعلى
+	Pinned	مثبتة
+	Platforms	المنصات
+	Please send any bug reports, questions, or suggestions about this Android build to our repository or email — do not contact the official ArtCraft / Storytold channels.	يُرجى إرسال أي تقارير أخطاء أو أسئلة أو اقتراحات حول إصدار Android هذا إلى مستودعنا أو بريدنا الإلكتروني — لا تتواصل مع قنوات ArtCraft / Storytold الرسمية.
+	Portable (.zip)	نسخة محمولة (.zip)
+	Previous app	التطبيق السابق
+	Previous picture (←)	الصورة السابقة (←)
+	Productivity	الإنتاجية
+	Questions, bug reports, and suggestions for this Android build:	الأسئلة وتقارير الأخطاء والاقتراحات الخاصة بإصدار Android هذا:
+	Questions, ideas and news from the ArtCraft team	أسئلة وأفكار وأخبار من فريق ArtCraft
+	Quit ArtCraft Launcher	إنهاء ArtCraft Launcher
+	RPM package (.rpm)	حزمة RPM (.rpm)
+	Recently updated	المحدّثة مؤخرًا
+	Reconnecting…	جارٍ إعادة الاتصال…
+	Reinstall	إعادة التثبيت
+	Release notes	ملاحظات الإصدار
+	Released	تاريخ الإصدار
+	Released {date}	صدر في {date}
+	Releases	الإصدارات
+	Removing…	جارٍ الإزالة…
+	Reorder {name}	إعادة ترتيب {name}
+	Replace	استبدال
+	Replace what's there?	استبدال ما هو موجود؟
+	Restore	استعادة
+	Resume	استئناف
+	Resume download	استئناف التنزيل
+	Retry install	إعادة محاولة التثبيت
+	Retry update	إعادة محاولة التحديث
+	Retry update to {version}	إعادة محاولة التحديث إلى {version}
+	Running in the background	يعمل في الخلفية
+	Save	حفظ
+	Search apps	البحث في التطبيقات
+	Separate flags with spaces. Quote a value that has spaces in it.	افصل بين الخيارات بمسافات. ضع أي قيمة تحتوي على مسافات بين علامتي اقتباس.
+	Settings	الإعدادات
+	Show ArtCraft Launcher	إظهار ArtCraft Launcher
+	Show apps as a table	عرض التطبيقات كجدول
+	Show apps as cards	عرض التطبيقات كبطاقات
+	Show in Explorer	إظهار في مستكشف الملفات
+	Show in Files	إظهار في الملفات
+	Show in Finder	إظهار في Finder
+	Show the window on the current desktop	إظهار النافذة على سطح المكتب الحالي
+	Show {n} more changes	إظهار {n} تغييرات أخرى
+	Sort	الفرز
+	Start ArtCraft Launcher when I log in	تشغيل ArtCraft Launcher عند تسجيل الدخول
+	Status	الحالة
+	Stop showing this update version	إيقاف إظهار هذا الإصدار من التحديث
+	Stop waiting; the update can be started again later	إيقاف الانتظار؛ يمكن بدء التحديث مجددًا لاحقًا
+	Suite order	ترتيب المجموعة
+	Support & Feedback	الدعم والملاحظات
+	System default	افتراضي النظام
+	System package (recommended)	حزمة النظام (موصى به)
+	Table	جدول
+	Tarball (.tar.gz)	أرشيف (.tar.gz)
+	The app will be moved to the Trash. Your documents and settings stay.	سيُنقل التطبيق إلى سلة المهملات. وستبقى مستنداتك وإعداداتك.
+	The app will be removed. Your documents and settings stay.	سيُزال التطبيق. وستبقى مستنداتك وإعداداتك.
+	The download is still here. It's checked again, then installed.	التنزيل ما زال هنا. سيُتحقق منه مجددًا ثم يُثبّت.
+	The system manages install locations here.	يدير النظام مواقع التثبيت هنا.
+	These notes weren't fetched (GitHub's request limit was reached). They're on the release page.	لم تُجلب هذه الملاحظات (تم بلوغ حد طلبات GitHub). وهي متاحة في صفحة الإصدار.
+	This Android distribution is maintained independently and is not affiliated with, related to, or endorsed by ArtCraft / Storytold. Upstream open-source credits are listed in the repository README.	يُصان توزيع Android هذا بشكل مستقل وليس تابعًا أو مرتبطًا أو مدعومًا من قِبل ArtCraft / Storytold. حقوق المصادر المفتوحة الأصلية مذكورة في ملف README بالمستودع.
+	Unhide App	إظهار التطبيق
+	Uninstall	إلغاء التثبيت
+	Uninstall cancelled	تم إلغاء إزالة التثبيت
+	Uninstall {name}?	إلغاء تثبيت {name}؟
+	Uninstall…	إلغاء التثبيت…
+	Unofficial Android Port — ArtCraft Launcher	نسخة Android غير رسمية — ArtCraft Launcher
+	Unpin	إلغاء التثبيت
+	Update	تحديث
+	Update 1 app	تحديث تطبيق واحد
+	Update all ({count})	تحديث الكل ({count})
+	Update and restart	التحديث وإعادة التشغيل
+	Update available	يتوفر تحديث
+	Update cancelled	تم إلغاء التحديث
+	Update paused	تم إيقاف التحديث مؤقتًا
+	Update to {v}	التحديث إلى {v}
+	Updates	التحديثات
+	Updates always use the format an app was installed with.	تستخدم التحديثات دائمًا الصيغة التي ثُبّت بها التطبيق.
+	Updating…	جارٍ التحديث…
+	Use default	استخدام الافتراضي
+	Utilities	الأدوات المساعدة
+	Verifying checksum…	جارٍ التحقق من المجموع الاختباري…
+	Verifying…	جارٍ التحقق…
+	Version	الإصدار
+	Version {latest}	الإصدار {latest}
+	Version {version}	الإصدار {version}
+	Version {version} installed	الإصدار {version} مثبّت
+	Video	الفيديو
+	Visit getartcraft.com	زيارة getartcraft.com
+	Waiting for another app…	بانتظار تطبيق آخر…
+	Waiting for other installs…	بانتظار تثبيتات أخرى…
+	Website (coming soon)	الموقع الإلكتروني (قريبًا)
+	What's new	ما الجديد
+	When on, opening the launcher from the menu bar brings its window to the desktop you're on. When off, macOS switches you to the desktop the window was on.	عند التفعيل، يؤدي فتح المشغّل من شريط القوائم إلى إحضار نافذته إلى سطح المكتب الحالي. وعند التعطيل، ينقلك macOS إلى سطح المكتب الذي كانت النافذة عليه.
+	Windows will remove it like any installed program. Your documents and settings stay.	سيزيله Windows كأي برنامج مثبت. وستبقى مستنداتك وإعداداتك.
+	Writing & Docs	الكتابة والمستندات
+	Your system's package manager will remove it, and may ask for your password. Your documents and settings stay.	سيزيله مدير حزم النظام، وقد يطلب كلمة المرور. وستبقى مستنداتك وإعداداتك.
+	by {name}	بواسطة {name}
+	installed	مثبّت
+	just now	الآن
+	latest {version}	الأحدث {version}
+	link	رابط
+	yesterday	أمس
+	{a} and {b}	{a} و{b}
+	{count} updates are available	تتوفر {count} تحديثات
+	{done} downloaded	تم تنزيل {done}
+	{done} of {total}	{done} من {total}
+	{done} of {total} downloaded	تم تنزيل {done} من {total}
+	{installed} installed · latest {latest}	{installed} مثبّت · الأحدث {latest}
+	{latest} is out, but ArtCraft Launcher can't install it over this copy.	صدر {latest}، لكن ArtCraft Launcher لا يستطيع تثبيته فوق هذه النسخة.
+	{month} {day}, {year}	{day} {month} {year}
+	{name} details	تفاصيل {name}
+	{name} icon	أيقونة {name}
+	{name} launch options	خيارات تشغيل {name}
+	{name} wasn't opened: a quote in its launch options isn't closed.	لم يُفتح {name}: هناك علامة اقتباس غير مغلقة في خيارات تشغيله.
+	{name} {version}	{name} {version}
+	{name} {v} is available	يتوفر {name} {v}
+	{path} already exists. Installing {name} will overwrite it.	{path} موجود بالفعل. سيؤدي تثبيت {name} إلى استبداله.
+	{version} installed → {latest} released	{version} مثبّت ← {latest} صادر
+	⊞  Grid	⊞  شبكة
+	☰  Table	☰  جدول
+	🔍  Search apps	🔍  البحث في التطبيقات
+@id	app.download	تنزيل
+@id	app.github	فتح على GitHub
+@id	app.install	تثبيت
+@id	app.notes	ملاحظات الإصدار
+@id	app.open	فتح
+@id	app.reinstall	إعادة التثبيت
+@id	app.releases	جميع الإصدارات
+@id	app.reveal	إظهار في الملفات
+@id	app.uninstall	إلغاء التثبيت
+@id	app.update	تحديث
+@id	app.website	الموقع الإلكتروني
+@id	appearance.theme	المظهر
+@id	filter.all	الكل
+@id	filter.installed	المثبتة
+@id	filter.notinstalled	غير المثبتة
+@id	filter.updates	التحديثات
+@id	help.discord	Discord
+@id	help.github	GitHub
+@id	help.website	الموقع الإلكتروني
+@id	launcher.dismiss	تجاهل
+@id	launcher.download	تنزيل
+@id	launcher.notes	ملاحظات الإصدار
+@id	launcher.update	التحديث وإعادة التشغيل
+@id	linux.preferred_kind	صيغة الحزمة المفضلة على Linux
+@id	settings.open	الإعدادات
+@id	settings.quit	إنهاء ArtCraft Launcher
+@id	sort.inspired	مستوحى من
+@id	sort.installed	المثبتة أولًا
+@id	sort.latest	الأحدث
+@id	sort.name	الاسم
+@id	sort.released	تاريخ الإصدار
+@id	sort.status	الحالة
+@id	sort.suite	ترتيب المجموعة
+@id	tray.close_to_tray	إبقاؤه قيد التشغيل في شريط النظام عند إغلاق النافذة
+@id	tray.login_item	تشغيل ArtCraft Launcher عند تسجيل الدخول
+@id	tray.show_on_current_desktop	إظهار النافذة على سطح المكتب الحالي
+@id	update.check	التحقق من التحديثات
+@id	update.check_auto	التحقق من التحديثات تلقائيًا
+@id	update.notify	إعلامي عند توفر تحديث لتطبيق مثبت
+@id	update.prereleases	تضمين الإصدارات التجريبية (beta وrelease candidate)
+@id	view.grid	شبكة
+@id	view.table	جدول
+@msg	Download cancelled	تم إلغاء التنزيل
+@msg	couldn't move {path} to Trash ({reason}). Remove it in Finder instead.	تعذر نقل {path} إلى سلة المهملات ({reason}). أزِله من Finder بدلًا من ذلك.
+@msg	couldn't use install folder {path}: {reason}	تعذر استخدام مجلد التثبيت {path}: {reason}
+@msg	custom install folders aren't supported on this system	مجلدات التثبيت المخصصة غير مدعومة على هذا النظام
+@msg	this release has no AppImage for a custom install folder	لا يتضمن هذا الإصدار ملف AppImage لمجلد تثبيت مخصص
+@msg	{name} installed: {version}	تم تثبيت {name}: {version}
+@msg	{name} installed: {version} (this release publishes no checksum, so only its size was checked)	تم تثبيت {name}: {version} (لا ينشر هذا الإصدار مجموعًا اختباريًا، لذا تم التحقق من حجمه فقط)
+@msg	{name} is running. Quit it, then try again.	{name} قيد التشغيل. أنهِهِ ثم حاول مجددًا.
+@msg	{name} updated to {version}	تم تحديث {name} إلى {version}
+@msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	تم تحديث {name} إلى {version} (لا ينشر هذا الإصدار مجموعًا اختباريًا، لذا تم التحقق من حجمه فقط)
+@msg	{name} was installed from the AUR ({pkg}). Update it with your AUR helper (for example: yay -S {pkg})	ثُبّت {name} من AUR ({pkg}). حدّثه عبر أداة AUR المساعدة (مثل: yay -S {pkg})
+@msg	{name} was installed from the AUR ({pkg}). Update it with {cmd}	ثُبّت {name} من AUR ({pkg}). حدّثه عبر {cmd}
+@msg	{name} was installed from the {repo} repository or the AUR ({pkg}). Update it with your AUR helper (for example: yay -S {pkg}) or sudo pacman -Syu	ثُبّت {name} من مستودع {repo} أو من AUR ({pkg}). حدّثه عبر أداة AUR المساعدة (مثل: yay -S {pkg}) أو sudo pacman -Syu
+@msg	{name} was installed from the {repo} repository or the AUR ({pkg}). Update it with {cmd} or sudo pacman -Syu	ثُبّت {name} من مستودع {repo} أو من AUR ({pkg}). حدّثه عبر {cmd} أو sudo pacman -Syu
+@msg	{name} was removed	تمت إزالة {name}
+@msg	{path} already exists and wasn't installed by ArtCraft Launcher	{path} موجود بالفعل ولم يُثبّته ArtCraft Launcher
+@plural	ArtCraft Launcher · {n} update available|ArtCraft Launcher · {n} updates available	ArtCraft Launcher · {n} تحديث|ArtCraft Launcher · تحديث واحد ({n})|ArtCraft Launcher · تحديثان ({n})|ArtCraft Launcher · تتوفر {n} تحديثات|ArtCraft Launcher · يتوفر {n} تحديثًا|ArtCraft Launcher · يتوفر {n} تحديث
+@plural	{n} app|{n} apps	{n} تطبيق|تطبيق واحد ({n})|تطبيقان ({n})|{n} تطبيقات|{n} تطبيقًا|{n} تطبيق
+@plural	{n} day ago|{n} days ago	منذ {n} يوم|منذ يوم واحد ({n})|منذ يومين ({n})|منذ {n} أيام|منذ {n} يومًا|منذ {n} يوم
+@plural	{n} h ago|{n} h ago	منذ {n} س|منذ ساعة واحدة ({n})|منذ ساعتين ({n})|منذ {n} ساعات|منذ {n} ساعة|منذ {n} ساعة
+@plural	{n} min ago|{n} min ago	منذ {n} د|منذ دقيقة واحدة ({n})|منذ دقيقتين ({n})|منذ {n} دقائق|منذ {n} دقيقة|منذ {n} دقيقة
+cadcraft	Computer-aided design and drafting	التصميم والرسم بمساعدة الحاسوب
+craft-anything	Find out how any software works, then craft your own	اكتشف كيف يعمل أي برنامج، ثم اصنع نسختك الخاصة
+column	App	التطبيق
+column	Author	المطور
+column	Installed	مثبّت
+column	Latest	الأحدث
+column	Released	تاريخ الإصدار
+column	Version	الإصدار
+deckcraft	Presentations and slide shows	العروض التقديمية والشرائح
+designcraft	Page layout and publishing	تخطيط الصفحات والنشر
+effectcraft	Motion graphics and visual effects	الرسوم المتحركة والمؤثرات البصرية
+figcraft	Interface design and prototyping	تصميم الواجهات والنماذج الأولية
+filmcraft	Video editing, color and sound	تحرير الفيديو والألوان والصوت
+filter	Installed	المثبتة
+gridcraft	Spreadsheets and data	جداول البيانات
+lightcraft	Photo library and raw development	مكتبة الصور ومعالجة ملفات RAW
+materialcraft	Build materials with node graphs.	بناء الخامات باستخدام الرسوم البيانية للعقد.
+materialcraft	Combine noises, patterns and filters.	دمج الضوضاء والأنماط والمرشحات.
+materialcraft	Create tileable PBR materials and export texture maps.	إنشاء خامات PBR قابلة للتكرار وتصدير خرائط الخامات.
+materialcraft	Live previews	معاينات فورية
+materialcraft	Node graphs	مخططات العقد
+materialcraft	Preview materials in 2D and on 3D models.	معاينة الخامات ثنائيًا وعلى النماذج ثلاثية الأبعاد.
+materialcraft	Procedural material design	تصميم خامات إجرائي
+month	Apr	أبريل
+month	Aug	أغسطس
+month	Dec	ديسمبر
+month	Feb	فبراير
+month	Jan	يناير
+month	Jul	يوليو
+month	Jun	يونيو
+month	Mar	مارس
+month	May	مايو
+month	Nov	نوفمبر
+month	Oct	أكتوبر
+month	Sep	سبتمبر
+pdfcraft	Reading, organizing and protecting PDFs	قراءة ملفات PDF وتنظيمها وحمايتها
+photocraft	Image editing	تحرير الصور
+solidcraft	Parametric 3D CAD	تصميم CAD ثلاثي الأبعاد بارامتري
+soundcraft	Recording, editing and mixing audio	تسجيل الصوت وتحريره ومزجه
+texturecraft	3D texture painting	رسم الخامات ثلاثية الأبعاد
+texturecraft	Bake mesh maps and use smart materials.	توليد خرائط الشبكة واستخدام الخامات الذكية.
+texturecraft	Materials	الخامات
+texturecraft	Mesh maps	خرائط الشبكة
+texturecraft	Paint materials on 3D models and export textures.	رسم الخامات على النماذج ثلاثية الأبعاد وتصديرها.
+texturecraft	Paint textures on 3D models.	رسم الخامات على النماذج ثلاثية الأبعاد.
+vectorcraft	Vector illustration	الرسوم المتجهة
+wordcraft	Writing and document design	الكتابة وتصميم المستندات

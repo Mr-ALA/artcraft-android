@@ -653,7 +653,17 @@ final class Updater {
         if (current == null) {
             throw new IOException("unknown installed version");
         }
-        JSONArray releases = new JSONArray(new String(get(LAUNCHER_API), StandardCharsets.UTF_8));
+        JSONArray releases;
+        try {
+            releases = new JSONArray(new String(get(LAUNCHER_API), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            String msg = e.getMessage();
+            if (msg != null && (msg.contains("403") || msg.contains("429"))) {
+                ALogger.w(TAG, "GitHub API rate-limited (" + msg + "); falling back to web release pages");
+                return newestLauncherFromPages(current);
+            }
+            throw e;
+        }
         Release best = null;
         for (int i = 0; i < releases.length(); i++) {
             JSONObject rel = releases.getJSONObject(i);
@@ -697,12 +707,103 @@ final class Updater {
         return best;
     }
 
+    /**
+     * Quota-free fallback when {@code api.github.com} returns HTTP 403/429: follows the
+     * {@code releases/latest} redirect, reads {@code expanded_assets/<tag>}, and optionally pulls
+     * version/notes/SHA-256 metadata from {@code releases.atom}.
+     */
+    private Release newestLauncherFromPages(int[] current) throws IOException {
+        String latestUrl = "https://github.com/" + LAUNCHER_REPO + "/releases/latest";
+        HttpURLConnection conn = (HttpURLConnection) new URL(latestUrl).openConnection();
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(30000);
+        conn.setRequestProperty("User-Agent", "ArtCraft-Launcher/" + currentName());
+        conn.setRequestProperty("Accept", "text/html");
+        conn.setInstanceFollowRedirects(false);
+        int code = conn.getResponseCode();
+        String location = conn.getHeaderField("Location");
+        conn.disconnect();
+        if (location == null || (code != 301 && code != 302 && code != 303 && code != 307 && code != 308)) {
+            throw new IOException("GitHub releases/latest redirect failed (" + code + ")");
+        }
+        Matcher tm = Pattern.compile("/releases/tag/([^/?#]+)").matcher(location);
+        if (!tm.find()) {
+            return null;
+        }
+        String tag = tm.group(1);
+        String expandedUrl = "https://github.com/" + LAUNCHER_REPO + "/releases/expanded_assets/" + tag;
+        String html = new String(get(expandedUrl), StandardCharsets.UTF_8);
+        Matcher am = Pattern.compile(
+                "href=\"/" + Pattern.quote(LAUNCHER_REPO) + "/releases/download/" + Pattern.quote(tag) + "/([^\"]*launcher[^\"]*\\.apk)\"",
+                Pattern.CASE_INSENSITIVE
+        ).matcher(html);
+        if (!am.find()) {
+            return null;
+        }
+        String apkName = am.group(1);
+        String title = tag;
+        String notes = "";
+        int[] v = parse(LAUNCHER_TAG_VERSION, tag);
+        try {
+            String atomUrl = "https://github.com/" + LAUNCHER_REPO + "/releases.atom";
+            String atom = new String(get(atomUrl), StandardCharsets.UTF_8);
+            Matcher em = Pattern.compile("(?s)<entry>.*?</entry>").matcher(atom);
+            while (em.find()) {
+                String entry = em.group();
+                if (!entry.contains("/releases/tag/" + tag + "\"") && !entry.contains("/releases/tag/" + tag + "<")) {
+                    continue;
+                }
+                Matcher titleM = Pattern.compile("(?s)<title[^>]*>(.*?)</title>").matcher(entry);
+                if (titleM.find()) {
+                    title = unescapeHtml(titleM.group(1).trim());
+                }
+                Matcher contentM = Pattern.compile("(?s)<content[^>]*>(.*?)</content>").matcher(entry);
+                if (contentM.find()) {
+                    notes = unescapeHtml(contentM.group(1)).replaceAll("<[^>]+>", " ").trim();
+                }
+                break;
+            }
+        } catch (IOException ignored) {
+            // Atom feed is best-effort for body version / notes / checksum.
+        }
+        if (v == null || (v[0] == 0 && v[1] <= 7)) {
+            int[] fromBody = parse(LAUNCHER_BODY_VERSION, title + "\n" + notes);
+            if (fromBody != null) {
+                v = fromBody;
+            }
+        }
+        if (v == null || compare(v, current) <= 0) {
+            return null;
+        }
+        Release r = new Release();
+        r.tag = tag;
+        r.title = title;
+        r.notes = notes;
+        r.apkUrl = "https://github.com/" + LAUNCHER_REPO + "/releases/download/" + tag + "/" + apkName;
+        r.apkSize = -1;
+        r.version = v;
+        Matcher hm = Pattern.compile("(?i)([a-f0-9]{64})\\s+" + Pattern.quote(apkName)).matcher(notes);
+        if (hm.find()) {
+            r.expectedSha256 = hm.group(1);
+        }
+        return r;
+    }
+
+    private static String unescapeHtml(String s) {
+        return s.replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&quot;", "\"")
+                .replace("&#39;", "'")
+                .replace("&apos;", "'")
+                .replace("&amp;", "&");
+    }
+
     private HttpURLConnection open(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
         c.setRequestProperty("User-Agent", "ArtCraft-Launcher/" + currentName());
-        c.setRequestProperty("Accept", url.startsWith("https://api.github.com/") ? "application/vnd.github+json" : "application/octet-stream");
+        c.setRequestProperty("Accept", url.startsWith("https://api.github.com/") ? "application/vnd.github+json" : (url.endsWith(".apk") ? "application/octet-stream" : "*/*"));
         c.setInstanceFollowRedirects(true);
         int code = c.getResponseCode();
         if (code != 200) {

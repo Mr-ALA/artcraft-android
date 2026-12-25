@@ -11,7 +11,7 @@ crate-type = ["cdylib"]
 vectorcraft-engine = { path = "../../crates/engine" }
 vectorcraft-mcp = { path = "../../crates/mcp" }
 vectorcraft-ui-egui = { path = "../../crates/ui-egui" }
-craft = { workspace = true }
+craft = { workspace = true, features = ["ui"] }
 eframe = { workspace = true, features = ["wgpu", "persistence"] }
 egui = { workspace = true }
 egui-winit = { workspace = true }

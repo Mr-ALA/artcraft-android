@@ -1101,10 +1101,12 @@ impl LauncherUi {
         }
         ctx.request_repaint_after(Duration::from_millis(250));
         let t = Tokens::get(ctx);
-        let anchor = egui::vec2(-20.0, -(crate::views::FOOTER_H + 12.0));
+        let rtl = crate::i18n::current().is_rtl();
+        let (align, anchor_x) = if rtl { (egui::Align2::LEFT_BOTTOM, 20.0) } else { (egui::Align2::RIGHT_BOTTOM, -20.0) };
+        let anchor = egui::vec2(anchor_x, -(crate::views::FOOTER_H + 12.0));
         egui::Area::new(egui::Id::unique("toasts"))
             .role(egui::Role::Alert)
-            .anchor(egui::Align2::RIGHT_BOTTOM, anchor)
+            .anchor(align, anchor)
             .order(egui::Order::Foreground)
             .show(ctx, |ui| {
                 ui.set_max_width(380.0);
