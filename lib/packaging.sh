@@ -48,13 +48,78 @@ embed_craft_assets() {
         export CRAFT_I18N_DIR="$craft_i18n_dir"
         echo "  -> embedding the craft-i18n catalogs"
     fi
+    # Wrap Arabic catalog values in Unicode RLI..PDI (U+2067..U+2069) so Arabic sentences,
+    # punctuation, and mixed Arabic+English runs render with RTL paragraph direction inside
+    # the familiar LTR UI layout (storytold/egui epaint keeps zero-width BiDi controls).
+    if [[ -d "$craft_i18n_dir/locales/ar" ]]; then
+        python3 - "$craft_i18n_dir/locales/ar" <<'PY'
+import pathlib, re, sys
+
+RLI, PDI = "\u2067", "\u2069"
+AR_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]")
+
+def isolate_value(val: str) -> str:
+    if not AR_RE.search(val):
+        return val
+    # Handle escaped \n inside TSV values so each paragraph gets its own RTL isolate.
+    parts = val.split("\\n")
+    out = []
+    for part in parts:
+        if AR_RE.search(part) and not (part.startswith(RLI) and part.endswith(PDI)):
+            out.append(f"{RLI}{part}{PDI}")
+        else:
+            out.append(part)
+    return "\\n".join(out)
+
+ar_dir = pathlib.Path(sys.argv[1])
+touched = 0
+for tsv in sorted(ar_dir.glob("*.tsv")):
+    lines = tsv.read_text(encoding="utf-8").splitlines()
+    new_lines = []
+    changed = False
+    for line in lines:
+        if not line or line.startswith("#"):
+            new_lines.append(line)
+            continue
+        parts = line.split("\t")
+        if len(parts) < 3:
+            new_lines.append(line)
+            continue
+        ctx, key, val = parts[0], parts[1], "\t".join(parts[2:])
+        wrapped = isolate_value(val)
+        if wrapped != val:
+            changed = True
+            new_lines.append(f"{ctx}\t{key}\t{wrapped}")
+        else:
+            new_lines.append(line)
+    if changed:
+        tsv.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
+        touched += 1
+print(f"  -> applied RTL text isolates (RLI..PDI) to {touched} Arabic catalog file(s)")
+PY
+    fi
     if [[ ( "$APP" == "filmcraft" || "$APP" == "effectcraft" ) && -d "$ROOT/$SRC/crates/ui-egui/src/i18n" ]]; then
         local ar_out="$ROOT/$SRC/crates/ui-egui/src/i18n/ar.tsv"
         python3 - "$ar_out" "$APP" \
             "$craft_i18n_dir/locales/ar/common.tsv" \
             "$craft_i18n_dir/locales/ar/${APP}.tsv" \
             "$ROOT/data/i18n/${APP}-ar-extra.tsv" <<'PY'
-import pathlib, sys
+import pathlib, re, sys
+
+RLI, PDI = "\u2067", "\u2069"
+AR_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]")
+
+def isolate_value(val: str) -> str:
+    if not AR_RE.search(val):
+        return val
+    parts = val.split("\\n")
+    out = []
+    for part in parts:
+        if AR_RE.search(part) and not (part.startswith(RLI) and part.endswith(PDI)):
+            out.append(f"{RLI}{part}{PDI}")
+        else:
+            out.append(part)
+    return "\\n".join(out)
 
 out_path = pathlib.Path(sys.argv[1])
 app_name = sys.argv[2]
@@ -73,7 +138,7 @@ for src in sources:
             continue
         ctx, key, val = parts[0], parts[1], "\t".join(parts[2:])
         if key:
-            entries[(ctx, key)] = val
+            entries[(ctx, key)] = isolate_value(val)
 
 lines = [
     f"# Merged Arabic (ar) catalog for {app_name}.",
