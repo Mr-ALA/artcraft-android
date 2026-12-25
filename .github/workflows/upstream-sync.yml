@@ -217,7 +217,7 @@ jobs:
           SOURCE_VERSION: ${{ github.event.inputs.source_version || 'stable' }}
         run: |
           if [ "${{ matrix.app }}" = "filmcraft" ]; then
-            RELEASE_BUILD=1 bash ./build.sh -${{ matrix.app }} -main
+            RELEASE_BUILD=2 bash ./build.sh -${{ matrix.app }} -main
           elif [ "$SOURCE_VERSION" = "main" ]; then
             bash ./build.sh -${{ matrix.app }} -main
           else

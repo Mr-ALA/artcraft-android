@@ -1935,6 +1935,13 @@ elif app == "filmcraft":
         '    ("app.language.arabic", "ar"),\n',
     ):
         fixed.append("crates/ui-egui/src/menus.rs (LANGUAGE_IDS ar)")
+    if fix(
+        "crates/engine/src/settings/schema.rs",
+        '                    ("tr", "Türkçe"),\n',
+        '                    ("tr", "Türkçe"),\n'
+        '                    ("ar", "العربية"),\n',
+    ):
+        fixed.append("crates/engine/src/settings/schema.rs (interfaceLanguage ar)")
 
     # 0. Allow unsafe code in workspace for hardware surface interop.
     if fix(

@@ -49,12 +49,40 @@ embed_craft_assets() {
         echo "  -> embedding the craft-i18n catalogs"
     fi
     if [[ "$APP" == "filmcraft" && -d "$ROOT/$SRC/crates/ui-egui/src/i18n" ]]; then
-        if [[ -f "$craft_i18n_dir/locales/ar/filmcraft.tsv" ]]; then
-            cp -f "$craft_i18n_dir/locales/ar/filmcraft.tsv" "$ROOT/$SRC/crates/ui-egui/src/i18n/ar.tsv"
-            echo "  -> copied Arabic UI catalog (craft-i18n/locales/ar/filmcraft.tsv -> crates/ui-egui/src/i18n/ar.tsv)"
-        elif [[ ! -f "$ROOT/$SRC/crates/ui-egui/src/i18n/ar.tsv" ]]; then
-            printf '# Arabic (ar) catalog placeholder\n' > "$ROOT/$SRC/crates/ui-egui/src/i18n/ar.tsv"
-        fi
+        local ar_out="$ROOT/$SRC/crates/ui-egui/src/i18n/ar.tsv"
+        python3 - "$ar_out" \
+            "$craft_i18n_dir/locales/ar/common.tsv" \
+            "$craft_i18n_dir/locales/ar/filmcraft.tsv" \
+            "$ROOT/data/i18n/filmcraft-ar-extra.tsv" <<'PY'
+import pathlib, sys
+
+out_path = pathlib.Path(sys.argv[1])
+sources = [pathlib.Path(p) for p in sys.argv[2:]]
+entries = {}
+loaded = []
+for src in sources:
+    if not src.is_file():
+        continue
+    loaded.append(src.name)
+    for line in src.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) < 3:
+            continue
+        ctx, key, val = parts[0], parts[1], "\t".join(parts[2:])
+        if key:
+            entries[(ctx, key)] = val
+
+lines = [
+    "# Merged Arabic (ar) catalog for FilmCraft (common.tsv + filmcraft.tsv + filmcraft-ar-extra.tsv).",
+    "# Sources: " + (", ".join(loaded) if loaded else "none"),
+]
+for (ctx, key), val in sorted(entries.items(), key=lambda kv: (kv[0][0], kv[0][1])):
+    lines.append(f"{ctx}\t{key}\t{val}")
+out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print(f"  -> built merged Arabic UI catalog ({len(entries)} entries from {', '.join(loaded) or 'none'}) -> {out_path}")
+PY
     fi
 
     # PdfCraft OCR models

@@ -1,0 +1,45 @@
+# Extra Arabic (ar) UI strings for FilmCraft merged on top of craft-i18n common.tsv + filmcraft.tsv.
+# Format: context <TAB> English source text <TAB> Arabic translation
+	Source	المصدر
+	Metadata	البيانات الوصفية
+	Graphics	الرسومات
+	Libraries	المكتبات
+	Media Browser	متصفح الوسائط
+	This bin is empty	هذا المجلد فارغ
+	{n} items	{n} عناصر
+	0 items	0 عناصر
+	1 item	عنصر واحد
+	EDITING	التحرير
+	COLOR	الألوان
+	EFFECTS	التأثيرات
+	AUDIO	الصوت
+	GRAPHICS	الرسومات
+	CAPTIONS	الترجمات
+	ASSEMBLY	التجميع
+	LEARNING	التعلّم
+	All Panels	جميع اللوحات
+	Open Demo Project	فتح المشروع التجريبي
+	Drop media here to create a sequence	قم بإسقاط الوسائط هنا لإنشاء التسلسل
+	Select a clip to see its properties	حدد مقطعًا لرؤية خصائصه
+	Audio Clip Mixer	مازج مقاطع الصوت
+	Effect Controls	عناصر التحكم بالتأثيرات
+	Essential Graphics	الرسومات الأساسية
+	Audio Meters	مقاييس الصوت
+	File	ملف
+	Edit	تحرير
+	Clip	مقطع
+	Sequence	تسلسل
+	Markers	العلامات
+	View	عرض
+	Window	نافذة
+	Help	مساعدة
+	Import	استيراد
+	Export	تصدير
+	Search	بحث
+	Text	نص
+	Info	معلومات
+	Effects	التأثيرات
+	Project	المشروع
+	Program	البرنامج
+	Timeline	الجدول الزمني
+	Properties	الخصائص
