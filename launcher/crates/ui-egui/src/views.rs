@@ -100,6 +100,10 @@ struct UpdateLabels {
     tip: Option<&'static str>,
 }
 
+fn ltr_isolate(s: &str) -> String {
+    format!("\u{2066}{s}\u{2069}")
+}
+
 impl UpdateLabels {
     /// The labels when `primary` installs an update or retries one; `None` otherwise.
     fn of(primary: Primary) -> Option<Self> {
@@ -107,7 +111,7 @@ impl UpdateLabels {
             Primary::Retry(label, shorter) => {
                 Some(Self { label, shorter, tip: Some(tl!("The download is still here. It's checked again, then installed.")) })
             }
-            Primary::Update(v) => Some(Self { label: fmt(tl!("Update to {v}"), &[("v", &v)]), shorter: vec![tl!("Update")], tip: None }),
+            Primary::Update(_) => Some(Self { label: tl!("Update").into(), shorter: vec![], tip: None }),
             _ => None,
         }
     }
@@ -118,8 +122,10 @@ impl UpdateLabels {
 /// update.
 fn open_labels(entry: &AppEntry, status: &AppStatus) -> Option<(String, String)> {
     let (installed, latest) = (*status == AppStatus::UpdateAvailable).then(|| entry.installed_label().zip(entry.latest_label())).flatten()?;
-    let open = fmt(tl!("Open {version}"), &[("version", &installed)]);
-    let about = fmt(tl!("Open {installed} without updating. {latest} stays available."), &[("installed", &installed), ("latest", &latest)]);
+    let installed_ltr = ltr_isolate(&installed);
+    let latest_ltr = ltr_isolate(&latest);
+    let open = fmt(tl!("Open {version}"), &[("version", &installed_ltr)]);
+    let about = fmt(tl!("Open {installed} without updating. {latest} stays available."), &[("installed", &installed_ltr), ("latest", &latest_ltr)]);
     Some((open, about))
 }
 
@@ -133,7 +139,7 @@ fn update_split<'a>(ui: &Ui, place: Place, main_w: f32, open: &'a str, update: &
 /// Why a newer release noted beside an installed copy isn't offered as an update: `newer` from
 /// [`LauncherUi::out_of_reach`].
 fn out_of_reach_tip(newer: Option<String>) -> Option<String> {
-    Some(fmt(tl!("{latest} is out, but ArtCraft Launcher can't install it over this copy."), &[("latest", &newer?)]))
+    Some(fmt(tl!("{latest} is out, but ArtCraft Launcher can't install it over this copy."), &[("latest", &ltr_isolate(&newer?))]))
 }
 
 /// The width of the main button: what's left of `width` beside the square `⋯` menu.
@@ -259,7 +265,7 @@ impl LauncherUi {
                     widgets::tag(ui, tl!("Update"), t.accent, Color32::WHITE);
                     ui.add_space(4.0);
                     ui.label(
-                        RichText::new(fmt(tl!("ArtCraft Launcher {version} is available."), &[("version", &r.version_label())]))
+                        RichText::new(fmt(tl!("ArtCraft Launcher {version} is available."), &[("version", &ltr_isolate(&r.version_label()))]))
                             .family(theme::medium())
                             .color(t.ink_strong),
                     );
@@ -1263,7 +1269,7 @@ impl LauncherUi {
         match status {
             AppStatus::Available if entry.ready => Primary::Retry(tl!("Retry install").into(), vec![tl!("Install")]),
             AppStatus::UpdateAvailable if entry.ready => Primary::Retry(
-                fmt(tl!("Retry update to {version}"), &[("version", &entry.latest_label().unwrap_or_default())]),
+                fmt(tl!("Retry update to {version}"), &[("version", &ltr_isolate(&entry.latest_label().unwrap_or_default()))]),
                 vec![tl!("Retry update"), tl!("Update")],
             ),
             AppStatus::Available => Primary::Install,
@@ -1479,7 +1485,7 @@ impl LauncherUi {
                 }
             }
             Primary::SelectedVersion { tag, checked } => {
-                let label = fmt(tl!("Install version {version}"), &[("version", &tag)]);
+                let label = fmt(tl!("Install version {version}"), &[("version", &ltr_isolate(&tag))]);
                 let resp = ui.add_enabled_ui(checked, |ui| widgets::button(ui, &label, Kind::Primary, main_w)).inner;
                 let resp = match self.version_refusal(entry, &tag) {
                     Some(why) => resp.on_disabled_hover_text(why),
