@@ -630,6 +630,18 @@ pub(super) fn owns(_state: &mut State, _owner: &[u8]) -> Option<bool> {
             except Exception as error:
                 print(f"  -> best-effort step skipped: {error}")
 
+        # 1a. Apply Android surface-loss recovery (recreate_surface) to pinned storytold/egui
+        #     checkouts as well as vendored egui-wgpu, so locking the screen or pausing the
+        #     Activity drops the lost surface instead of aborting with ERROR_NATIVE_WINDOW_IN_USE_KHR.
+        for wgpu_dir in base.glob("egui-*/**/crates/egui-wgpu"):
+            try:
+                winit_rs = wgpu_dir / "src" / "winit.rs"
+                if winit_rs.is_file():
+                    winit_rs.chmod(stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+                    patch_egui_wgpu_surface(wgpu_dir)
+            except Exception as error:
+                print(f"  -> best-effort step skipped: {error}")
+
         # 1b. Surface Android hardware-button & gesture shortcuts inside the shared Keyboard
         #     Shortcuts dialog across all craft-libs apps.
         for view_rs in base.glob("craft-libs-*/**/crates/menu/src/shortcuts/view.rs"):
