@@ -212,8 +212,9 @@ build_native_library() {
     # For apps using path dependencies from workspace root
     local ndk_jobs=""
     if [[ "$APP" == "solidcraft" ]]; then
-        export CARGO_BUILD_JOBS=2
-        ndk_jobs="-j 2"
+        export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-1}"
+        export CARGO_BUILD_PIPELINING=false
+        ndk_jobs="-j ${CARGO_BUILD_JOBS}"
     else
         export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"
         ndk_jobs="-j ${CARGO_BUILD_JOBS}"

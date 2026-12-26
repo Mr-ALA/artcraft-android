@@ -228,11 +228,17 @@ jobs:
           RELEASE_BUILD_INPUT: ${{ github.event.inputs.release_build || '' }}
         run: |
           if [ "${{ matrix.app }}" = "solidcraft" ]; then
-            export CARGO_BUILD_JOBS="2"
+            export CARGO_BUILD_JOBS="1"
+            export CARGO_BUILD_PIPELINING="false"
             export CARGO_PROFILE_RELEASE_CODEGEN_UNITS="4"
-            if [ ! -f /swapfile ]; then
-              sudo fallocate -l 8G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile || true
+            SWAP_DIR="/mnt"
+            [ -d /mnt ] && [ "$(df -BG --output=avail /mnt | tail -1 | tr -dc '0-9')" -ge 20 ] || SWAP_DIR=""
+            if [ -n "$SWAP_DIR" ] && [ ! -f "$SWAP_DIR/swapfile" ]; then
+              sudo fallocate -l 16G "$SWAP_DIR/swapfile" && sudo chmod 600 "$SWAP_DIR/swapfile" && sudo mkswap "$SWAP_DIR/swapfile" && sudo swapon "$SWAP_DIR/swapfile" || true
             fi
+            df -h / /mnt 2>/dev/null || df -h /
+            free -h
+            swapon --show || true
           fi
           RB="$RELEASE_BUILD_INPUT"
           if [ -z "$RB" ] && [ "${{ matrix.app }}" = "filmcraft" ]; then
