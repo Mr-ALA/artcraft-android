@@ -3813,6 +3813,13 @@ elif app == "figcraft":
         fixed.append("crates/ui-egui/src/panels/list_drag.rs (touch drop)")
 
 elif app == "solidcraft":
+    # Avoid 90+ min thin-LTO + line-tables link timeouts on 4-vCPU Android CI runners.
+    if fix(
+        "Cargo.toml",
+        '[profile.release]\nopt-level = 3\nlto = "thin"\ncodegen-units = 16\n# Line tables only: crash reports name file:line in their backtraces (no runtime cost; a larger\n# binary). See docs/crash-reports.md.\ndebug = "line-tables-only"\n',
+        '[profile.release]\nopt-level = 2\nlto = false\ncodegen-units = 16\ndebug = false\n',
+    ):
+        fixed.append("Cargo.toml (disable thin-LTO and debug line-tables for Android CI timeout)")
     # Bypass wasmtime JIT runtime on Android (prevents multi-gigabyte memory consumption and OOM crashes)
     if fix(
         "crates/craft-plugin-wasm/Cargo.toml",
