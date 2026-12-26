@@ -3817,7 +3817,7 @@ elif app == "solidcraft":
     if fix(
         "Cargo.toml",
         '[profile.release]\nopt-level = 3\nlto = "thin"\ncodegen-units = 16\n# Line tables only: crash reports name file:line in their backtraces (no runtime cost; a larger\n# binary). See docs/crash-reports.md.\ndebug = "line-tables-only"\n',
-        '[profile.release]\nopt-level = 1\nlto = false\ncodegen-units = 16\ndebug = false\n',
+        '[profile.release]\nopt-level = 1\nlto = false\ncodegen-units = 4\ndebug = false\nstrip = "symbols"\n',
     ):
         fixed.append("Cargo.toml (disable thin-LTO and debug line-tables for Android CI timeout)")
     # Bypass wasmtime JIT runtime on Android (prevents multi-gigabyte memory consumption and OOM crashes)

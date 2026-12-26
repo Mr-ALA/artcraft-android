@@ -227,6 +227,13 @@ jobs:
           SOURCE_VERSION: ${{ github.event.inputs.source_version || 'stable' }}
           RELEASE_BUILD_INPUT: ${{ github.event.inputs.release_build || '' }}
         run: |
+          if [ "${{ matrix.app }}" = "solidcraft" ]; then
+            export CARGO_BUILD_JOBS="2"
+            export CARGO_PROFILE_RELEASE_CODEGEN_UNITS="4"
+            if [ ! -f /swapfile ]; then
+              sudo fallocate -l 8G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile || true
+            fi
+          fi
           RB="$RELEASE_BUILD_INPUT"
           if [ -z "$RB" ] && [ "${{ matrix.app }}" = "filmcraft" ]; then
             RB="4"
