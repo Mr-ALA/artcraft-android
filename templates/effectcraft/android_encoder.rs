@@ -373,6 +373,37 @@ fn annex_b_to_hvcc(annex_b: &[u8], out: &mut Vec<u8>) -> std::result::Result<(),
     Ok(())
 }
 
+fn capture_hevc_csd(slice: &[u8], vps: &mut Option<Vec<u8>>, sps: &mut Option<Vec<u8>>, pps: &mut Option<Vec<u8>>) {
+    let mut i = 0;
+    while i < slice.len() {
+        let start = if slice[i..].starts_with(&[0, 0, 0, 1]) {
+            i + 4
+        } else if slice[i..].starts_with(&[0, 0, 1]) {
+            i + 3
+        } else {
+            i += 1;
+            continue;
+        };
+        let mut next = slice.len();
+        let mut j = start;
+        while j + 3 <= slice.len() {
+            if slice[j..].starts_with(&[0, 0, 0, 1]) || slice[j..].starts_with(&[0, 0, 1]) {
+                next = j;
+                break;
+            }
+            j += 1;
+        }
+        let nal = &slice[start..next];
+        match hevc_nal_type(nal) {
+            Some(32) if vps.is_none() => *vps = Some(nal.to_vec()),
+            Some(33) if sps.is_none() => *sps = Some(nal.to_vec()),
+            Some(34) if pps.is_none() => *pps = Some(nal.to_vec()),
+            _ => {}
+        }
+        i = next;
+    }
+}
+
 /// Android `AMediaCodec` hardware H.265 / HEVC video encoder for EffectCraft.
 pub struct AndroidHevc {
     codec: MediaCodec,
@@ -439,37 +470,6 @@ impl AndroidHevc {
         Ok(enc)
     }
 
-    fn capture_csd(&mut self, slice: &[u8]) {
-        let mut i = 0;
-        while i < slice.len() {
-            let start = if slice[i..].starts_with(&[0, 0, 0, 1]) {
-                i + 4
-            } else if slice[i..].starts_with(&[0, 0, 1]) {
-                i + 3
-            } else {
-                i += 1;
-                continue;
-            };
-            let mut next = slice.len();
-            let mut j = start;
-            while j + 3 <= slice.len() {
-                if slice[j..].starts_with(&[0, 0, 0, 1]) || slice[j..].starts_with(&[0, 0, 1]) {
-                    next = j;
-                    break;
-                }
-                j += 1;
-            }
-            let nal = &slice[start..next];
-            match hevc_nal_type(nal) {
-                Some(32) if self.vps.is_none() => self.vps = Some(nal.to_vec()),
-                Some(33) if self.sps.is_none() => self.sps = Some(nal.to_vec()),
-                Some(34) if self.pps.is_none() => self.pps = Some(nal.to_vec()),
-                _ => {}
-            }
-            i = next;
-        }
-    }
-
     fn update_format(&mut self, fmt: &MediaFormat) {
         if let Some(s) = fmt.i32("stride").filter(|&s| s > 0) {
             self.stride = s as usize;
@@ -482,7 +482,7 @@ impl AndroidHevc {
             self.slice_height = self.slice_height.max(h as usize);
         }
         if let Some(csd0) = fmt.buffer("csd-0") {
-            self.capture_csd(csd0);
+            capture_hevc_csd(csd0, &mut self.vps, &mut self.sps, &mut self.pps);
         }
     }
 
@@ -495,12 +495,12 @@ impl AndroidHevc {
                     let flags = info.flags();
 
                     if (flags & 2) != 0 {
-                        self.capture_csd(output_buffer.buffer());
+                        capture_hevc_csd(output_buffer.buffer(), &mut self.vps, &mut self.sps, &mut self.pps);
                     } else if info.size() > 0 {
                         let is_key = (flags & 1) != 0;
                         let slice = output_buffer.buffer();
                         if self.vps.is_none() || self.sps.is_none() || self.pps.is_none() {
-                            self.capture_csd(slice);
+                            capture_hevc_csd(slice, &mut self.vps, &mut self.sps, &mut self.pps);
                         }
                         if annex_b_to_hvcc(slice, &mut hvcc_buf).is_ok() && !hvcc_buf.is_empty() {
                             packets.push(Packet {
