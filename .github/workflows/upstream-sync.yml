@@ -243,7 +243,7 @@ jobs:
     needs: [detect]
     if: needs.detect.outputs.has_apps == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       max-parallel: 5
