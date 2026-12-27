@@ -301,26 +301,32 @@ package_and_sign_apk() {
     fi
     echo "  -> Gradle JDK: $gradle_jdk"
 
-    local gradle_task gradle_variant final_apk rev_suffix=""
+    local gradle_task gradle_variant final_apk apk_ver="$APP_VERSION"
     if [[ "${RELEASE_BUILD:-0}" -gt 0 ]]; then
-        rev_suffix="-android.${RELEASE_BUILD}"
+        if [[ "$APP_VERSION" =~ ^(.*)-android\.([0-9]+)$ ]]; then
+            apk_ver="${BASH_REMATCH[1]}-android.$(( ${BASH_REMATCH[2]} + RELEASE_BUILD ))"
+        elif [[ "$APP_VERSION" == *-android ]]; then
+            apk_ver="${APP_VERSION}.${RELEASE_BUILD}"
+        else
+            apk_ver="${APP_VERSION}-android.${RELEASE_BUILD}"
+        fi
     fi
     local skip_signing="${ARTCRAFT_SKIP_SIGNING:-0}"
     if [[ "$MODE" == "release" ]]; then
         gradle_task="assembleRelease"
         gradle_variant="release"
         if [[ "$skip_signing" == "1" ]]; then
-            final_apk="$ROOT/output/$APP-$APP_VERSION${rev_suffix}-unsigned.apk"
+            final_apk="$ROOT/output/$APP-${apk_ver}-unsigned.apk"
         else
-            final_apk="$ROOT/output/$APP-$APP_VERSION${rev_suffix}.apk"
+            final_apk="$ROOT/output/$APP-${apk_ver}.apk"
         fi
     else
         gradle_task="assembleDebug"
         gradle_variant="debug"
         if [[ "$skip_signing" == "1" ]]; then
-            final_apk="$ROOT/output/$APP-$APP_VERSION${rev_suffix}-debug-unsigned.apk"
+            final_apk="$ROOT/output/$APP-${apk_ver}-debug-unsigned.apk"
         else
-            final_apk="$ROOT/output/$APP-$APP_VERSION${rev_suffix}-debug.apk"
+            final_apk="$ROOT/output/$APP-${apk_ver}-debug.apk"
         fi
     fi
 

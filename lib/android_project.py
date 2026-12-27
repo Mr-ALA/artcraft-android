@@ -114,7 +114,12 @@ def version_code(version):
         )
     try:
         major, minor, patch = (int(component) for component in components[:3])
-        rev = int(components[3]) if len(components) > 3 and components[3].isdigit() else 0
+        if len(components) > 3 and components[3].isdigit():
+            rev = int(components[3])
+        elif len(components) > 4 and components[3] == "android" and components[4].isdigit():
+            rev = int(components[4])
+        else:
+            rev = 0
     except ValueError:
         raise SystemExit(
             f"Cannot derive a versionCode from {version!r}: components must be numbers."
@@ -405,10 +410,19 @@ def main(argv):
     extra_jni = android_dir / "extra-jniLibs"
     legacy_packaging = extra_jni.is_dir() and any(extra_jni.rglob("*"))
     base_ver = str(version)
+    am = re.match(r"^(.*)-android\.(\d+)$", base_ver)
     if rev_env > 0:
-        version_name = f"{base_ver}-android.{rev_env}" if not base_ver.endswith("-android") else f"{base_ver}.{rev_env}"
+        if am:
+            version_name = f"{am.group(1)}-android.{int(am.group(2)) + rev_env}"
+        elif base_ver.endswith("-android"):
+            version_name = f"{base_ver}.{rev_env}"
+        else:
+            version_name = f"{base_ver}-android.{rev_env}"
     else:
-        version_name = base_ver if base_ver.endswith("-android") else f"{base_ver}-android"
+        if am or base_ver.endswith("-android"):
+            version_name = base_ver
+        else:
+            version_name = f"{base_ver}-android"
     (gradle_dir / "build.gradle").write_text(
         build_gradle(android_meta["package"], min_sdk, target_sdk, code, version_name, legacy_packaging, root=root, compile_sdk=compile_sdk)
     )

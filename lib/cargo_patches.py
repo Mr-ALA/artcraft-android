@@ -13,6 +13,7 @@ import json
 import os
 import re
 import stat
+import subprocess
 import sys
 import tomllib
 
@@ -1214,8 +1215,54 @@ def install_updater(
     target.write_text(txt)
 
 
+def _ver_tuple(v: str) -> tuple[int, int, int, int]:
+    rev = 0
+    am = re.search(r"-android\.(\d+)$", v)
+    if am:
+        rev = int(am.group(1))
+        v = v[: am.start()]
+    elif v.endswith("-android"):
+        v = v[: -len("-android")]
+    base = v.split("-", 1)[0].split("+", 1)[0]
+    nums = [int(x) for x in re.findall(r"\d+", base)]
+    while len(nums) < 3:
+        nums.append(0)
+    return (nums[0], nums[1], nums[2], nums[3] if len(nums) >= 4 else rev)
+
+
+def _version_from_git_tag(root: Path, cargo_ver: str) -> str:
+    if not (root / ".git").exists():
+        return cargo_ver
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "describe", "--tags", "--exact-match"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return cargo_ver
+    if proc.returncode != 0:
+        return cargo_ver
+    tag = proc.stdout.strip()
+    m3 = re.match(r"^v?(\d+)\.(\d+)\.(\d+)$", tag)
+    m4 = re.match(r"^v?(\d+)\.(\d+)\.(\d+)\.(\d+)$", tag)
+    if m3:
+        tag_ver = f"{m3.group(1)}.{m3.group(2)}.{m3.group(3)}"
+    elif m4:
+        # Map 4-part upstream tags (e.g. rscode v1.151.0.6) to 3-part semver with -android.N
+        # so Launcher's semver::Version::parse handles them cleanly without losing ordering.
+        tag_ver = f"{m4.group(1)}.{m4.group(2)}.{m4.group(3)}-android.{m4.group(4)}"
+    else:
+        return cargo_ver
+    if _ver_tuple(tag_ver) > _ver_tuple(cargo_ver):
+        return tag_ver
+    return cargo_ver
+
+
 def resolve_app_version(root: Path, app: str) -> str:
-    """Resolve upstream app version from Cargo workspace or launcher crate."""
+    """Resolve upstream app version from Cargo workspace, launcher crate, or exact git tag."""
     normalize = lambda value: re.sub(r"[^a-z0-9]", "", value.lower())
     app_key = normalize(app)
 
@@ -1232,26 +1279,32 @@ def resolve_app_version(root: Path, app: str) -> str:
             version = data.get("package", {}).get("version")
         return version if isinstance(version, str) and version else None
 
+    cargo_ver = None
     for path in (root / "Cargo.toml", root / "apps" / app / "Cargo.toml"):
         version = read_version(path)
         if version:
-            return version
+            cargo_ver = version
+            break
 
     # Variant ids (coiman-tablet/coiman-mobile) resolve through their base crate prefix.
-    app_bases = {app_key, app_key.removesuffix("tablet"), app_key.removesuffix("mobile")}
-    for path in sorted(root.glob("crates/*/Cargo.toml")):
-        try:
-            name = tomllib.loads(path.read_text()).get("package", {}).get("name", "")
-        except (OSError, tomllib.TOMLDecodeError) as error:
-            print(f"  -> best-effort step skipped: {error}")
-            continue
-        if name and any(normalize(name) == base or normalize(name).startswith(base) for base in app_bases if len(base) > 4):
-            version = read_version(path)
-            if version:
-                return version
+    if cargo_ver is None:
+        app_bases = {app_key, app_key.removesuffix("tablet"), app_key.removesuffix("mobile")}
+        for path in sorted(root.glob("crates/*/Cargo.toml")):
+            try:
+                name = tomllib.loads(path.read_text()).get("package", {}).get("name", "")
+            except (OSError, tomllib.TOMLDecodeError) as error:
+                print(f"  -> best-effort step skipped: {error}")
+                continue
+            if name and any(normalize(name) == base or normalize(name).startswith(base) for base in app_bases if len(base) > 4):
+                version = read_version(path)
+                if version:
+                    cargo_ver = version
+                    break
 
-    version = read_version(root / "apps" / f"{app}-android" / "Cargo.toml")
-    return version or "0.0.0"
+    if cargo_ver is None:
+        cargo_ver = read_version(root / "apps" / f"{app}-android" / "Cargo.toml") or "0.0.0"
+
+    return _version_from_git_tag(root, cargo_ver)
 
 def main(argv: list[str] | None = None) -> None:
     if argv is None:

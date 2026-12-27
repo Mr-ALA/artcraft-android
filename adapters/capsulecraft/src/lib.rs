@@ -458,7 +458,7 @@ fn android_main(android_app: AndroidApp) {
             let app = NativeApp::new(launch);
             let _mcp = mcp_http::start_mcp_service(
                 "CapsuleCraft".to_string(),
-                "2.1.0".to_string(),
+                env!("CARGO_PKG_VERSION").to_string(),
                 Arc::new(|| ALIVE.load(Ordering::Relaxed)),
                 resolve_media_dir(app_bridge.android_app()),
             );

@@ -128,6 +128,49 @@ jobs:
                       return None
                   raise
 
+          PRE_RE = re.compile(r"-(pre|alpha|beta|rc|nightly|dev|snapshot)([.-]|$)", re.I)
+
+          def parse_ver_tuple(v, include_android_rev=False):
+              if not v:
+                  return None
+              rev = 0
+              am = re.search(r"-android\.(\d+)$", v)
+              if am:
+                  rev = int(am.group(1))
+                  v = v[:am.start()]
+              elif v.endswith("-android"):
+                  v = v[:-len("-android")]
+              base = v.split("-", 1)[0].split("+", 1)[0]
+              nums = [int(x) for x in re.findall(r"\d+", base)]
+              if not nums:
+                  return None
+              while len(nums) < 3:
+                  nums.append(0)
+              if len(nums) >= 4:
+                  return tuple(nums[:4])
+              return (nums[0], nums[1], nums[2], rev if include_android_rev else 0)
+
+          def get_latest_stable_release(upstream):
+              rel = gh_get(f"https://api.github.com/repos/{upstream}/releases/latest")
+              if rel and not rel.get("prerelease") and not PRE_RE.search(rel.get("tag_name") or ""):
+                  return rel
+              rels = gh_get(f"https://api.github.com/repos/{upstream}/releases?per_page=10") or []
+              for candidate in rels:
+                  if candidate.get("draft") or candidate.get("prerelease"):
+                      continue
+                  if PRE_RE.search(candidate.get("tag_name") or ""):
+                      continue
+                  return candidate
+              return None
+
+          catalog_pins = {}
+          catalog_path = "lib/catalog.sh"
+          if os.path.isfile(catalog_path):
+              cat_text = open(catalog_path, encoding="utf-8").read()
+              for cm in re.finditer(r'([a-z0-9|-]+)\)\s*\n\s*if[^\n]*BUILD_SOURCE" == "stable"[^\n]*\n\s*BUILD_SOURCE="(v[0-9][^"]+)"', cat_text):
+                  for pinned_app in cm.group(1).split("|"):
+                      catalog_pins[pinned_app.strip()] = cm.group(2).lstrip("v")
+
           latest_rel = gh_get(f"https://api.github.com/repos/{repo}/releases/latest")
           current_tag = (latest_rel or {}).get("tag_name") or "v0.7.11"
           m = re.match(r"^v?(\d+)\.(\d+)\.(\d+)$", current_tag)
@@ -158,15 +201,31 @@ jobs:
                       notes.append(f"- **{app}**: manual build requested")
           else:
               for app, upstream in TRACKED_APPS.items():
-                  rel = gh_get(f"https://api.github.com/repos/{upstream}/releases/latest")
+                  pub_ver = published.get(app)
+                  if app in catalog_pins:
+                      target_ver = catalog_pins[app]
+                      target_t = parse_ver_tuple(target_ver, include_android_rev=True)
+                      pub_t = parse_ver_tuple(pub_ver, include_android_rev=False)
+                      if pub_t is None or (target_t is not None and target_t > pub_t):
+                          to_build.append(app)
+                          notes.append(f"- **{app}**: `{pub_ver or 'none'}` → `{target_ver}` (catalog pin)")
+                      else:
+                          print(f"Skipping {app}: published {pub_ver} meets/exceeds catalog pin {target_ver}")
+                      continue
+                  rel = get_latest_stable_release(upstream)
                   if not rel:
                       continue
                   up_tag = (rel.get("tag_name") or "").lstrip("v")
-                  pub_ver = published.get(app)
-                  pub_base = re.sub(r"-android\.\d+$", "", pub_ver) if pub_ver else None
-                  if up_tag and up_tag != pub_base:
+                  if not up_tag:
+                      continue
+                  is_four_part = len(re.findall(r"\d+", up_tag.split("-", 1)[0].split("+", 1)[0])) >= 4
+                  up_t = parse_ver_tuple(up_tag, include_android_rev=True)
+                  pub_t = parse_ver_tuple(pub_ver, include_android_rev=is_four_part)
+                  if up_t is not None and (pub_t is None or up_t > pub_t):
                       to_build.append(app)
                       notes.append(f"- **{app}**: `{pub_ver or 'none'}` → `{up_tag}` ({rel.get('html_url', '')})")
+                  elif pub_ver and up_t is not None and up_t < pub_t:
+                      print(f"Skipping {app}: published {pub_ver} is ahead of upstream tag {up_tag}")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
               f.write(f"apps={json.dumps(to_build)}\n")
@@ -222,12 +281,13 @@ jobs:
 
       - name: Build unsigned ${{ matrix.app }}
         env:
+          APP: ${{ matrix.app }}
           CARGO_BUILD_JOBS: "4"
           ARTCRAFT_SKIP_SIGNING: "1"
           SOURCE_VERSION: ${{ github.event.inputs.source_version || 'stable' }}
           RELEASE_BUILD_INPUT: ${{ github.event.inputs.release_build || '' }}
         run: |
-          if [ "${{ matrix.app }}" = "solidcraft" ]; then
+          if [ "$APP" = "solidcraft" ]; then
             export CARGO_BUILD_JOBS="1"
             export CARGO_BUILD_PIPELINING="false"
             export CARGO_PROFILE_RELEASE_CODEGEN_UNITS="4"
@@ -241,17 +301,14 @@ jobs:
             swapon --show || true
           fi
           RB="$RELEASE_BUILD_INPUT"
-          if [ -z "$RB" ] && [ "${{ matrix.app }}" = "filmcraft" ]; then
-            RB="4"
-          fi
           EXTRA_ARGS=()
-          if [ "${{ matrix.app }}" = "filmcraft" ] || [ "$SOURCE_VERSION" = "main" ]; then
+          if [ "$APP" = "filmcraft" ] || [ "$SOURCE_VERSION" = "main" ]; then
             EXTRA_ARGS+=(-main)
           fi
           if [ -n "$RB" ]; then
-            RELEASE_BUILD="$RB" bash ./build.sh -${{ matrix.app }} "${EXTRA_ARGS[@]}"
+            RELEASE_BUILD="$RB" bash ./build.sh "-$APP" "${EXTRA_ARGS[@]}"
           else
-            bash ./build.sh -${{ matrix.app }} "${EXTRA_ARGS[@]}"
+            bash ./build.sh "-$APP" "${EXTRA_ARGS[@]}"
           fi
 
       - name: Upload unsigned APK artifact
@@ -284,16 +341,13 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           APPS: ${{ needs.detect.outputs.apps }}
+          NEXT_TAG: ${{ needs.detect.outputs.next_tag }}
+          CHANGELOG: ${{ needs.detect.outputs.changelog }}
         run: |
+          BODY="$(printf 'One or more app builds failed during automated sync (succeeded APKs were still signed and published if any built).\n\n**Target apps:** `%s`\n**Workflow run:** %s\n\n### Details\n%s\n' "$APPS" "$RUN_URL" "$CHANGELOG")"
           gh issue create -R "$REPO" \
-            --title "Upstream sync build had failures (${{ needs.detect.outputs.next_tag }})" \
-            --body "One or more app builds failed during automated sync (succeeded APKs were still signed and published if any built).
-
-          **Target apps:** \`$APPS\`
-          **Workflow run:** $RUN_URL
-
-          ### Details
-          ${{ needs.detect.outputs.changelog }}"
+            --title "Upstream sync build had failures ($NEXT_TAG)" \
+            --body "$BODY"
 
       - name: Set up Java 21 for apksigner
         uses: actions/setup-java@v4
@@ -357,6 +411,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           NEXT_TAG: ${{ needs.detect.outputs.next_tag }}
+          CHANGELOG: ${{ needs.detect.outputs.changelog }}
         run: |
           if ! ls new-apks/*.apk >/dev/null 2>&1; then
             echo "No new APKs were built; skipping release."
@@ -366,14 +421,51 @@ jobs:
           cp -f new-apks/*.apk release-apks/
           mkdir -p prev-apks
           gh release download -R "$REPO" --dir prev-apks --pattern '*.apk' || true
-          for f in prev-apks/*.apk; do
-            [ -f "$f" ] || continue
-            base="$(basename "$f")"
-            app_prefix="$(echo "$base" | sed -E 's/-[0-9].*\.apk$//')"
-            if ! ls release-apks/"${app_prefix}"-[0-9]*.apk >/dev/null 2>&1 && [ ! -f "release-apks/$base" ]; then
-              cp -f "$f" "release-apks/$base"
-            fi
-          done
+          python3 - <<'PY'
+          import pathlib, re, shutil
+
+          def parse_ver_tuple(v):
+              rev = 0
+              am = re.search(r"-android\.(\d+)$", v)
+              if am:
+                  rev = int(am.group(1))
+                  v = v[:am.start()]
+              elif v.endswith("-android"):
+                  v = v[:-len("-android")]
+              base = v.split("-", 1)[0].split("+", 1)[0]
+              nums = [int(x) for x in re.findall(r"\d+", base)]
+              while len(nums) < 3:
+                  nums.append(0)
+              return (nums[0], nums[1], nums[2], nums[3] if len(nums) >= 4 else rev)
+
+          APK_RE = re.compile(r"^([a-z0-9-]+?)-(\d+\.\d+\.\d+.*?)\.apk$")
+          rel_dir = pathlib.Path("release-apks")
+          prev_dir = pathlib.Path("prev-apks")
+
+          current = {}
+          for p in sorted(rel_dir.glob("*.apk")):
+              m = APK_RE.match(p.name)
+              if m:
+                  current[m.group(1)] = (p, m.group(2))
+
+          for prev in sorted(prev_dir.glob("*.apk")):
+              m = APK_RE.match(prev.name)
+              if not m:
+                  dst = rel_dir / prev.name
+                  if not dst.exists():
+                      shutil.copy2(prev, dst)
+                  continue
+              app, prev_ver = m.group(1), m.group(2)
+              if app not in current:
+                  shutil.copy2(prev, rel_dir / prev.name)
+                  continue
+              new_path, new_ver = current[app]
+              if parse_ver_tuple(new_ver) < parse_ver_tuple(prev_ver):
+                  print(f"::warning::Blocked downgrade for {app}: {prev_ver} -> {new_ver}; keeping {prev.name}")
+                  new_path.unlink(missing_ok=True)
+                  shutil.copy2(prev, rel_dir / prev.name)
+                  current[app] = (rel_dir / prev.name, prev_ver)
+          PY
           # Recompute NEXT_TAG from the live latest release right before creating it to avoid tag collisions.
           LIVE_TAG="$(gh release view -R "$REPO" --json tagName --jq .tagName 2>/dev/null || echo "")"
           if [ -n "$LIVE_TAG" ]; then
@@ -389,13 +481,9 @@ jobs:
           if [ -n "$LIVE_TAG" ]; then
             LAUNCHER_LINE="$(gh release view "$LIVE_TAG" -R "$REPO" --json body --jq .body 2>/dev/null | grep -m1 -F '**ArtCraft Launcher (' || true)"
           fi
-          RELEASE_NOTES="Automated upstream sync & build:
-
-          ${{ needs.detect.outputs.changelog }}"
+          RELEASE_NOTES="$(printf 'Automated upstream sync & build:\n\n%s\n' "$CHANGELOG")"
           if [ -n "$LAUNCHER_LINE" ]; then
-            RELEASE_NOTES="${RELEASE_NOTES}
-
-          ${LAUNCHER_LINE}"
+            RELEASE_NOTES="$(printf '%s\n\n%s\n' "$RELEASE_NOTES" "$LAUNCHER_LINE")"
           fi
           gh release create "$NEXT_TAG" release-apks/*.apk -R "$REPO" \
             --title "$NEXT_TAG — Automated Suite Build & Sync" \

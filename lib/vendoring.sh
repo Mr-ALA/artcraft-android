@@ -146,8 +146,21 @@ PY
     # egui-wgpu
     echo "Vendoring the surface-fixing egui-wgpu for $TITLE..."
     local uses_storytold_egui=0
-    if [[ -f "$src_dir/Cargo.toml" ]] && grep -qE 'github\.com/storytold/egui(\.git)?' "$src_dir/Cargo.toml"; then
-        uses_storytold_egui=1
+    if [[ -f "$src_dir/Cargo.toml" ]]; then
+        # Only treat an app as pinning a newer upstream storytold/egui fork when Cargo.toml
+        # references github.com/storytold/egui at something other than the adapters' legacy
+        # rev (6d518fc799681571963842f95b55a6b68431b15a, which matches builder vendor/egui-wgpu).
+        if [[ -n "$(grep -E 'github\.com/storytold/egui(\.git)?' "$src_dir/Cargo.toml" \
+            | grep -vF '6d518fc799681571963842f95b55a6b68431b15a' \
+            | grep -vE '^\s*\[patch\.' || true)" ]]; then
+            uses_storytold_egui=1
+        fi
+        # Never skip copying vendor/egui-wgpu if Cargo.toml explicitly points egui-wgpu at
+        # path = "vendor/egui-wgpu" and that directory has not been populated yet.
+        if grep -qE '^\s*egui-wgpu\s*=\s*\{\s*path\s*=\s*"vendor/egui-wgpu"' "$src_dir/Cargo.toml" \
+            && [[ ! -f "$src_dir/vendor/egui-wgpu/Cargo.toml" ]]; then
+            uses_storytold_egui=0
+        fi
     fi
     if [[ ("$APP" == "solidcraft" || "$APP" == "fieldcraft" || "$APP" == "pcbcraft") && (-d "$src_dir/vendor/egui/crates/egui-wgpu" || -d "$src_dir/vendor/egui-wgpu") ]]; then
         local wgpu_target="$src_dir/vendor/egui/crates/egui-wgpu"
