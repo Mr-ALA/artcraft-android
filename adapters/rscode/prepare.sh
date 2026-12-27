@@ -840,14 +840,16 @@ if True:
          "    #[cfg(target_os = \"android\")]\n"
          "    stage_log(\"storage ok\");\n"
          "    let cli_profile = CliProfile::from_args(&args, std::env::var(\"VSCODE_CLI\").is_ok_and(|cli| cli == \"1\"));"),
-        ("        if opens_startup && let Err(error) = open_window(startup, cx) {\n"
-         "            eprintln!(\"{error:#}\");\n"
-         "            std::process::exit(1);",
-         "        if opens_startup && let Err(error) = open_window(startup, cx) {\n"
-         "            eprintln!(\"{error:#}\");\n"
-         "            #[cfg(target_os = \"android\")]\n"
-         "            stage_log(&format!(\"open_window failed: {error:#}\"));\n"
-         "            std::process::exit(1);"),
+        ("        if opens_startup {\n"
+         "            let (opened, files_window) = open_startup_windows(startup.into_iter(), |request| open_window(request, cx));\n"
+         "            if opened == 0 && cx.windows().is_empty() {\n"
+         "                std::process::exit(1);",
+         "        if opens_startup {\n"
+         "            let (opened, files_window) = open_startup_windows(startup.into_iter(), |request| open_window(request, cx));\n"
+         "            if opened == 0 && cx.windows().is_empty() {\n"
+         "                #[cfg(target_os = \"android\")]\n"
+         "                stage_log(\"open_window failed: no startup window opened\");\n"
+         "                std::process::exit(1);"),
     ]
     for old, new in pairs:
         if old is None:
