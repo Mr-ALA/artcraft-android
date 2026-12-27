@@ -57,6 +57,16 @@ import pathlib, re, sys
 
 RLI, PDI = "\u2067", "\u2069"
 AR_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]")
+PURE_TECH_KEY_RE = re.compile(
+    r"^(?:H\.26[45](?:\s*\(HEVC\))?|HEVC|AV1|VP[89]|"
+    r"(?:Apple\s+)?ProRes(?:\s+(?:422|4444)(?:\s+(?:HQ|LT|Proxy|XQ))?)?|"
+    r"(?:Avid\s+)?DNxH[DR](?:\s+(?:LB|SQ|HQ|HQX|444))?|"
+    r"MXF\s+OP(?:-Atom|1a)(?:\s+[A-Za-z0-9.()\- ]{1,24})?|"
+    r"FLAC|WAV|AIFF|ALAC|MP[34]|MOV|MKV|WebM|AAC|Opus|PCM|OGG|"
+    r"DPX|EXR|PNG|JPEG|JPG|TIFF|WebP|AVIF|JXL|HEIF|HEIC|GIF|SVG|PDF|PSD|RAW|DNG|"
+    r"EDL|AAF|OMF|XML|SRT|ASS|WebVTT(?:\s*\(\.vtt\))?|VTT|"
+    r"HDR|HDR10|HLG|LUT|YUV|RGB|RGBA|CMYK|sRGB|ACES|OCIO|CBR|VBR|CRF)(?:…|\.\.\.)?$"
+)
 
 def isolate_value(val: str) -> str:
     if not AR_RE.search(val):
@@ -86,7 +96,7 @@ for tsv in sorted(ar_dir.glob("*.tsv")):
             new_lines.append(line)
             continue
         ctx, key, val = parts[0], parts[1], "\t".join(parts[2:])
-        wrapped = isolate_value(val)
+        wrapped = key if PURE_TECH_KEY_RE.match(key) else isolate_value(val)
         if wrapped != val:
             changed = True
             new_lines.append(f"{ctx}\t{key}\t{wrapped}")
