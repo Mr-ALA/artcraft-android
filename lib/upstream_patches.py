@@ -3718,6 +3718,13 @@ elif app == "pdfcraft":
     if fix("crates/ui-egui/src/workflows/print_ui.rs", modern_spooler_target, modern_spooler_repl):
         fixed.append("crates/ui-egui/src/workflows/print_ui.rs (modern send_to_printer spooler)")
 elif app == "figcraft":
+    # Keep the familiar LTR UI layout on Android while Arabic text renders RTL via RLI..PDI isolates.
+    if fix(
+        "crates/ui-egui/src/framework.rs",
+        "        let direction = if self.ui.mirrored { craft_i18n::Direction::Rtl } else { craft_i18n::Direction::Ltr };\n",
+        "        let direction = craft_i18n::Direction::Ltr;\n",
+    ):
+        fixed.append("crates/ui-egui/src/framework.rs (keep LTR layout direction)")
     # craft_font_catalog::Os::current() returns Os::None on Android, which makes font_dirs() and
     # font_store_dir() return empty/None. Treat Android as Os::Unix so system_font_dirs() reads
     # the font folders and FONTCONFIG_FILE set up by system_fonts::install_font_env().
