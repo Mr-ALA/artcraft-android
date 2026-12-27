@@ -385,8 +385,18 @@ jobs:
           PY
           )"
           fi
-          gh release create "$NEXT_TAG" release-apks/*.apk -R "$REPO" \
-            --title "$NEXT_TAG — Automated Suite Build & Sync" \
-            --notes "Automated upstream sync & build:
+          LAUNCHER_LINE=""
+          if [ -n "$LIVE_TAG" ]; then
+            LAUNCHER_LINE="$(gh release view "$LIVE_TAG" -R "$REPO" --json body --jq .body 2>/dev/null | grep -m1 -F '**ArtCraft Launcher (' || true)"
+          fi
+          RELEASE_NOTES="Automated upstream sync & build:
 
           ${{ needs.detect.outputs.changelog }}"
+          if [ -n "$LAUNCHER_LINE" ]; then
+            RELEASE_NOTES="${RELEASE_NOTES}
+
+          ${LAUNCHER_LINE}"
+          fi
+          gh release create "$NEXT_TAG" release-apks/*.apk -R "$REPO" \
+            --title "$NEXT_TAG — Automated Suite Build & Sync" \
+            --notes "$RELEASE_NOTES"
