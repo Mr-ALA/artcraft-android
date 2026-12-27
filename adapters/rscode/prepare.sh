@@ -314,21 +314,21 @@ patch('workbench/text_input.rs', [
         '        if let Some(id) = self.focused_input(window) {',
     ),
     (
-        '    fn bounds_for_range(&mut self, range: Range<usize>, _: Bounds<Pixels>, window: &mut Window, _: &mut Context<Self>) -> Option<Bounds<Pixels>> {\n        if self.focused_input(window).is_some() {\n            return None;\n        }',
+        '    fn bounds_for_range(&mut self, range: Range<usize>, _: Bounds<Pixels>, window: &mut Window, _: &mut Context<Self>) -> Option<Bounds<Pixels>> {\n        if let Some(id) = self.focused_input(window) {\n            return self.input_bounds_for_range(id, range);\n        }',
         '    fn bounds_for_range(&mut self, range: Range<usize>, element_bounds: Bounds<Pixels>, window: &mut Window, _: &mut Context<Self>) -> Option<Bounds<Pixels>> {\n'
         '        #[cfg(target_os = "android")]\n'
         '        if self.terminal_view.focus.is_focused(window) {\n'
         '            return Some(element_bounds);\n'
         '        }\n'
-        '        if self.focused_input(window).is_some() {\n'
+        '        if let Some(id) = self.focused_input(window) {\n'
         '            #[cfg(target_os = "android")]\n'
         '            {\n'
-        '                return Some(element_bounds);\n'
+        '                return self.input_bounds_for_range(id, range).or(Some(element_bounds));\n'
         '            }\n'
         '            #[cfg(not(target_os = "android"))]\n'
         '            {\n'
         '                let _ = &element_bounds;\n'
-        '                return None;\n'
+        '                return self.input_bounds_for_range(id, range);\n'
         '            }\n'
         '        }\n'
         '        #[cfg(target_os = "android")]\n'
