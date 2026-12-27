@@ -1612,6 +1612,28 @@ elif app == "effectcraft":
     ):
         fixed.append("crates/export/src/encode.rs (dispatch H.264 to android_mediacodec)")
 
+    if fix(
+        "crates/export/src/encode.rs",
+        '        OutputFormat::Hevc => Box::new(crate::hevc_av1::Hevc::new(w, h, rate, job.output, codes)?),\n',
+        '        OutputFormat::Hevc => {\n'
+        '            #[cfg(target_os = "android")]\n'
+        '            {\n'
+        '                if job.output.codec.profile == effectcraft_project::render_queue::CodecProfile::Main {\n'
+        '                    if let Ok(hw) = android_mediacodec::AndroidHevc::new(w, h, rate, job.output.bitrate_kbps, codes) {\n'
+        '                        Box::new(hw)\n'
+        '                    } else {\n'
+        '                        Box::new(crate::hevc_av1::Hevc::new(w, h, rate, job.output, codes)?)\n'
+        '                    }\n'
+        '                } else {\n'
+        '                    Box::new(crate::hevc_av1::Hevc::new(w, h, rate, job.output, codes)?)\n'
+        '                }\n'
+        '            }\n'
+        '            #[cfg(not(target_os = "android"))]\n'
+        '            Box::new(crate::hevc_av1::Hevc::new(w, h, rate, job.output, codes)?)\n'
+        '        },\n',
+    ):
+        fixed.append("crates/export/src/encode.rs (dispatch 8-bit HEVC to android_mediacodec with software fallback)")
+
     # 8. Default export directory: Movies on Android in crates/engine/src/render_queue.rs.
     if fix(
         "crates/engine/src/render_queue.rs",
@@ -2157,6 +2179,19 @@ elif app == "filmcraft":
         fixed.append("crates/export/Cargo.toml (log dependency)")
 
     # 2. Add android_mediacodec module declaration in crates/platform/src/lib.rs.
+    # Enable craft-video's pure-Rust HEVC and AV1 encoders in the workspace so H.265 and AV1
+    # work on 100% of Android devices (with AMediaCodec hardware HEVC tried first).
+    root_cargo_fc = src / "Cargo.toml"
+    if root_cargo_fc.is_file():
+        ctext = root_cargo_fc.read_text(encoding="utf-8")
+        new_ctext = ctext
+        if '"hevc-decode"' in new_ctext and '"hevc-encode"' not in new_ctext:
+            new_ctext = new_ctext.replace('"hevc-decode"', '"hevc-decode", "hevc-encode"', 1)
+        if '"av1-decode"' in new_ctext and '"av1"' not in new_ctext:
+            new_ctext = new_ctext.replace('"av1-decode"', '"av1-decode", "av1"', 1)
+        if new_ctext != ctext:
+            root_cargo_fc.write_text(new_ctext, encoding="utf-8")
+            fixed.append("Cargo.toml (craft-video hevc-encode + av1 features)")
     if fix(
         "crates/platform/src/lib.rs",
         'mod annexb;\n',
@@ -2201,6 +2236,7 @@ elif app == "filmcraft":
         '            filmcraft_codecs::register_video_decoder(android_mediacodec::decoder_factory);\n'
         '            filmcraft_export::register_encoder(android_mediacodec::factory);\n'
         '            filmcraft_export::register_format_probe(filmcraft_export::Format::Hevc, android_mediacodec::hevc_available);\n'
+        '            filmcraft_export::register_format_probe(filmcraft_export::Format::Av1, android_mediacodec::av1_available);\n'
         '            filmcraft_codecs::hw::set_hw_backend("MediaCodec");\n'
         '            android_mediacodec::register_scaler();\n'
         '        });\n'
@@ -3653,6 +3689,24 @@ elif app == "filmcraft":
         '    }\n',
     ):
         fixed.append("crates/ui-egui/src/header.rs (wire top-right Fullscreen button to Android immersive mode)")
+
+    if fix(
+        "crates/ui-egui/src/header.rs",
+        '            if clicked(&full) {\n'
+        '                let fullscreen = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));\n'
+        '                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!fullscreen));\n'
+        '            }\n',
+        '            if clicked(&full) {\n'
+        '                #[cfg(target_os = "android")]\n'
+        '                crate::android_fullscreen::set_enabled(!crate::android_fullscreen::is_enabled());\n'
+        '                #[cfg(not(target_os = "android"))]\n'
+        '                {\n'
+        '                    let fullscreen = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));\n'
+        '                    ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!fullscreen));\n'
+        '                }\n'
+        '            }\n',
+    ):
+        fixed.append("crates/ui-egui/src/header.rs (wire top-right Fullscreen button on main to Android immersive mode)")
 
     if fix(
         "crates/ui-egui/src/panels/keyboard.rs",

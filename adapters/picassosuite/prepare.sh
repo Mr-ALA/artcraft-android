@@ -275,6 +275,52 @@ sed -i '/source: egui::MouseWheelSource::/d' "$DEST/src/touch_gestures.rs" 2>/de
 [[ -f "$ADAPTER/src/mcp_http.rs" ]] || cp -f "$ROOT/templates/android/mcp_http.rs" "$DEST/src/mcp_http.rs"
 
 # Enable MediaCodec hardware decode backend in picasso-decode
+# Also prefer Android MediaCodec hardware encoders (H.264, H.265/HEVC, AV1) in picasso-export.
+python3 - "$SRC_ABS/crates/picasso-export/src/lib.rs" "$SRC_ABS/crates/picasso-export/src/video.rs" <<'PY'
+from pathlib import Path
+import sys
+
+lib_rs = Path(sys.argv[1])
+if lib_rs.is_file():
+    s = lib_rs.read_text(encoding="utf-8")
+    old = '''            Self::H264Web => &["libx264"],
+            Self::H265 => &["libx265"],
+            // SVT-AV1 is many times faster than the reference encoder.
+            Self::Av1 => &["libsvtav1", "libaom-av1"],'''
+    new = '''            Self::H264Web => if cfg!(target_os = "android") { &["h264_mediacodec", "libx264"] } else { &["libx264"] },
+            Self::H265 => if cfg!(target_os = "android") { &["hevc_mediacodec", "libx265"] } else { &["libx265"] },
+            // SVT-AV1 is many times faster than the reference encoder.
+            Self::Av1 => if cfg!(target_os = "android") { &["av1_mediacodec", "libsvtav1", "libaom-av1"] } else { &["libsvtav1", "libaom-av1"] },'''
+    if old in s and "hevc_mediacodec" not in s:
+        lib_rs.write_text(s.replace(old, new, 1), encoding="utf-8")
+        print("picasso-export/src/lib.rs: enabled Android MediaCodec H.264/HEVC/AV1 encoders")
+
+video_rs = Path(sys.argv[2])
+if video_rs.is_file():
+    s = video_rs.read_text(encoding="utf-8")
+    old = '        e if e.ends_with("_nvenc") => {'
+    new = '''        e if e.ends_with("_mediacodec") => {
+            spec.pixel = Pixel::NV12;
+            if spec.bit_rate == 0 {
+                let q = match o.rate {
+                    Rate::Quality(q) => q,
+                    Rate::Bitrate(_) => Quality::High,
+                };
+                spec.bit_rate = match quality_index(q) {
+                    0 => 20_000_000,
+                    1 => 12_000_000,
+                    2 => 6_000_000,
+                    _ => 3_000_000,
+                };
+            }
+        }
+        e if e.ends_with("_nvenc") => {'''
+    if old in s and "_mediacodec" not in s:
+        video_rs.write_text(s.replace(old, new, 1), encoding="utf-8")
+        print("picasso-export/src/video.rs: added Android MediaCodec pixel/bitrate options")
+PY
+
+# Enable MediaCodec hardware decode backend in picasso-decode
 python3 - "$SRC_ABS/crates/picasso-decode/src/hw.rs" <<'PY'
 from pathlib import Path
 import sys

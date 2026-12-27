@@ -24,7 +24,7 @@ use filmcraft_export::{
     BitrateMode, EncodedPacket, EncoderFrame, ExportError, ExportSettings, Format,
     HardwareEncoding, PrepareAhead, Result, VideoEncoder,
 };
-use filmcraft_isobmff::{AvcConfig, HevcConfig, HevcNalArray, SampleEntry};
+use filmcraft_isobmff::{Av1Config, AvcConfig, HevcConfig, HevcNalArray, SampleEntry};
 use filmcraft_time::FrameRate;
 use ndk::media::media_codec::{
     DequeuedInputBufferResult, DequeuedOutputBufferInfoResult, MediaCodec, MediaCodecDirection,
@@ -175,18 +175,157 @@ fn build_hevc_config(vps: &[u8], sps: &[u8], pps: &[u8], size: (u32, u32)) -> st
     })
 }
 
-/// Cached probe for Android hardware HEVC (`video/hevc`) encoding availability.
+/// Android HEVC (`H.265`) availability: hardware `AMediaCodec` is tried first, with automatic
+/// fallback to pure-Rust `craft_video::hevc::Encoder` so HEVC works on 100% of Android devices.
 pub fn hevc_available() -> bool {
-    static HEVC_OK: OnceLock<bool> = OnceLock::new();
-    *HEVC_OK.get_or_init(|| {
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            MediaCodec::from_encoder_type("video/hevc").is_some()
-        }))
-        .unwrap_or(false)
-    })
+    true
 }
 
-/// The hardware encoder factory registered in FilmCraft's export registry.
+/// Android AV1 availability: pure-Rust `craft_video::av1::Encoder` works on 100% of Android devices.
+pub fn av1_available() -> bool {
+    true
+}
+
+/// BT.709 limited-range 8-bit 4:2:0 planes stored in `u16` for `craft_video::{hevc,av1}`.
+fn rgba_to_yuv420_u16(rgba: &[u8], w: usize, h: usize, y: &mut Vec<u16>, u: &mut Vec<u16>, v: &mut Vec<u16>) {
+    let (cw, ch) = (w.div_ceil(2), h.div_ceil(2));
+    y.resize(w * h, 0);
+    u.resize(cw * ch, 0);
+    v.resize(cw * ch, 0);
+    y.par_chunks_mut(w * 2)
+        .zip(u.par_chunks_mut(cw).zip(v.par_chunks_mut(cw)))
+        .enumerate()
+        .for_each(|(cy, (yr, (ur, vr)))| {
+            let rows = yr.len() / w;
+            let mut acc = vec![(0f32, 0f32, 0f32); cw];
+            for dy in 0..rows {
+                let row_start = (cy * 2 + dy) * w * 4;
+                if let Some(src) = rgba.get(row_start..row_start + w * 4) {
+                    for x in 0..w {
+                        let (r, g, b) = (
+                            src[x * 4] as f32 / 255.0,
+                            src[x * 4 + 1] as f32 / 255.0,
+                            src[x * 4 + 2] as f32 / 255.0,
+                        );
+                        let l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                        yr[dy * w + x] = (16.0 + 219.0 * l).round().clamp(16.0, 235.0) as u16;
+                        let a = &mut acc[x / 2];
+                        a.0 += (b - l) / 1.8556;
+                        a.1 += (r - l) / 1.5748;
+                        a.2 += 1.0;
+                    }
+                }
+            }
+            for (cx, a) in acc.iter().enumerate() {
+                let n = a.2.max(1.0);
+                ur[cx] = (128.0 + 224.0 * a.0 / n).round().clamp(16.0, 240.0) as u16;
+                vr[cx] = (128.0 + 224.0 * a.1 / n).round().clamp(16.0, 240.0) as u16;
+            }
+        });
+}
+
+struct SoftwareHevcEncoder {
+    enc: craft_video::hevc::Encoder,
+    w: u32,
+    h: u32,
+    rate: FrameRate,
+    y: Vec<u16>,
+    u: Vec<u16>,
+    v: Vec<u16>,
+}
+
+impl SoftwareHevcEncoder {
+    fn new(w: u32, h: u32, rate: FrameRate, s: &ExportSettings) -> Result<Self> {
+        let num = u32::try_from(rate.num).ok().filter(|n| *n > 0).ok_or_else(|| ExportError::Encode("invalid frame rate numerator".into()))?;
+        let den = u32::try_from(rate.den).ok().filter(|d| *d > 0).ok_or_else(|| ExportError::Encode("invalid frame rate denominator".into()))?;
+        let fps = (f64::from(num) / f64::from(den)).max(1.0);
+        let kbps = s.bitrate_kbps.max(100);
+        let keyint = s.keyframe_distance.filter(|k| *k > 0).unwrap_or_else(|| (fps * 2.0).round().max(1.0) as u32);
+        let mut cfg = craft_video::hevc::EncoderConfig::new(w, h, num, den);
+        cfg.rate = craft_video::hevc::RateControl::Bitrate { kbps };
+        cfg.keyint = keyint;
+        let enc = craft_video::hevc::Encoder::new(cfg).map_err(|e| ExportError::Encode(e.to_string()))?;
+        Ok(Self { enc, w, h, rate, y: Vec::new(), u: Vec::new(), v: Vec::new() })
+    }
+}
+
+impl VideoEncoder for SoftwareHevcEncoder {
+    fn sample_entry(&self) -> SampleEntry {
+        let cfg = HevcConfig::parse(&self.enc.hvcc()).unwrap_or_default();
+        SampleEntry::hevc(cfg, self.w as u16, self.h as u16)
+    }
+    fn timescale(&self) -> u32 {
+        self.rate.num as u32
+    }
+    fn encode(&mut self, frame: &EncoderFrame) -> Result<Vec<EncodedPacket>> {
+        let (w, h) = (self.w as usize, self.h as usize);
+        rgba_to_yuv420_u16(frame.rgba, w, h, &mut self.y, &mut self.u, &mut self.v);
+        let f = craft_video::hevc::Frame { y: &self.y, u: &self.u, v: &self.v, y_stride: w, uv_stride: w.div_ceil(2) };
+        let pk = self.enc.encode(&f).map_err(|e| ExportError::Encode(e.to_string()))?;
+        Ok(vec![EncodedPacket {
+            data: pk.data,
+            key: pk.keyframe,
+            duration: self.rate.den as u32,
+            composition_offset: 0,
+        }])
+    }
+    fn flush(&mut self) -> Result<Vec<EncodedPacket>> {
+        Ok(Vec::new())
+    }
+}
+
+struct SoftwareAv1Encoder {
+    enc: craft_video::av1::Encoder,
+    w: u32,
+    h: u32,
+    rate: FrameRate,
+    y: Vec<u16>,
+    u: Vec<u16>,
+    v: Vec<u16>,
+}
+
+impl SoftwareAv1Encoder {
+    fn new(w: u32, h: u32, rate: FrameRate, s: &ExportSettings) -> Result<Self> {
+        let num = u32::try_from(rate.num).ok().filter(|n| *n > 0).ok_or_else(|| ExportError::Encode("invalid frame rate numerator".into()))?;
+        let den = u32::try_from(rate.den).ok().filter(|d| *d > 0).ok_or_else(|| ExportError::Encode("invalid frame rate denominator".into()))?;
+        let fps = (f64::from(num) / f64::from(den)).max(1.0);
+        let kbps = s.bitrate_kbps.max(100);
+        let keyint = s.keyframe_distance.filter(|k| *k > 0).unwrap_or_else(|| (fps * 2.0).round().max(1.0) as u32);
+        let mut cfg = craft_video::av1::EncoderConfig::new(w, h, num, den);
+        cfg.bit_depth = 8;
+        cfg.rate = craft_video::av1::RateControl::Bitrate { kbps };
+        cfg.keyint = keyint;
+        let enc = craft_video::av1::Encoder::new(cfg).map_err(|e| ExportError::Encode(e.to_string()))?;
+        Ok(Self { enc, w, h, rate, y: Vec::new(), u: Vec::new(), v: Vec::new() })
+    }
+}
+
+impl VideoEncoder for SoftwareAv1Encoder {
+    fn sample_entry(&self) -> SampleEntry {
+        let cfg = Av1Config::parse(&self.enc.av1c()).unwrap_or_default();
+        SampleEntry::av1(cfg, self.w as u16, self.h as u16)
+    }
+    fn timescale(&self) -> u32 {
+        self.rate.num as u32
+    }
+    fn encode(&mut self, frame: &EncoderFrame) -> Result<Vec<EncodedPacket>> {
+        let (w, h) = (self.w as usize, self.h as usize);
+        rgba_to_yuv420_u16(frame.rgba, w, h, &mut self.y, &mut self.u, &mut self.v);
+        let f = craft_video::av1::Frame { y: &self.y, u: &self.u, v: &self.v, y_stride: w, uv_stride: w.div_ceil(2) };
+        let pk = self.enc.encode(&f).map_err(|e| ExportError::Encode(e.to_string()))?;
+        Ok(vec![EncodedPacket {
+            data: pk.data,
+            key: pk.keyframe,
+            duration: self.rate.den as u32,
+            composition_offset: 0,
+        }])
+    }
+    fn flush(&mut self) -> Result<Vec<EncodedPacket>> {
+        Ok(Vec::new())
+    }
+}
+
+/// The hardware + universal software fallback encoder factory registered in FilmCraft's export registry.
 pub fn factory(
     format: Format,
     w: u32,
@@ -194,53 +333,49 @@ pub fn factory(
     rate: FrameRate,
     s: &ExportSettings,
 ) -> Option<Result<Box<dyn VideoEncoder>>> {
+    if format == Format::Av1 {
+        log::info!("Starting craft-video AV1 encoder for {w}x{h}");
+        return Some(SoftwareAv1Encoder::new(w, h, rate, s).map(|e| Box::new(e) as Box<dyn VideoEncoder>));
+    }
     let is_hevc = match format {
         Format::H264 => false,
         Format::Hevc => true,
         _ => return None,
     };
-    // H.264 honors the HardwareEncoding toggle; HEVC has no software fallback encoder on Android.
-    if !is_hevc && s.hardware_encoding == HardwareEncoding::Off {
-        log::info!("MediaCodec hardware encoding declined: hardware encoding is off");
+    let can_try_hw = !(s.hardware_encoding == HardwareEncoding::Off
+        || s.format.is_mxf()
+        || s.signal.is_hdr()
+        || w % 2 != 0
+        || h % 2 != 0
+        || w == 0
+        || h == 0
+        || s.pixel_aspect.is_some_and(|(n, d)| n != d));
+
+    if can_try_hw {
+        match MediaCodecEncoder::new(w, h, rate, s, is_hevc) {
+            Ok(enc) => {
+                log::info!(
+                    "MediaCodec hardware {} encoding session started for {w}x{h}",
+                    if is_hevc { "HEVC" } else { "H.264" }
+                );
+                filmcraft_export::note_hw_encode_session();
+                return Some(Ok(Box::new(enc)));
+            }
+            Err(why) => {
+                log::warn!("MediaCodec hardware {} encoding declined: {why}", if is_hevc { "HEVC" } else { "H.264" });
+                filmcraft_export::note_hw_encode_declined();
+            }
+        }
+    } else {
+        log::info!("MediaCodec hardware encoding skipped for {w}x{h}");
         filmcraft_export::note_hw_encode_declined();
-        return None;
-    }
-    if s.format.is_mxf() {
-        log::info!("MediaCodec hardware encoding declined: MXF carries an Annex B stream");
-        filmcraft_export::note_hw_encode_declined();
-        return None;
-    }
-    if s.signal.is_hdr() {
-        log::info!("MediaCodec hardware encoding declined: HDR not supported in 8-bit hardware export");
-        filmcraft_export::note_hw_encode_declined();
-        return None;
-    }
-    if w % 2 != 0 || h % 2 != 0 || w == 0 || h == 0 {
-        log::info!("MediaCodec hardware encoding declined: odd or zero picture size ({w}x{h})");
-        filmcraft_export::note_hw_encode_declined();
-        return None;
-    }
-    if s.pixel_aspect.is_some_and(|(n, d)| n != d) {
-        log::info!("MediaCodec hardware encoding declined: non-square pixels");
-        filmcraft_export::note_hw_encode_declined();
-        return None;
     }
 
-    match MediaCodecEncoder::new(w, h, rate, s, is_hevc) {
-        Ok(enc) => {
-            log::info!(
-                "MediaCodec hardware {} encoding session started for {w}x{h}",
-                if is_hevc { "HEVC" } else { "H.264" }
-            );
-            filmcraft_export::note_hw_encode_session();
-            Some(Ok(Box::new(enc)))
-        }
-        Err(why) => {
-            log::warn!("MediaCodec hardware encoding declined: {why}");
-            filmcraft_export::note_hw_encode_declined();
-            None
-        }
+    if is_hevc {
+        log::info!("Falling back to craft-video software HEVC encoder for {w}x{h}");
+        return Some(SoftwareHevcEncoder::new(w, h, rate, s).map(|e| Box::new(e) as Box<dyn VideoEncoder>));
     }
+    None
 }
 
 type Nv12Frame = Vec<u8>;

@@ -562,6 +562,11 @@ fn build(sysroot: Option<&str>) -> io::Result<()> {
         configure.arg("--enable-decoder=vp8_mediacodec");
         configure.arg("--enable-decoder=vp9_mediacodec");
         configure.arg("--enable-decoder=av1_mediacodec");
+
+        // Add common MediaCodec hardware encoders (H.264, H.265/HEVC, AV1)
+        configure.arg("--enable-encoder=h264_mediacodec");
+        configure.arg("--enable-encoder=hevc_mediacodec");
+        configure.arg("--enable-encoder=av1_mediacodec");
     }
 
     // AMD Advanced Media Framework (Linux and Windows)
