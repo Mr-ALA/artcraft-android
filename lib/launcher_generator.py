@@ -3621,8 +3621,10 @@ PERSIST_RECIPES = {
         log::warn!("auto-save and crash recovery unavailable: {error}");
     } else if !inner.session.recovery_candidates().is_empty() {
         inner.dialog = Some(@UI@::Dialog::Recovery);
-    }''',
-        "save": '''let prefs = inner.session.prefs.clone();
+    }
+    inner.workspaces = @UI@::dock::WorkspacePrefs::load(&dir.join(@UI@::dock::WORKSPACES_FILE));''',
+        "save": '''inner.remember_layout();
+    let prefs = inner.session.prefs.clone();
     if let Err(error) = inner.session.set_prefs(prefs) {
         log::warn!("saving preferences: {error}");
     }

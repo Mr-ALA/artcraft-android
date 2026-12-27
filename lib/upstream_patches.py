@@ -1959,6 +1959,40 @@ elif app == "effectcraft":
 
     # UI layout stays LTR (familiar positions) while Arabic text renders RTL via BiDi shaping.
 
+    # Keep dropdown menu rows on a single line so longer Arabic labels expand the menu width
+    # cleanly instead of wrapping onto multiple tall lines.
+    if fix(
+        "crates/ui-egui/src/widgets.rs",
+        "    style.spacing.item_spacing.y = 0.0;\n}\n",
+        "    style.spacing.item_spacing.y = 0.0;\n    style.wrap_mode = Some(egui::TextWrapMode::Extend);\n}\n",
+    ):
+        fixed.append("crates/ui-egui/src/widgets.rs (single-line menu_style for Arabic)")
+
+    # Wire View > Full Screen to Android Immersive Fullscreen (ViewportCommand::Fullscreen is a no-op on Android).
+    if fix(
+        "crates/ui-egui/src/menus/frontend.rs",
+        '        "view.fullScreen" => {\n'
+        '            let full = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));\n'
+        '            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!full));\n'
+        '            json!(!full)\n'
+        '        }\n',
+        '        "view.fullScreen" => {\n'
+        '            #[cfg(target_os = "android")]\n'
+        '            {\n'
+        '                let next = !crate::android_fullscreen::is_enabled();\n'
+        '                crate::android_fullscreen::set_enabled(next);\n'
+        '                json!(next)\n'
+        '            }\n'
+        '            #[cfg(not(target_os = "android"))]\n'
+        '            {\n'
+        '                let full = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));\n'
+        '                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!full));\n'
+        '                json!(!full)\n'
+        '            }\n'
+        '        }\n',
+    ):
+        fixed.append("crates/ui-egui/src/menus/frontend.rs (wire view.fullScreen to Android immersive mode)")
+
 elif app == "filmcraft":
     # 0a. PoC Arabic support for FilmCraft's text engine (harfrust + unicode-bidi already built in):
     #     1) Scan Android system & user font folders so NotoSansArabic / NotoNaskhArabic are discovered.
@@ -3578,6 +3612,87 @@ elif app == "filmcraft":
         '            self.playback.smooth_playhead = Some((shown, now));\n',
     ):
         fixed.append("crates/ui-egui/src/app/playback.rs (Program frame follows the smoothed playback clock)")
+
+    # Android auto-save fallback: when a project lives on an external SSD, SAF mount, or scoped
+    # storage path where creating a sibling `Auto-Save/` folder fails with EACCES (os error 13),
+    # fall back to the app's always-writable private data_dir/Auto-Save folder.
+    if fix(
+        "crates/engine/src/autosave.rs",
+        '        let r = names::write_auto_save(&dir, &name, unix, (self.local_offset)(unix), &bytes, self.prefs.max_versions as usize);\n',
+        '        let fallback_dir = self.data_dir.join(names::AUTO_SAVE_DIR);\n'
+        '        let r = match names::write_auto_save(&dir, &name, unix, (self.local_offset)(unix), &bytes, self.prefs.max_versions as usize) {\n'
+        '            Ok(path) => Ok(path),\n'
+        '            Err(e) if dir != fallback_dir => {\n'
+        '                log::warn!("auto-save to {} failed ({e}); falling back to {}", dir.display(), fallback_dir.display());\n'
+        '                let dst_fb = fallback_dir.join(names::auto_save_name(&name, unix, (self.local_offset)(unix)));\n'
+        '                let stored_fb = crate::doc_path::project_for_document(&s.project, dst_fb.to_str(), |p| s.media.follow(p));\n'
+        '                let bytes_fb = filmcraft_format::encode(&stored_fb, false);\n'
+        '                names::write_auto_save(&fallback_dir, &name, unix, (self.local_offset)(unix), &bytes_fb, self.prefs.max_versions as usize)\n'
+        '            }\n'
+        '            Err(e) => Err(e),\n'
+        '        };\n',
+    ):
+        fixed.append("crates/engine/src/autosave.rs (fallback to private data_dir/Auto-Save on permission denied)")
+
+    # Wire the top-right Fullscreen header button and Ctrl+` shortcut to Android Immersive Mode
+    # (ViewportCommand::Fullscreen is a no-op on Android).
+    if fix(
+        "crates/ui-egui/src/header.rs",
+        '    if btn(ui, Icon::Fullscreen, "fullscreen", tl!("Full screen"), app).clicked() {\n'
+        '        let fs = ui.ctx().input(|i| i.viewport().fullscreen.unwrap_or(false));\n'
+        '        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Fullscreen(!fs));\n'
+        '    }\n',
+        '    if btn(ui, Icon::Fullscreen, "fullscreen", tl!("Full screen"), app).clicked() {\n'
+        '        #[cfg(target_os = "android")]\n'
+        '        crate::android_fullscreen::set_enabled(!crate::android_fullscreen::is_enabled());\n'
+        '        #[cfg(not(target_os = "android"))]\n'
+        '        {\n'
+        '            let fs = ui.ctx().input(|i| i.viewport().fullscreen.unwrap_or(false));\n'
+        '            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Fullscreen(!fs));\n'
+        '        }\n'
+        '    }\n',
+    ):
+        fixed.append("crates/ui-egui/src/header.rs (wire top-right Fullscreen button to Android immersive mode)")
+
+    if fix(
+        "crates/ui-egui/src/panels/keyboard.rs",
+        '        "window.toggleFullScreen" => {\n'
+        '            let fs = !ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));\n'
+        '            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(fs));\n'
+        '            Ok(json!({"fullScreen": fs}))\n'
+        '        }\n',
+        '        "window.toggleFullScreen" => {\n'
+        '            #[cfg(target_os = "android")]\n'
+        '            {\n'
+        '                let fs = !crate::android_fullscreen::is_enabled();\n'
+        '                crate::android_fullscreen::set_enabled(fs);\n'
+        '                Ok(json!({"fullScreen": fs}))\n'
+        '            }\n'
+        '            #[cfg(not(target_os = "android"))]\n'
+        '            {\n'
+        '                let fs = !ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));\n'
+        '                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(fs));\n'
+        '                Ok(json!({"fullScreen": fs}))\n'
+        '            }\n'
+        '        }\n',
+    ):
+        fixed.append("crates/ui-egui/src/panels/keyboard.rs (wire window.toggleFullScreen to Android immersive mode)")
+
+    # Keep dropdown & workspace menu rows on one line so longer Arabic labels widen the popup
+    # instead of wrapping onto multiple tall lines.
+    if fix(
+        "crates/ui-egui/src/theme.rs",
+        "    s.spacing.item_spacing.y = 0.0;\n",
+        "    s.spacing.item_spacing.y = 0.0;\n    s.wrap_mode = Some(egui::TextWrapMode::Extend);\n",
+    ):
+        fixed.append("crates/ui-egui/src/theme.rs (single-line menu_style for Arabic)")
+
+    if fix(
+        "crates/ui-egui/src/header.rs",
+        "                    ui.set_min_width(220.0);\n",
+        "                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);\n                    ui.set_min_width(220.0);\n",
+    ):
+        fixed.append("crates/ui-egui/src/header.rs (single-line workspaces popup for Arabic)")
 elif app == "vectorcraft":
     # Keep the familiar LTR UI layout on Android while Arabic text renders RTL via BiDi shaping.
     if fix(
