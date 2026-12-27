@@ -149,7 +149,7 @@ PY
         local wgpu_target="$src_dir/vendor/egui/crates/egui-wgpu"
         [[ -d "$wgpu_target" ]] || wgpu_target="$src_dir/vendor/egui-wgpu"
         python3 "$ROOT/lib/cargo_patches.py" patch-egui-wgpu-surface "$wgpu_target"
-    elif [[ "$APP" == "solidcraft" || "$APP" == "fieldcraft" || "$APP" == "pcbcraft" || "$APP" == "ferrite" || "$APP" == "rustgis" || "$APP" == "vectorcraft" || "$APP" == "cadcraft" || "$APP" == "designcraft" || "$APP" == "effectcraft" || "$APP" == "filmcraft" || "$APP" == "wordcraft" || "$APP" == "photocraft" || "$APP" == "lightcraft" || "$APP" == "materialcraft" || "$APP" == "coiman-mobile" ]]; then
+    elif [[ "$APP" == "solidcraft" || "$APP" == "fieldcraft" || "$APP" == "pcbcraft" || "$APP" == "ferrite" || "$APP" == "rustgis" || "$APP" == "vectorcraft" || "$APP" == "cadcraft" || "$APP" == "designcraft" || "$APP" == "effectcraft" || "$APP" == "filmcraft" || "$APP" == "wordcraft" || "$APP" == "photocraft" || "$APP" == "lightcraft" || "$APP" == "anicraft" || "$APP" == "materialcraft" || "$APP" == "coiman-mobile" ]]; then
         # These apps pin egui-wgpu and egui-winit to the storytold/egui fork at the same rev as eframe.
         # Replacing either with the builder copy breaks when that fork's APIs move ahead.
         echo "Skipping builder egui-wgpu copy for $APP (preserving the upstream egui fork)"
@@ -162,7 +162,7 @@ PY
         cp -a "$ROOT/vendor/egui-wgpu" "$src_dir/vendor/egui-wgpu"
     fi
 
-    if [[ "$APP" != "solidcraft" && "$APP" != "fieldcraft" && "$APP" != "pcbcraft" && "$APP" != "ferrite" && "$APP" != "rustgis" && "$APP" != "vectorcraft" && "$APP" != "cadcraft" && "$APP" != "designcraft" && "$APP" != "effectcraft" && "$APP" != "filmcraft" && "$APP" != "wordcraft" && "$APP" != "photocraft" && "$APP" != "lightcraft" && "$APP" != "materialcraft" && "$APP" != "coiman-mobile" ]]; then
+    if [[ "$APP" != "solidcraft" && "$APP" != "fieldcraft" && "$APP" != "pcbcraft" && "$APP" != "ferrite" && "$APP" != "rustgis" && "$APP" != "vectorcraft" && "$APP" != "cadcraft" && "$APP" != "designcraft" && "$APP" != "effectcraft" && "$APP" != "filmcraft" && "$APP" != "wordcraft" && "$APP" != "photocraft" && "$APP" != "lightcraft" && "$APP" != "anicraft" && "$APP" != "materialcraft" && "$APP" != "coiman-mobile" ]]; then
         python3 "$ROOT/lib/cargo_patches.py" patch-crates-io "$src_dir/Cargo.toml" egui-wgpu "vendor/egui-wgpu" "https://github.com/storytold/egui.git"
     fi
 
