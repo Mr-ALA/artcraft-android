@@ -3622,7 +3622,7 @@ PERSIST_RECIPES = {
     } else if !inner.session.recovery_candidates().is_empty() {
         inner.dialog = Some(@UI@::Dialog::Recovery);
     }
-    inner.workspaces = @UI@::dock::WorkspacePrefs::load(&dir.join(@UI@::dock::WORKSPACES_FILE));''',
+    inner.reload_workspaces(dir);''',
         "save": '''inner.remember_layout();
     let prefs = inner.session.prefs.clone();
     if let Err(error) = inner.session.set_prefs(prefs) {

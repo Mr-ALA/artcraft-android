@@ -3693,6 +3693,45 @@ elif app == "filmcraft":
         "                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);\n                    ui.set_min_width(220.0);\n",
     ):
         fixed.append("crates/ui-egui/src/header.rs (single-line workspaces popup for Arabic)")
+
+    # Expose reload_workspaces(dir) so the Android launcher can reload workspaces.json once the
+    # persistent data directory is installed (FilmcraftApp::new runs before start_autosave).
+    window_rs = src / "crates/ui-egui/src/app/window.rs"
+    if window_rs.is_file():
+        wtxt = window_rs.read_text(encoding="utf-8")
+        if "pub fn reload_workspaces(" not in wtxt:
+            anchor = (
+                "    fn workspaces_path(&self) -> Option<std::path::PathBuf> {\n"
+                "        self.session.prefs_path.as_ref().and_then(|p| p.parent()).map(|d| d.join(dock::WORKSPACES_FILE))\n"
+                "    }\n"
+            )
+            if "pub(crate) fn sync_live(&mut self)" in wtxt:
+                helper = (
+                    anchor
+                    + "\n"
+                    + "    pub fn reload_workspaces(&mut self, dir: &std::path::Path) {\n"
+                    + "        let workspace_prefs = dock::WorkspacePrefs::load(&dir.join(dock::WORKSPACES_FILE));\n"
+                    + "        let remembered_layout = workspace_prefs.last.clone();\n"
+                    + "        let workspaces = workspace_prefs\n"
+                    + "            .into_set(&dock::builtin_set())\n"
+                    + "            .edits(craft::behavior::dock::WorkspaceEdits::UntilSaved)\n"
+                    + "            .order(craft::behavior::dock::WorkspaceOrder::ByName)\n"
+                    + "            .deletes(craft::behavior::dock::WorkspaceDeletes::Current);\n"
+                    + "        self.unrestored_layout = remembered_layout.filter(|_| workspaces.current().is_none());\n"
+                    + "        self.workspaces = workspaces;\n"
+                    + "    }\n"
+                )
+            else:
+                helper = (
+                    anchor
+                    + "\n"
+                    + "    pub fn reload_workspaces(&mut self, dir: &std::path::Path) {\n"
+                    + "        self.workspaces = dock::WorkspacePrefs::load(&dir.join(dock::WORKSPACES_FILE));\n"
+                    + "    }\n"
+                )
+            if anchor in wtxt:
+                window_rs.write_text(wtxt.replace(anchor, helper, 1), encoding="utf-8")
+                fixed.append("crates/ui-egui/src/app/window.rs (add reload_workspaces helper)")
 elif app == "vectorcraft":
     # Keep the familiar LTR UI layout on Android while Arabic text renders RTL via BiDi shaping.
     if fix(
