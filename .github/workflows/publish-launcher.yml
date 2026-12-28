@@ -1,0 +1,64 @@
+name: Publish Launcher Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Build APKs workflow run ID containing artcraft-launcher-apk artifact'
+        required: true
+        type: string
+      launcher_version:
+        description: 'Launcher versionName (e.g. 0.14.0-12-android)'
+        required: true
+        type: string
+      summary:
+        description: 'One-line release note summary for the launcher update'
+        required: false
+        default: 'Launcher UI and update improvements'
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    name: Publish New Suite Release with Updated Launcher
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Carry forward suite APKs and publish new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.inputs.run_id }}
+          LAUNCHER_VERSION: ${{ github.event.inputs.launcher_version }}
+          SUMMARY: ${{ github.event.inputs.summary }}
+        run: |
+          set -euo pipefail
+          mkdir -p new-launcher release-apks
+          gh run download "$RUN_ID" -R "$REPO" -n artcraft-launcher-apk -D new-launcher
+          if [ ! -s new-launcher/Artcraft-launcher.apk ]; then
+            echo "::error::artcraft-launcher-apk artifact did not contain Artcraft-launcher.apk"
+            exit 1
+          fi
+
+          LIVE_TAG="$(gh release view -R "$REPO" --json tagName --jq .tagName)"
+          echo "Carrying forward APKs from $LIVE_TAG..."
+          gh release download "$LIVE_TAG" -R "$REPO" --dir release-apks --pattern '*.apk'
+          cp -f new-launcher/Artcraft-launcher.apk release-apks/Artcraft-launcher.apk
+
+          NEXT_TAG="$(python3 - "$LIVE_TAG" <<'PY'
+          import re, sys
+          m = re.match(r"^v?(\d+)\.(\d+)\.(\d+)$", sys.argv[1])
+          if not m:
+              raise SystemExit(f"Unsupported tag format: {sys.argv[1]}")
+          print(f"v{m.group(1)}.{m.group(2)}.{int(m.group(3)) + 1}")
+          PY
+          )"
+
+          RELEASE_NOTES="$(printf 'ArtCraft Launcher release:\n\n- **ArtCraft Launcher (%s)**: %s\n' "$LAUNCHER_VERSION" "$SUMMARY")"
+          echo "Creating release $NEXT_TAG with $(ls -1 release-apks/*.apk | wc -l) APKs..."
+          gh release create "$NEXT_TAG" release-apks/*.apk -R "$REPO" \
+            --title "$NEXT_TAG — ArtCraft Launcher $LAUNCHER_VERSION" \
+            --notes "$RELEASE_NOTES"
