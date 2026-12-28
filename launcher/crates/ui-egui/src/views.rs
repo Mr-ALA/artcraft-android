@@ -819,7 +819,7 @@ impl LauncherUi {
             let t = Tokens::get(ui.ctx());
             widgets::hud(ui, tl!("Pinned"), t.faint);
             ui.add_space(8.0);
-            self.table_section(ui, pinned);
+            self.table_section(ui, "pinned", pinned);
             if !rest.is_empty() {
                 ui.add_space(20.0);
             }
@@ -832,7 +832,7 @@ impl LauncherUi {
             Self::collapsible_section_header(ui, crate::i18n::tr(current(), "ArtCraft Suite"), &mut self.settings.suite_collapsed);
             if !self.settings.suite_collapsed {
                 ui.add_space(8.0);
-                self.table_section(ui, &suite_ids);
+                self.table_section(ui, "suite", &suite_ids);
             }
             if !community_ids.is_empty() {
                 ui.add_space(20.0);
@@ -845,25 +845,25 @@ impl LauncherUi {
                 ui.add_space(4.0);
                 Self::community_section_note(ui);
                 ui.add_space(8.0);
-                self.table_section(ui, &community_ids);
+                self.table_section(ui, "community", &community_ids);
             }
         }
         ui.add_space(24.0);
     }
 
-    fn table_section(&mut self, ui: &mut Ui, ids: &[&'static str]) {
+    fn table_section(&mut self, ui: &mut Ui, section_id: &str, ids: &[&'static str]) {
         if ids.is_empty() {
             return;
         }
         let width = ui.available_width();
         if width < 640.0 {
-            self.mobile_list_view(ui, ids);
+            ui.push_id(section_id, |ui| self.mobile_list_view(ui, ids));
             return;
         } else if width <= 1020.0 {
             // The table's fixed columns plus its 220pt-minimum remainder (and the frame's
             // 32pt of margins) need 1020pt; at or below that the actions column is pushed
             // off the right edge (a phone in landscape is ~960pt wide), so use the tablet list.
-            self.tablet_list_view(ui, ids);
+            ui.push_id(section_id, |ui| self.tablet_list_view(ui, ids));
             return;
         }
         use egui_extras::{Column, TableBuilder};
@@ -881,6 +881,7 @@ impl LauncherUi {
 
         egui::Frame::new().fill(t.bg).stroke(t.hairline()).inner_margin(egui::Margin::symmetric(16, 0)).show(ui, |ui| {
             TableBuilder::new(ui)
+                .id_salt(section_id)
                 .striped(false)
                 .vscroll(false)
                 .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
