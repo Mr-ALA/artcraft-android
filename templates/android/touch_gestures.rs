@@ -3,6 +3,7 @@
 //! - 2-finger tap: Undo (Ctrl+Z).  2-finger double-tap: fit / reset zoom (Ctrl+0).
 //! - 3-finger tap: Redo (Ctrl+Shift+Z).
 //! - 3-finger quick swipe left / right: Undo / Redo.
+//! - 3-finger quick swipe up: toggle immersive fullscreen + F11.
 //! - 3-finger hold + drag: middle-button drag (3D orbit / canvas pan).
 //! - 4-finger tap: toggle immersive fullscreen + F11.
 //! - Right-click: 1-finger long-press (~450 ms, no movement) or 1 finger held + 2nd finger tap.
@@ -16,8 +17,8 @@ use std::time::{Duration, Instant};
 
 const LONG_PRESS: Duration = Duration::from_millis(450);
 const HOLD_TAP_MIN_HOLD: Duration = Duration::from_millis(180);
-const THREE_DRAG_HOLD: Duration = Duration::from_millis(300);
-const FLICK_MAX: Duration = Duration::from_millis(450);
+const THREE_DRAG_HOLD: Duration = Duration::from_millis(380);
+const FLICK_MAX: Duration = Duration::from_millis(380);
 const FLICK_MIN_DIST: f32 = 90.0;
 const DOUBLE_TAP_WINDOW: Duration = Duration::from_millis(450);
 /// Off-screen release point so cancelling a stale primary press never clicks any widget.
@@ -223,14 +224,19 @@ fn process(ctx: &egui::Context, raw: &mut egui::RawInput, full: bool) {
                     } else if !cancelled {
                         if let Some(t0) = st.three_start {
                             let d = st.three_last_c - st.three_start_c;
-                            if now.duration_since(t0) <= FLICK_MAX
-                                && d.x.abs() >= FLICK_MIN_DIST
-                                && d.x.abs() > 2.0 * d.y.abs()
-                            {
-                                // Left = Undo, right = Redo.
-                                push_key(&mut out, Key::Z, true, d.x > 0.0);
-                                st.long_fired = true; // swallow tap/other triggers for this sequence
-                                suppress_primary = true;
+                            if now.duration_since(t0) <= FLICK_MAX {
+                                if d.x.abs() >= FLICK_MIN_DIST && d.x.abs() > 2.0 * d.y.abs() {
+                                    // Left = Undo, right = Redo.
+                                    push_key(&mut out, Key::Z, true, d.x > 0.0);
+                                    st.long_fired = true; // swallow tap/other triggers for this sequence
+                                    suppress_primary = true;
+                                } else if d.y <= -FLICK_MIN_DIST && d.y.abs() > 2.0 * d.x.abs() {
+                                    // Up = Toggle fullscreen.
+                                    FULLSCREEN_TOGGLE.store(true, Ordering::Release);
+                                    push_key(&mut out, Key::F11, false, false);
+                                    st.long_fired = true;
+                                    suppress_primary = true;
+                                }
                             }
                         }
                     }
