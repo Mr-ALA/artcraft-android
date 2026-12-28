@@ -779,6 +779,8 @@ pub(super) fn owns(_state: &mut State, _owner: &[u8]) -> Option<bool> {
             }
         }
 """
+                    view_fn = "seen_view" if "fn seen_view(" in text else "shown_view"
+                    drag_body = drag_body.replace("self.shown_view(", f"self.{view_fn}(")
                     alt_anchor = "        if let Some(range) = cx.scroll_moved(SCROLL_Y) {\n            offset.y = range.start;\n        }\n"
                     if anchor in text:
                         scroll_rs.write_text(text.replace(anchor, anchor + drag_body, 1))
