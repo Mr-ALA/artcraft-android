@@ -48,6 +48,17 @@ embed_craft_assets() {
         export CRAFT_I18N_DIR="$craft_i18n_dir"
         echo "  -> embedding the craft-i18n catalogs"
     fi
+    # Stage ArtCraft Android Arabic catalogs for DeckCraft and AniCraft before RLI..PDI sanitization.
+    if [[ -d "$craft_i18n_dir/locales/ar" ]]; then
+        if [[ -f "$ROOT/data/i18n/deckcraft-ar.tsv" ]]; then
+            cp -f "$ROOT/data/i18n/deckcraft-ar.tsv" "$craft_i18n_dir/locales/ar/deckcraft.tsv"
+            echo "  -> staged DeckCraft Arabic catalog (deckcraft.tsv)"
+        fi
+        if [[ -f "$ROOT/data/i18n/anicraft-ar.tsv" ]]; then
+            cp -f "$ROOT/data/i18n/anicraft-ar.tsv" "$craft_i18n_dir/locales/ar/anicraft.tsv"
+            echo "  -> staged AniCraft Arabic catalog (anicraft.tsv)"
+        fi
+    fi
     # Wrap Arabic catalog values in Unicode RLI..PDI (U+2067..U+2069) so Arabic sentences,
     # punctuation, and mixed Arabic+English runs render with RTL paragraph direction inside
     # the familiar LTR UI layout (storytold/egui epaint keeps zero-width BiDi controls).
@@ -193,6 +204,23 @@ PY
         if [[ -f "$ROOT/data/i18n/lightcraft-ar-formats.json" ]]; then
             cp -f "$ROOT/data/i18n/lightcraft-ar-formats.json" "$ROOT/$SRC/crates/ui-egui/locales/ar-formats.json"
             echo "  -> embedded LightCraft Arabic format catalog (ar-formats.json)"
+        fi
+    fi
+
+    # GridCraft Rust Arabic catalog module
+    if [[ "$APP" == "gridcraft" && -d "$ROOT/$SRC/crates/ui-egui/src/i18n" ]]; then
+        if [[ -f "$ROOT/data/i18n/gridcraft-ar.rs" ]]; then
+            cp -f "$ROOT/data/i18n/gridcraft-ar.rs" "$ROOT/$SRC/crates/ui-egui/src/i18n/ar.rs"
+            echo "  -> embedded GridCraft Arabic catalog (ar.rs)"
+        fi
+    fi
+
+    # SoundCraft Rust Arabic locale module
+    if [[ "$APP" == "soundcraft" && -d "$ROOT/$SRC/crates/ui-egui/locales" ]]; then
+        if [[ -f "$ROOT/data/i18n/soundcraft-ar.rs" ]]; then
+            mkdir -p "$ROOT/$SRC/crates/ui-egui/locales/ar"
+            cp -f "$ROOT/data/i18n/soundcraft-ar.rs" "$ROOT/$SRC/crates/ui-egui/locales/ar/mod.rs"
+            echo "  -> embedded SoundCraft Arabic catalog (locales/ar/mod.rs)"
         fi
     fi
 

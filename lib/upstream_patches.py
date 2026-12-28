@@ -432,6 +432,55 @@ elif app == "cadcraft":
     # UI layout stays LTR (familiar positions) while Arabic text renders RTL via BiDi shaping.
 
 elif app == "gridcraft":
+    # Wire Arabic (ar) catalog module into GridCraft (keeps LTR layout with RLI..PDI Arabic text).
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        "mod de;\n",
+        "mod ar;\nmod de;\n",
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (mod ar)")
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        "    De,\n",
+        "    Ar,\n    De,\n",
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (Language::Ar variant)")
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        "    pub const ALL: [Self; 29] = [\n",
+        "    pub const ALL: [Self; 30] = [\n        Self::Ar,\n",
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (Language::ALL + Ar)")
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        '            Self::De => "Deutsch",\n',
+        '            Self::Ar => "العربية",\n            Self::De => "Deutsch",\n',
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (Language::Ar name)")
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        '            Self::De => "de",\n',
+        '            Self::Ar => "ar",\n            Self::De => "de",\n',
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (Language::Ar code)")
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        '            "de" => Some(Self::De),\n',
+        '            "ar" => Some(Self::Ar),\n            "de" => Some(Self::De),\n',
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (Language::from_tag ar)")
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        "            | Self::Pa => '.',\n",
+        "            | Self::Ar\n            | Self::Pa => '.',\n",
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (Language::Ar decimal separator)")
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        "            Self::De => de::translate(text),\n",
+        "            Self::Ar => ar::translate(text),\n            Self::De => de::translate(text),\n",
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (Language::Ar translate)")
     # Expose GridCraft's Interface size control inside File > Options > General alongside the View
     # ribbon control so Chromebook/tablet users looking in Options find it right away (#212).
     if fix(
@@ -1376,6 +1425,13 @@ elif app == "lightcraft":
         fixed.append("crates/ui-egui/src/menus/ui_commands.rs (language_from_command Arabic)")
 
 elif app == "deckcraft":
+    # Offer Arabic (ar) from the staged craft-i18n catalog while keeping the familiar LTR layout.
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        'pub static LANGUAGES: [&str; 4] = ["en", "de", "fr", "es"];',
+        'pub static LANGUAGES: [&str; 5] = ["en", "de", "fr", "es", "ar"];',
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (enable Arabic language)")
     # Ensure system_font_dirs discovers Android system fonts, shared storage Fonts folder,
     # and app-private fonts folders (#229).
     if fix(
@@ -4411,6 +4467,13 @@ elif app == "transit":
         fixed.append("crates/vst3-host/src/ffi/note_out.rs (cast c_char c.value to i8 on ARM64)")
 
 elif app == "anicraft":
+    # Offer Arabic (ar) from the staged craft-i18n catalog while keeping the familiar LTR layout.
+    if fix(
+        "src/i18n/mod.rs",
+        'pub const READY: &[&str] = &[\n    "az",',
+        'pub const READY: &[&str] = &[\n    "ar", "az",',
+    ):
+        fixed.append("src/i18n/mod.rs (enable Arabic in READY)")
     # Memory caps for Android: the desktop-sized render cache (768MB) + history budget
     # (512MB) + tile textures pushed the process over the device limit within seconds of
     # launch (the render workers churn tile re-renders at startup on this SoC while the
@@ -4582,6 +4645,63 @@ elif app == "designcraft":
         "        let direction = Direction::Ltr;\n",
     ):
         fixed.append("crates/ui-egui/src/app/input.rs (keep LTR layout direction)")
+
+elif app == "soundcraft":
+    # Wire Arabic (ar) locale module into SoundCraft (keeps LTR layout with RLI..PDI Arabic text).
+    if fix(
+        "crates/ui-egui/src/localization.rs",
+        '#[path = "../locales/de/mod.rs"]\nmod de;\n',
+        '#[path = "../locales/ar/mod.rs"]\nmod ar;\n#[path = "../locales/de/mod.rs"]\nmod de;\n',
+    ):
+        fixed.append("crates/ui-egui/src/localization.rs (mod ar)")
+    if fix(
+        "crates/ui-egui/src/localization.rs",
+        '    #[serde(rename = "de")]\n    German,\n',
+        '    #[serde(rename = "ar")]\n    Arabic,\n    #[serde(rename = "de")]\n    German,\n',
+    ):
+        fixed.append("crates/ui-egui/src/localization.rs (Language::Arabic variant)")
+    if fix(
+        "crates/ui-egui/src/localization.rs",
+        "    pub const ALL: [Self; 8] =\n        [Self::English, Self::PortugueseBrazil, Self::French, Self::Spanish, Self::SimplifiedChinese, Self::German, Self::Finnish, Self::Czech];",
+        "    pub const ALL: [Self; 9] =\n        [Self::English, Self::PortugueseBrazil, Self::French, Self::Spanish, Self::SimplifiedChinese, Self::German, Self::Finnish, Self::Czech, Self::Arabic];",
+    ):
+        fixed.append("crates/ui-egui/src/localization.rs (Language::ALL + Arabic)")
+    if fix(
+        "crates/ui-egui/src/localization.rs",
+        '            Self::German => "de",\n',
+        '            Self::Arabic => "ar",\n            Self::German => "de",\n',
+    ):
+        fixed.append("crates/ui-egui/src/localization.rs (Language::Arabic id)")
+    if fix(
+        "crates/ui-egui/src/localization.rs",
+        '            Self::German => "German",\n',
+        '            Self::Arabic => "العربية",\n            Self::German => "German",\n',
+    ):
+        fixed.append("crates/ui-egui/src/localization.rs (Language::Arabic label)")
+    if fix(
+        "crates/ui-egui/src/localization.rs",
+        "            Self::PortugueseBrazil | Self::French | Self::Spanish | Self::German | Self::Finnish | Self::Czech => ",
+        "            Self::PortugueseBrazil | Self::French | Self::Spanish | Self::German | Self::Finnish | Self::Czech | Self::Arabic => ",
+    ):
+        fixed.append("crates/ui-egui/src/localization.rs (Language::Arabic number format)")
+    if fix(
+        "crates/ui-egui/src/localization.rs",
+        "            Self::German => de::translate(source).unwrap_or(source),\n",
+        "            Self::Arabic => ar::translate(source).unwrap_or(source),\n            Self::German => de::translate(source).unwrap_or(source),\n",
+    ):
+        fixed.append("crates/ui-egui/src/localization.rs (Language::Arabic translate)")
+    if fix(
+        "crates/ui-egui/src/localization.rs",
+        "        Language::German => de::ERROR_TEMPLATES,\n",
+        "        Language::Arabic => ar::ERROR_TEMPLATES,\n        Language::German => de::ERROR_TEMPLATES,\n",
+    ):
+        fixed.append("crates/ui-egui/src/localization.rs (Language::Arabic ERROR_TEMPLATES)")
+    if fix(
+        "crates/ui-egui/src/localization.rs",
+        "        Language::German => de::translate(source).is_some(),\n",
+        "        Language::Arabic => ar::translate(source).is_some(),\n        Language::German => de::translate(source).is_some(),\n",
+    ):
+        fixed.append("crates/ui-egui/src/localization.rs (Language::Arabic has_translation)")
 
 
 if fixed:
