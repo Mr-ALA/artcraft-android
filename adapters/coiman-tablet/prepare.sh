@@ -1818,7 +1818,7 @@ if "TERMUX_AUTHORITY.equals(tree.getAuthority())" not in text:
         raise SystemExit("the SAF Activity template no longer has the expected REQ_FOLDER branch")
     text = text.replace(folder_anchor, folder_replacement, 1)
 
-destroy_anchor = "    protected void onDestroy() {\n        try {"
+destroy_anchor = "    protected void onDestroy() {\n"
 if "termuxBroker.stop();" not in text:
     if destroy_anchor not in text:
         raise SystemExit("the SAF Activity template no longer has the onDestroy to stop the broker in")
@@ -1827,8 +1827,7 @@ if "termuxBroker.stop();" not in text:
         "    protected void onDestroy() {\n"
         "        if (termuxBroker != null) {\n"
         "            termuxBroker.stop();\n"
-        "        }\n"
-        "        try {",
+        "        }\n",
         1,
     )
 
