@@ -657,7 +657,7 @@ pub(super) fn owns(_state: &mut State, _owner: &[u8]) -> Option<bool> {
                         '    #[cfg(target_os = "android")]\n'
                         '    {\n'
                         '        let is_arabic = cx.env.direction().is_rtl()\n'
-                        '            || env.text.words.keyboard_shortcuts.as_str().chars().any(|c| (\'\\u{0600}\'..=\'\\u{06FF}\').contains(&c));\n'
+                        '            || env.text.words().keyboard_shortcuts.as_str().chars().any(|c| (\'\\u{0600}\'..=\'\\u{06FF}\').contains(&c));\n'
                         '        let line = if is_arabic {\n'
                         '            "اختصارات أندرويد: السحب للرجوع = إغلاق / تراجع  •  رفع الصوت مرتين = إعادة  •  الضغط المطوّل أو التثبيت + نقر بإصبع ثانٍ = النقر الأيمن\\nاللمس المتعدد: النقر بإصبعين = تراجع  •  النقر المزدوج بإصبعين = ملاءمة العرض  •  السحب بإصبعين = تحريك  •  الضم = تكبير وتصغير  •  النقر أو السحب يسارًا/يمينًا بـ 3 أصابع = تراجع / إعادة  •  السحب بـ 3 أصابع = تدوير / تحريك  •  السحب لأعلى بـ 3 أصابع أو النقر بـ 4 أصابع = ملء الشاشة"\n'
                         '        } else {\n'
