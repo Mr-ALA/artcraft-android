@@ -276,6 +276,7 @@ jobs:
 
       - name: Set up Rust & cargo-ndk
         run: |
+          rustup update stable --no-self-update
           rustup target add aarch64-linux-android
           cargo install cargo-ndk --locked
 
