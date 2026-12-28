@@ -4993,6 +4993,10 @@ const ARTCRAFT_ANDROID_SHELL_MARKER: &str = "MARKER_PLACEHOLDER";
 /// immersive mode. `android_main` runs on its own Rust thread, so the Java main (UI) thread is
 /// free and these window calls can run on it without a Java activity subclass.
 fn apply_immersive_fullscreen(app: &AndroidApp) {
+    set_immersive_fullscreen(app, true);
+}
+
+fn set_immersive_fullscreen(app: &AndroidApp, enabled: bool) {
     let app_clone = app.clone();
     app.run_on_java_main_thread(Box::new(move || {
         // SAFETY: AndroidApp owns the live VM pointer for the lifetime of the activity.
@@ -5029,11 +5033,16 @@ fn apply_immersive_fullscreen(app: &AndroidApp) {
                     &[],
                 )?
                 .i()?;
+            let flags = if enabled {
+                (visibility & LIGHT_ICON_FLAGS) | IMMERSIVE
+            } else {
+                visibility & LIGHT_ICON_FLAGS
+            };
             env.call_method(
                 &decor,
                 jni_str!("setSystemUiVisibility"),
                 jni_sig!("(I)V"),
-                &[JValue::Int((visibility & LIGHT_ICON_FLAGS) | IMMERSIVE)],
+                &[JValue::Int(flags)],
             )?;
             Ok(())
         });
@@ -5888,6 +5897,7 @@ static INTENT_READY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBo
     app: AndroidApp,
     modifiers: egui::Modifiers,
     fullscreen_applied: bool,
+    fullscreen_enabled: bool,
     probe: InputProbe,
     bars_theme: Option<bool>,
     back_pending: bool,
@@ -5910,7 +5920,7 @@ impl AndroidShell {{
         mobile_text_bar::set_clipboard_getter(move || android_clipboard_get(&app_clip));
         let app_clip_set = app.clone();
         mobile_text_bar::set_clipboard_setter(move |text| android_clipboard_set(&app_clip_set, text));
-{app_clipboard_init}        {persist_new_body}Self {{ inner, app, modifiers: egui::Modifiers::default(), fullscreen_applied: false, probe: InputProbe::default(), bars_theme: None, back_pending: false, pending_undo: false, closing: false, close_asked: false, _mcp{saf_new_init}{intent_init}{persist_new_init}{staged_new_init}{frame_input_init}{system_theme_init}{export_watch_init} }}
+{app_clipboard_init}        {persist_new_body}Self {{ inner, app, modifiers: egui::Modifiers::default(), fullscreen_applied: false, fullscreen_enabled: true, probe: InputProbe::default(), bars_theme: None, back_pending: false, pending_undo: false, closing: false, close_asked: false, _mcp{saf_new_init}{intent_init}{persist_new_init}{staged_new_init}{frame_input_init}{system_theme_init}{export_watch_init} }}
     }}
 {saf_poll_method}{intent_method}{persist_methods}{staged_methods}{frame_input_methods}
     /// Keep the system-bar icon contrast on the app's active theme: egui's light/dark choice is
@@ -5934,12 +5944,16 @@ impl AndroidShell {{
             .events
             .iter()
             .any(|event| matches!(event, egui::Event::WindowFocused(true)));
-        if !self.fullscreen_applied || refocused {{
+        let toggled = touch_gestures::take_fullscreen_toggle();
+        if toggled {{
+            self.fullscreen_enabled = !self.fullscreen_enabled;
+        }}
+        if !self.fullscreen_applied || refocused || toggled {{
             self.fullscreen_applied = true;
             if refocused {{
                 INTENT_READY.store(true, std::sync::atomic::Ordering::Release);
             }}
-            apply_immersive_fullscreen(&self.app);
+            set_immersive_fullscreen(&self.app, self.fullscreen_enabled);
         }}
     }}
 
