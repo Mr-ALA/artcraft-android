@@ -130,10 +130,66 @@ fn open_labels(entry: &AppEntry, status: &AppStatus) -> Option<(String, String)>
 }
 
 /// How Open (`open`, then plain "Open") and an update (`update`) share `main_w` in `place`: side
-/// by side, stacked in a table row, or `None` for the update alone.
+/// by side, stacked in a table row, or `None` for the update alone. On cards and table rows, plain
+/// "Open" keeps the action row compact so the forget (`×`) and `⋯` buttons never overflow.
 fn update_split<'a>(ui: &Ui, place: Place, main_w: f32, open: &'a str, update: &'a UpdateLabels) -> Option<widgets::Split<'a>> {
     let rights: Vec<&str> = std::iter::once(update.label.as_str()).chain(update.shorter.iter().copied()).collect();
-    widgets::split_layout(ui, main_w, &[open, tl!("Open")], &rights, place == Place::Row)
+    let lefts: &[&str] = if place == Place::Details { &[open, tl!("Open")] } else { &[tl!("Open")] };
+    widgets::split_layout(ui, main_w, lefts, &rights, place == Place::Row)
+}
+
+/// Shortens an `"old → new"` update version pair to fit within `room` pixels in the card strip
+/// without ever truncating the target (`new`) version. Returns `(spans, was_compacted)`.
+fn fit_strip_version(ui: &Ui, version: &[(String, bool)], room: f32) -> (Vec<(String, bool)>, bool) {
+    let fits = |parts: &[(String, bool)]| -> bool {
+        let total: f32 = parts.iter().map(|(s, _)| widgets::hud_galley(ui, s, Color32::WHITE).size().x).sum();
+        total <= room
+    };
+    if fits(version) || version.len() != 2 {
+        return (version.to_vec(), false);
+    }
+    let Some(from) = version[0].0.strip_suffix(" → ") else {
+        return (version.to_vec(), false);
+    };
+    let to = version[1].0.as_str();
+
+    if let (Some((f_base, f_rev)), Some((t_base, t_rev))) = (from.split_once("-android."), to.split_once("-android."))
+        && f_base == t_base
+    {
+        let cand = vec![(format!("{f_base}-android.{f_rev} → "), false), (format!(".{t_rev}"), true)];
+        if fits(&cand) {
+            return (cand, true);
+        }
+        let cand_short = vec![(format!("{f_base}-a{f_rev} → "), false), (format!(".{t_rev}"), true)];
+        if fits(&cand_short) {
+            return (cand_short, true);
+        }
+    }
+
+    let f_compact = from.replace("-android.", "-a");
+    let t_compact = to.replace("-android.", "-a");
+    if f_compact != from || t_compact != to {
+        let cand = vec![(format!("{f_compact} → "), false), (t_compact, true)];
+        if fits(&cand) {
+            return (cand, true);
+        }
+    }
+
+    let cand = vec![("→ ".to_string(), false), (to.to_string(), true)];
+    if fits(&cand) {
+        return (cand, true);
+    }
+    (vec![("→ ".to_string(), false), (to.replace("-android.", "-a"), true)], true)
+}
+
+/// Compact `"from → to"` formatting for narrow table/list cells so the target version stays visible.
+fn compact_update_pair(from: &str, to: &str) -> (String, String) {
+    if let (Some((f_base, f_rev)), Some((t_base, t_rev))) = (from.split_once("-android."), to.split_once("-android."))
+        && f_base == t_base
+    {
+        return (format!("{f_base}-a{f_rev} → "), format!(".{t_rev}"));
+    }
+    (format!("{} → ", from.replace("-android.", "-a")), to.replace("-android.", "-a"))
 }
 
 /// Why a newer release noted beside an installed copy isn't offered as an update: `newer` from
@@ -144,7 +200,7 @@ fn out_of_reach_tip(newer: Option<String>) -> Option<String> {
 
 /// The width of the main button: what's left of `width` beside the square `⋯` menu.
 fn main_width(ui: &Ui, width: f32) -> f32 {
-    (width - theme::CONTROL_H - ui.spacing().item_spacing.x).max(120.0)
+    (width - theme::CONTROL_H - ui.spacing().item_spacing.x).max(80.0)
 }
 
 /// The width of a table row's actions, after a pinned row's grip.
@@ -698,9 +754,14 @@ impl LauncherUi {
                 let github_w = widgets::hud_galley(&strip_ui, &format!("{} ↗", tl!("GitHub")), t.muted).size().x;
                 let room = (strip_ui.available_width() - github_w - 16.0).max(0.0);
                 let highlight = if in_colour { t.app_ink(app) } else { t.muted };
+                let (fitted_version, compacted) = fit_strip_version(&strip_ui, &version, room);
                 let spans: Vec<(&str, egui::Color32)> =
-                    version.iter().map(|(text, lit)| (text.as_str(), if *lit { highlight } else { t.muted })).collect();
-                let r = widgets::hud_elided_spans(&mut strip_ui, &spans, room);
+                    fitted_version.iter().map(|(text, lit)| (text.as_str(), if *lit { highlight } else { t.muted })).collect();
+                let mut r = widgets::hud_elided_spans(&mut strip_ui, &spans, room);
+                if compacted {
+                    let full_text: String = version.iter().map(|(s, _)| s.as_str()).collect();
+                    r = r.on_hover_text(full_text);
+                }
                 if let Some(tip) = out_of_reach_tip(self.out_of_reach(&entry)) {
                     r.on_hover_text(tip);
                 }
@@ -900,7 +961,10 @@ impl LauncherUi {
                                     widgets::wordmark_in(ui, entry.app, 15.0, installed);
 
                                     let ver_text = match (status == AppStatus::UpdateAvailable).then(|| entry.installed_label().zip(entry.latest_label())).flatten() {
-                                        Some((from, to)) => format!("v{from} \u{2192} v{to}"),
+                                        Some((from, to)) => {
+                                            let (f, t_ver) = compact_update_pair(&from, &to);
+                                            format!("{f}{t_ver}")
+                                        }
                                         None => match (entry.installed_label(), entry.latest_label()) {
                                             (Some(installed), _) => format!("v{installed}"),
                                             (None, Some(latest)) => format!("v{latest}"),
@@ -987,7 +1051,10 @@ impl LauncherUi {
 
                             // Version
                             let ver_text = match (status == AppStatus::UpdateAvailable).then(|| entry.installed_label().zip(entry.latest_label())).flatten() {
-                                Some((from, to)) => format!("v{from} \u{2192} v{to}"),
+                                Some((from, to)) => {
+                                    let (f, t_ver) = compact_update_pair(&from, &to);
+                                    format!("{f}{t_ver}")
+                                }
                                 None => match (entry.installed_label(), entry.latest_label()) {
                                     (Some(installed), _) => format!("v{installed}"),
                                     (None, Some(latest)) => format!("v{latest}"),
@@ -1209,7 +1276,15 @@ impl LauncherUi {
     fn table_version_cell(&self, ui: &mut Ui, entry: &AppEntry, status: &AppStatus, t: &Tokens) {
         let mono = |text: String, color| RichText::new(text).family(egui::FontFamily::Monospace).color(color);
         let (first, second) = match (*status == AppStatus::UpdateAvailable).then(|| entry.installed_label().zip(entry.latest_label())).flatten() {
-            Some((from, to)) => (mono(format!("{from} → "), t.ink), Some(mono(to, t.app_ink(entry.app)))),
+            Some((from, to)) => {
+                let full_from = format!("{from} → ");
+                let (f_txt, t_txt) = if full_from.len() + to.len() > 20 {
+                    compact_update_pair(&from, &to)
+                } else {
+                    (full_from, to)
+                };
+                (mono(f_txt, t.ink), Some(mono(t_txt, t.app_ink(entry.app))))
+            }
             None => match (entry.installed_label(), entry.latest_label()) {
                 (Some(installed), _) => {
                     let note =
@@ -1286,9 +1361,12 @@ impl LauncherUi {
     /// paused download shows its own controls instead.
     fn table_row_h(&self, ui: &Ui, entry: &AppEntry, status: &AppStatus) -> f32 {
         let busy = entry.job.is_some() || (entry.paused.is_some() && self.caps.manage_apps);
+        let show_forget = entry.forgotten_update_version(&self.settings).is_none();
+        let raw_w = main_width(ui, TABLE_ACTIONS_W);
+        let btn_w = if show_forget { (raw_w - theme::CONTROL_H - ui.spacing().item_spacing.x).max(80.0) } else { raw_w };
         let stacked = !busy
             && UpdateLabels::of(self.primary_action(entry, status)).zip(open_labels(entry, status)).is_some_and(|(update, (open, _))| {
-                matches!(update_split(ui, Place::Row, main_width(ui, TABLE_ACTIONS_W), &open, &update), Some(widgets::Split::Stacked { .. }))
+                matches!(update_split(ui, Place::Row, btn_w, &open, &update), Some(widgets::Split::Stacked { .. }))
             });
         // The same space above and below as a row's single button has, halved.
         if stacked { widgets::STACKED_H + (TABLE_ROW_H - theme::CONTROL_H) / 2.0 } else { TABLE_ROW_H }
@@ -1524,9 +1602,12 @@ impl LauncherUi {
         // Check if this update version was forgotten by the user
         let forgotten_version = entry.forgotten_update_version(&self.settings);
         let show_forget = forgotten_version.is_none();
+        let gap = ui.spacing().item_spacing.x;
+        // Reserve room for the inline forget (`×`) button so it and the `⋯` menu never overflow the card.
+        let btn_w = if show_forget { (main_w - theme::CONTROL_H - gap).max(80.0) } else { main_w };
 
         if let Some((open, about)) = open_labels(entry, status)
-            && let Some(split) = update_split(ui, place, main_w, &open, update)
+            && let Some(split) = update_split(ui, place, btn_w, &open, update)
         {
             let (open, install) = widgets::split_button(
                 ui,
@@ -1558,7 +1639,7 @@ impl LauncherUi {
             return;
         }
         // Shortened to fit, it is still read out in full.
-        let resp = widgets::labelled_button(ui, fitted(ui, &update.label, &update.shorter, main_w), &update.label, Kind::Primary, main_w);
+        let resp = widgets::labelled_button(ui, fitted(ui, &update.label, &update.shorter, btn_w), &update.label, Kind::Primary, btn_w);
         let resp = match update.tip {
             Some(tip) => resp.on_hover_text(tip),
             None => resp,
