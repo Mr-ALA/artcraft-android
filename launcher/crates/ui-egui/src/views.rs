@@ -138,58 +138,10 @@ fn update_split<'a>(ui: &Ui, place: Place, main_w: f32, open: &'a str, update: &
     widgets::split_layout(ui, main_w, lefts, &rights, place == Place::Row)
 }
 
-/// Shortens an `"old → new"` update version pair to fit within `room` pixels in the card strip
-/// without ever truncating the target (`new`) version. Returns `(spans, was_compacted)`.
-fn fit_strip_version(ui: &Ui, version: &[(String, bool)], room: f32) -> (Vec<(String, bool)>, bool) {
-    let fits = |parts: &[(String, bool)]| -> bool {
-        let total: f32 = parts.iter().map(|(s, _)| widgets::hud_galley(ui, s, Color32::WHITE).size().x).sum();
-        total <= room
-    };
-    if fits(version) || version.len() != 2 {
-        return (version.to_vec(), false);
-    }
-    let Some(from) = version[0].0.strip_suffix(" → ") else {
-        return (version.to_vec(), false);
-    };
-    let to = version[1].0.as_str();
-
-    if let (Some((f_base, f_rev)), Some((t_base, t_rev))) = (from.split_once("-android."), to.split_once("-android."))
-        && f_base == t_base
-    {
-        let cand = vec![(format!("{f_base}-android.{f_rev} → "), false), (format!(".{t_rev}"), true)];
-        if fits(&cand) {
-            return (cand, true);
-        }
-        let cand_short = vec![(format!("{f_base}-a{f_rev} → "), false), (format!(".{t_rev}"), true)];
-        if fits(&cand_short) {
-            return (cand_short, true);
-        }
-    }
-
-    let f_compact = from.replace("-android.", "-a");
-    let t_compact = to.replace("-android.", "-a");
-    if f_compact != from || t_compact != to {
-        let cand = vec![(format!("{f_compact} → "), false), (t_compact, true)];
-        if fits(&cand) {
-            return (cand, true);
-        }
-    }
-
-    let cand = vec![("→ ".to_string(), false), (to.to_string(), true)];
-    if fits(&cand) {
-        return (cand, true);
-    }
-    (vec![("→ ".to_string(), false), (to.replace("-android.", "-a"), true)], true)
-}
-
-/// Compact `"from → to"` formatting for narrow table/list cells so the target version stays visible.
-fn compact_update_pair(from: &str, to: &str) -> (String, String) {
-    if let (Some((f_base, f_rev)), Some((t_base, t_rev))) = (from.split_once("-android."), to.split_once("-android."))
-        && f_base == t_base
-    {
-        return (format!("{f_base}-a{f_rev} → "), format!(".{t_rev}"));
-    }
-    (format!("{} → ", from.replace("-android.", "-a")), to.replace("-android.", "-a"))
+/// Whether `spans` fits on a single line within `room` pixels in the card's HUD mono font.
+fn strip_fits_one_line(ui: &Ui, spans: &[(String, bool)], room: f32) -> bool {
+    let total: f32 = spans.iter().map(|(s, _)| widgets::hud_galley(ui, s, Color32::WHITE).size().x).sum();
+    total <= room
 }
 
 /// Why a newer release noted beside an installed copy isn't offered as an update: `newer` from
@@ -754,16 +706,37 @@ impl LauncherUi {
                 let github_w = widgets::hud_galley(&strip_ui, &format!("{} ↗", tl!("GitHub")), t.muted).size().x;
                 let room = (strip_ui.available_width() - github_w - 16.0).max(0.0);
                 let highlight = if in_colour { t.app_ink(app) } else { t.muted };
-                let (fitted_version, compacted) = fit_strip_version(&strip_ui, &version, room);
-                let spans: Vec<(&str, egui::Color32)> =
-                    fitted_version.iter().map(|(text, lit)| (text.as_str(), if *lit { highlight } else { t.muted })).collect();
-                let mut r = widgets::hud_elided_spans(&mut strip_ui, &spans, room);
-                if compacted {
-                    let full_text: String = version.iter().map(|(s, _)| s.as_str()).collect();
-                    r = r.on_hover_text(full_text);
-                }
-                if let Some(tip) = out_of_reach_tip(self.out_of_reach(&entry)) {
-                    r.on_hover_text(tip);
+                let out_of_reach = out_of_reach_tip(self.out_of_reach(&entry));
+                if !strip_fits_one_line(&strip_ui, &version, room)
+                    && version.len() == 2
+                    && version[0].0.ends_with(" → ")
+                {
+                    let line1 = version[0].0.trim_end();
+                    let line2 = version[1].0.as_str();
+                    let hud_font = FontId::new(theme::HUD_SIZE, theme::mono());
+                    const GAP: f32 = 2.0;
+                    let total_h = lines_height(&strip_ui, &[&hud_font, &hud_font], GAP);
+                    strip_ui.allocate_ui_with_layout(
+                        vec2(room, STRIP_H),
+                        egui::Layout::top_down(egui::Align::Min),
+                        |ui| {
+                            ui.spacing_mut().item_spacing.y = GAP;
+                            ui.add_space(((STRIP_H - total_h) / 2.0).max(0.0));
+                            let r1 = widgets::hud_elided(ui, line1, t.muted, room);
+                            let r2 = widgets::hud_elided(ui, line2, highlight, room);
+                            if let Some(tip) = out_of_reach {
+                                r1.on_hover_text(&tip);
+                                r2.on_hover_text(tip);
+                            }
+                        },
+                    );
+                } else {
+                    let spans: Vec<(&str, egui::Color32)> =
+                        version.iter().map(|(text, lit)| (text.as_str(), if *lit { highlight } else { t.muted })).collect();
+                    let r = widgets::hud_elided_spans(&mut strip_ui, &spans, room);
+                    if let Some(tip) = out_of_reach {
+                        r.on_hover_text(tip);
+                    }
                 }
             }
             strip_ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -913,7 +886,7 @@ impl LauncherUi {
                 .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
                 .column(Column::remainder().at_least(220.0).clip(true))
                 .column(Column::exact(176.0))
-                .column(Column::exact(150.0))
+                .column(Column::exact(172.0))
                 .column(Column::exact(132.0))
                 .column(Column::exact(104.0))
                 .column(Column::exact(206.0 + grip_w))
@@ -960,19 +933,18 @@ impl LauncherUi {
                                     ui.spacing_mut().item_spacing.y = 2.0;
                                     widgets::wordmark_in(ui, entry.app, 15.0, installed);
 
-                                    let ver_text = match (status == AppStatus::UpdateAvailable).then(|| entry.installed_label().zip(entry.latest_label())).flatten() {
-                                        Some((from, to)) => {
-                                            let (f, t_ver) = compact_update_pair(&from, &to);
-                                            format!("{f}{t_ver}")
-                                        }
-                                        None => match (entry.installed_label(), entry.latest_label()) {
+                                    if let Some((from, to)) = (status == AppStatus::UpdateAvailable).then(|| entry.installed_label().zip(entry.latest_label())).flatten() {
+                                        ui.add(egui::Label::new(RichText::new(format!("v{from} \u{2192}")).size(12.0).color(t.muted)).extend());
+                                        ui.add(egui::Label::new(RichText::new(format!("v{to}")).size(12.0).color(t.app_ink(entry.app))).extend());
+                                    } else {
+                                        let ver_text = match (entry.installed_label(), entry.latest_label()) {
                                             (Some(installed), _) => format!("v{installed}"),
                                             (None, Some(latest)) => format!("v{latest}"),
                                             (None, None) => String::new(),
-                                        },
-                                    };
-                                    if !ver_text.is_empty() {
-                                        ui.label(RichText::new(ver_text).size(12.0).color(t.muted));
+                                        };
+                                        if !ver_text.is_empty() {
+                                            ui.label(RichText::new(ver_text).size(12.0).color(t.muted));
+                                        }
                                     }
                                 });
                             }).response.interact(Sense::click());
@@ -1050,22 +1022,21 @@ impl LauncherUi {
                             }
 
                             // Version
-                            let ver_text = match (status == AppStatus::UpdateAvailable).then(|| entry.installed_label().zip(entry.latest_label())).flatten() {
-                                Some((from, to)) => {
-                                    let (f, t_ver) = compact_update_pair(&from, &to);
-                                    format!("{f}{t_ver}")
-                                }
-                                None => match (entry.installed_label(), entry.latest_label()) {
-                                    (Some(installed), _) => format!("v{installed}"),
-                                    (None, Some(latest)) => format!("v{latest}"),
-                                    (None, None) => String::new(),
-                                },
-                            };
                             ui.vertical(|ui| {
-                                ui.set_width(110.0);
+                                ui.set_width(160.0);
                                 ui.spacing_mut().item_spacing.y = 2.0;
-                                if !ver_text.is_empty() {
-                                    ui.label(RichText::new(&ver_text).size(12.0).color(t.muted));
+                                if let Some((from, to)) = (status == AppStatus::UpdateAvailable).then(|| entry.installed_label().zip(entry.latest_label())).flatten() {
+                                    ui.add(egui::Label::new(RichText::new(format!("v{from} \u{2192}")).size(12.0).color(t.muted)).extend());
+                                    ui.add(egui::Label::new(RichText::new(format!("v{to}")).size(12.0).color(t.app_ink(entry.app))).extend());
+                                } else {
+                                    let ver_text = match (entry.installed_label(), entry.latest_label()) {
+                                        (Some(installed), _) => format!("v{installed}"),
+                                        (None, Some(latest)) => format!("v{latest}"),
+                                        (None, None) => String::new(),
+                                    };
+                                    if !ver_text.is_empty() {
+                                        ui.label(RichText::new(&ver_text).size(12.0).color(t.muted));
+                                    }
                                 }
                             });
 
@@ -1275,16 +1246,28 @@ impl LauncherUi {
     /// purpose; the latest, for an app not installed yet.
     fn table_version_cell(&self, ui: &mut Ui, entry: &AppEntry, status: &AppStatus, t: &Tokens) {
         let mono = |text: String, color| RichText::new(text).family(egui::FontFamily::Monospace).color(color);
-        let (first, second) = match (*status == AppStatus::UpdateAvailable).then(|| entry.installed_label().zip(entry.latest_label())).flatten() {
-            Some((from, to)) => {
-                let full_from = format!("{from} → ");
-                let (f_txt, t_txt) = if full_from.len() + to.len() > 20 {
-                    compact_update_pair(&from, &to)
-                } else {
-                    (full_from, to)
-                };
-                (mono(f_txt, t.ink), Some(mono(t_txt, t.app_ink(entry.app))))
+        if let Some((from, to)) = (*status == AppStatus::UpdateAvailable).then(|| entry.installed_label().zip(entry.latest_label())).flatten() {
+            let single_line = format!("{from} → {to}");
+            let mono_font = egui::TextStyle::Monospace.resolve(ui.style());
+            let single_w = ui
+                .fonts_mut(|f| f.layout_no_wrap(single_line, mono_font.clone(), t.ink))
+                .size()
+                .x;
+            if single_w > ui.available_width() {
+                let out_of_reach = out_of_reach_tip(self.out_of_reach(entry));
+                centered_lines(ui, &[&mono_font, &mono_font], 2.0, |ui| {
+                    let r1 = ui.add(egui::Label::new(mono(format!("{from} →"), t.ink)).extend());
+                    let r2 = ui.add(egui::Label::new(mono(to, t.app_ink(entry.app))).extend());
+                    if let Some(tip) = out_of_reach {
+                        r1.on_hover_text(&tip);
+                        r2.on_hover_text(tip);
+                    }
+                });
+                return;
             }
+        }
+        let (first, second) = match (*status == AppStatus::UpdateAvailable).then(|| entry.installed_label().zip(entry.latest_label())).flatten() {
+            Some((from, to)) => (mono(format!("{from} → "), t.ink), Some(mono(to, t.app_ink(entry.app)))),
             None => match (entry.installed_label(), entry.latest_label()) {
                 (Some(installed), _) => {
                     let note =
