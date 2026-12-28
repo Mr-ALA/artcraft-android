@@ -184,6 +184,18 @@ print(f"  -> built merged Arabic UI catalog ({len(entries)} entries from {', '.j
 PY
     fi
 
+    # LightCraft JSON Arabic catalogs (embedded by build.rs and i18n.rs)
+    if [[ "$APP" == "lightcraft" && -d "$ROOT/$SRC/crates/ui-egui/locales" ]]; then
+        if [[ -f "$ROOT/data/i18n/lightcraft-ar.json" ]]; then
+            cp -f "$ROOT/data/i18n/lightcraft-ar.json" "$ROOT/$SRC/crates/ui-egui/locales/ar.json"
+            echo "  -> embedded LightCraft Arabic catalog (ar.json)"
+        fi
+        if [[ -f "$ROOT/data/i18n/lightcraft-ar-formats.json" ]]; then
+            cp -f "$ROOT/data/i18n/lightcraft-ar-formats.json" "$ROOT/$SRC/crates/ui-egui/locales/ar-formats.json"
+            echo "  -> embedded LightCraft Arabic format catalog (ar-formats.json)"
+        fi
+    fi
+
     # PdfCraft OCR models
     if [[ "$APP" == "pdfcraft" ]]; then
         local models_dir="$ROOT/$SRC/assets/models"

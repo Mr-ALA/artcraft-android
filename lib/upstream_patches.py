@@ -1352,6 +1352,29 @@ elif app == "lightcraft":
     ):
         fixed.append("crates/ui-egui/src/panels/detail.rs (Android wait_for_draft budget)")
 
+    # Wire embedded Arabic UI language (العربية / ar) from locales/ar.json & locales/ar-formats.json.
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        '    Vi, "vi", "Tiếng Việt", "Latn", include_str!("../locales/vi.json");\n',
+        '    Vi, "vi", "Tiếng Việt", "Latn", include_str!("../locales/vi.json");\n'
+        '    Ar, "ar", "العربية", "Arab", include_str!("../locales/ar.json");\n',
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (add Arabic Locale::Ar)")
+    if fix(
+        "crates/ui-egui/src/menus/ui_commands.rs",
+        '    ("app.language.traditionalChinese", crate::i18n::Locale::ZhHant.name(), None, ""),\n',
+        '    ("app.language.traditionalChinese", crate::i18n::Locale::ZhHant.name(), None, ""),\n'
+        '    ("app.language.arabic", crate::i18n::Locale::Ar.name(), None, ""),\n',
+    ):
+        fixed.append("crates/ui-egui/src/menus/ui_commands.rs (LANGUAGE_COMMANDS Arabic)")
+    if fix(
+        "crates/ui-egui/src/menus/ui_commands.rs",
+        '        "app.language.traditionalChinese" => Some(crate::i18n::Locale::ZhHant),\n',
+        '        "app.language.traditionalChinese" => Some(crate::i18n::Locale::ZhHant),\n'
+        '        "app.language.arabic" => Some(crate::i18n::Locale::Ar),\n',
+    ):
+        fixed.append("crates/ui-egui/src/menus/ui_commands.rs (language_from_command Arabic)")
+
 elif app == "deckcraft":
     # Ensure system_font_dirs discovers Android system fonts, shared storage Fonts folder,
     # and app-private fonts folders (#229).
@@ -4130,6 +4153,14 @@ elif app == "solidcraft":
         '                .spawn(move || {',
     ):
         fixed.append("crates/ui-egui/src/open_meshing.rs (8 MiB stack for open-meshing)")
+
+    # Keep the familiar LTR UI layout on Android while Arabic text renders RTL via BiDi shaping.
+    if fix(
+        "crates/ui-egui/src/i18n.rs",
+        '        "ar" | "fa" | "he" => Direction::Rtl,\n',
+        '        "ar" | "fa" | "he" => Direction::Ltr,\n',
+    ):
+        fixed.append("crates/ui-egui/src/i18n.rs (keep LTR panel layout for Arabic on Android)")
 
 elif app == "notecraft":
     if fix(
