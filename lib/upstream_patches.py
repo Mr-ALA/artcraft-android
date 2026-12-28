@@ -1403,6 +1403,12 @@ elif app == "lightcraft":
 
     # Wire embedded Arabic UI language (العربية / ar) from locales/ar.json & locales/ar-formats.json.
     if fix(
+        "crates/ui-egui/src/lib.rs",
+        "#![forbid(unsafe_code)]\n",
+        "#![forbid(unsafe_code)]\n#![allow(text_direction_codepoint_in_literal)]\n",
+    ):
+        fixed.append("crates/ui-egui/src/lib.rs (allow RLI/PDI BiDi isolates in tr-formats.rs)")
+    if fix(
         "crates/ui-egui/src/i18n.rs",
         '    Vi, "vi", "Tiếng Việt", "Latn", include_str!("../locales/vi.json");\n',
         '    Vi, "vi", "Tiếng Việt", "Latn", include_str!("../locales/vi.json");\n'
