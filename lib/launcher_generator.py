@@ -55,6 +55,7 @@ if (custom / "Cargo.toml").is_file() and (custom / "src" / "lib.rs").is_file():
         shutil.copy2(root / "templates" / "android" / "mcp_http.rs", android_dir / "src" / "mcp_http.rs")
     shutil.copy2(root / "templates" / "android" / text_bar_file, android_dir / "src" / "mobile_text_bar.rs")
     shutil.copy2(root / "templates" / "android" / "touch_gestures.rs", android_dir / "src" / "touch_gestures.rs")
+    shutil.copy2(root / "templates" / "android" / "crash_reporter.rs", android_dir / "src" / "crash_reporter.rs")
     shutil.copy2(root / "templates" / "android" / "gpu_fallback.rs", android_dir / "src" / "gpu_fallback.rs")
     if app in ("subcraft", "tracedraw", "picassosuite", "bimcraft", "earthcraft", "mapcraft", "transit", "anicraft", "papercraft", "ferrite", "pixelcraft", "clothcraft"):
         tg = android_dir / "src" / "touch_gestures.rs"
@@ -4779,6 +4780,7 @@ icon = "@mipmap/ic_launcher"
     imports.append("mod mcp_http;")
     imports.append("mod mobile_text_bar;")
     imports.append("mod touch_gestures;")
+    imports.append("mod crash_reporter;")
     imports.append("mod gpu_fallback;")
     # The custom IME bridge is removed: reference Android apps use egui's native IME via
     # android-activity + eframe, without an EditText bridge. The custom bridge conflicts with
@@ -6470,6 +6472,7 @@ fn android_main(android_app: android_activity::AndroidApp) {{
             .with_max_level(log::LevelFilter::Info)
             .with_tag("{package_name}"),
     );
+    crash_reporter::install("{package_name}", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
     log::info!("{{ARTCRAFT_ANDROID_SHELL_MARKER}} ready ({{}})", saf::SAF_MARKER);
     apply_immersive_fullscreen(&android_app);
     egui_winit::android_activity::set_activity(android_app.activity_as_ptr());
@@ -6570,6 +6573,7 @@ fn android_main(android_app: android_activity::AndroidApp) {{
             .with_max_level(log::LevelFilter::Info)
             .with_tag("{package_name}"),
     );
+    crash_reporter::install("{package_name}", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
     log::info!("{{ARTCRAFT_ANDROID_SHELL_MARKER}} ready ({{}})", saf::SAF_MARKER);
     apply_immersive_fullscreen(&android_app);
     egui_winit::android_activity::set_activity(android_app.activity_as_ptr());
@@ -6650,6 +6654,7 @@ fn android_main(android_app: android_activity::AndroidApp) {{
     shutil.copy2(root / "templates" / "android" / "system_fonts.rs", staging_dir / "src" / "system_fonts.rs")
     shutil.copy2(root / "templates" / "android" / text_bar_file, staging_dir / "src" / "mobile_text_bar.rs")
     shutil.copy2(root / "templates" / "android" / "touch_gestures.rs", staging_dir / "src" / "touch_gestures.rs")
+    shutil.copy2(root / "templates" / "android" / "crash_reporter.rs", staging_dir / "src" / "crash_reporter.rs")
     shutil.copy2(root / "templates" / "android" / "gpu_fallback.rs", staging_dir / "src" / "gpu_fallback.rs")
     if app in ("subcraft", "tracedraw", "picassosuite", "bimcraft", "earthcraft", "mapcraft", "transit", "anicraft", "papercraft", "ferrite", "pixelcraft", "clothcraft"):
         tg = staging_dir / "src" / "touch_gestures.rs"

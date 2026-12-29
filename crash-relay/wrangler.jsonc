@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "artcraft-crash-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    "GITHUB_REPO": "Mr-ALA/artcraft-android",
+    "CRASH_LABEL": "crash-report"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

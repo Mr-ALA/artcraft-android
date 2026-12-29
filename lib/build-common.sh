@@ -281,6 +281,10 @@ if [[ -d "$ANDROID_DIR/java" ]]; then
     python3 "$ROOT/lib/cargo_patches.py" install-updater "$ROOT/templates/android/UpdateCheck.java" "$UPDATER_DIR/UpdateCheck.java" \
         "$BUILDER_VERSION" "$UPDATE_API_URL" "$UPDATE_PAGE_URL"
     echo "  -> installed the update checker (builder version $BUILDER_VERSION)"
+    if [[ -f "$ROOT/templates/android/CrashReporter.java" ]]; then
+        cp -f "$ROOT/templates/android/CrashReporter.java" "$UPDATER_DIR/CrashReporter.java"
+        echo "  -> installed automatic crash reporter (CrashReporter.java)"
+    fi
 fi
 
 IME_DIR="$ANDROID_DIR/java/com/artcraft/ime"
