@@ -3840,7 +3840,21 @@ fn app_data_dir(app: &AndroidApp) -> Option<std::path::PathBuf> {
         if s.contains("/Android/data/") {
             let replaced = s.replace("/Android/data/", "/Android/media/");
             let media_path = std::path::PathBuf::from(replaced);
-            let _ = std::fs::create_dir_all(&media_path);
+            if let Err(err) = std::fs::create_dir_all(&media_path) {
+                log::warn!("app_data_dir: cannot create {}: {err}; falling back to {}", media_path.display(), path.display());
+                let _ = std::fs::create_dir_all(&path);
+                if path.is_dir() {
+                    return Some(path);
+                }
+                return app.internal_data_path();
+            }
+            if !media_path.is_dir() {
+                let _ = std::fs::create_dir_all(&path);
+                if path.is_dir() {
+                    return Some(path);
+                }
+                return app.internal_data_path();
+            }
             if path.exists() && path != media_path {
                 migrate_dir_contents(&path, &media_path);
             }
