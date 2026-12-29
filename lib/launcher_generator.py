@@ -253,7 +253,7 @@ SPECIAL = {
     "filmcraft": {"app_type": "FilmcraftApp", "construct": "{app}::new(Session::default())"},
     "pdfcraft": {"construct": "{app}::new()"},
     "effectcraft": {"app_type": "EffectcraftApp", "construct": "{app}::new(effectcraft_host::session())"},
-    "lightcraft": {"app_type": "LightcraftApp", "construct": "{app}::new(Session::new().with_fs(), Services::default())"},
+    "lightcraft": {"app_type": "LightcraftApp", "construct": "{app}::new(Session::new().with_fs().with_default_face_models().with_default_denoise_models().with_default_sam3_model(), Services::default())"},
     "figcraft": {"app_type": "FigApp", "construct": "{app}::new(Session::new(), Box::new(NoServices))"},
     "wordcraft": {
         "app_type": "WordApp",
@@ -4661,6 +4661,14 @@ exported = false
 foreground_service_type = "dataSync"
 """
 
+    engine_features = ""
+    if app == "lightcraft":
+        # Enable pure-Rust AI Denoise (faer-core + RawNIND catalog) and SAM 3 AI Masks (candle CPU + wgpu).
+        engine_features = ', features = ["denoise", "rawnind-model", "sam"]'
+    elif app == "filmcraft":
+        # Enable pure-Rust Whisper speech-to-text (+ HTTPS model downloads) and Kokoro neural TTS voices.
+        engine_features = ', features = ["whisper", "speech-download", "neural-voices"]'
+
     manifest = f'''[package]
 name = "{app}-android"
 version.workspace = true
@@ -4671,7 +4679,7 @@ license.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-{engine_pkg} = {{ path = "../../crates/engine" }}
+{engine_pkg} = {{ path = "../../crates/engine"{engine_features} }}
 {ui_pkg} = {{ path = "../../crates/ui-egui" }}
 eframe = {{ workspace = true, default-features = false, features = {eframe_features} }}
 egui = {{ workspace = true }}
@@ -5650,14 +5658,14 @@ fn install_cadcraft_io() {
                 # FilmCraft 0.21.2+ builds its frame server and font catalogue on the context.
                 construct_expr = construct_expr.replace("Session::default())", "Session::default(), &cc.egui_ctx)")
             if app == "lightcraft" and ".with_fs()" not in construct_expr:
-                construct_expr = construct_expr.replace("Session::new()", "Session::new().with_fs()")
+                construct_expr = construct_expr.replace("Session::new()", "Session::new().with_fs().with_default_face_models().with_default_denoise_models().with_default_sam3_model()")
         else:
             if "Services::default()" not in construct:
                 raise SystemExit(f"The SAF recipe for {app} expects a `Services::default()` constructor, found: {construct}")
             construct_expr = construct.replace("Services::default()", "platform_services")
             # Ensure filesystem hooks are installed for apps that need to read staged files (e.g., lightcraft with SAF)
             if app == "lightcraft" and ".with_fs()" not in construct_expr:
-                construct_expr = construct_expr.replace("Session::new()", "Session::new().with_fs()")
+                construct_expr = construct_expr.replace("Session::new()", "Session::new().with_fs().with_default_face_models().with_default_denoise_models().with_default_sam3_model()")
             if not saf_setup:
                 saf_setup = "    let platform_services = saf_services(saf_bridge.clone_ref(), std::sync::Arc::clone(&saf_state), saf_inbox.clone());\n"
         inner_decl = "let mut inner" if post_construct else "let inner"
