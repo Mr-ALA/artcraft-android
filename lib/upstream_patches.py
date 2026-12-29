@@ -1252,15 +1252,34 @@ elif app == "lightcraft":
     # Android (the same path a file system without locks already takes).
     if fix(
         "crates/engine/src/memory.rs",
-        '#[cfg(target_os = "linux")]',
-        '#[cfg(any(target_os = "linux", target_os = "android"))]',
+        'pub(crate) fn total_ram() -> Option<usize> {\n'
+        '    #[cfg(target_os = "linux")]\n'
+        '    {\n'
+        '        lightcraft_sysmem::effective_total().map(|b| usize::try_from(b).unwrap_or(usize::MAX))\n'
+        '    }\n',
+        'pub(crate) fn total_ram() -> Option<usize> {\n'
+        '    #[cfg(any(target_os = "linux", target_os = "android"))]\n'
+        '    {\n'
+        '        lightcraft_sysmem::effective_total().map(|b| usize::try_from(b).unwrap_or(usize::MAX))\n'
+        '    }\n',
     ):
-        fixed.append("crates/engine/src/memory.rs (Android meminfo)")
-    fix(
+        fixed.append("crates/engine/src/memory.rs (Android total_ram meminfo)")
+    if fix(
         "crates/engine/src/memory.rs",
-        '#[cfg(not(target_os = "linux"))]',
-        '#[cfg(not(any(target_os = "linux", target_os = "android")))]',
-    )
+        'pub(crate) fn available_ram() -> Option<u64> {\n'
+        '    #[cfg(target_os = "linux")]\n'
+        '    {\n'
+        '        lightcraft_sysmem::available()\n'
+        '    }\n'
+        '    #[cfg(not(target_os = "linux"))]\n',
+        'pub(crate) fn available_ram() -> Option<u64> {\n'
+        '    #[cfg(any(target_os = "linux", target_os = "android"))]\n'
+        '    {\n'
+        '        lightcraft_sysmem::available()\n'
+        '    }\n'
+        '    #[cfg(not(any(target_os = "linux", target_os = "android")))]\n',
+    ):
+        fixed.append("crates/engine/src/memory.rs (Android available_ram meminfo)")
     fix(
         "crates/engine/src/memory.rs",
         '#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "freebsd")))]',
