@@ -1251,6 +1251,53 @@ elif app == "lightcraft":
     # only there to keep two *programs* apart, so treat a busy lock as unprotected on
     # Android (the same path a file system without locks already takes).
     if fix(
+        "crates/engine/src/memory.rs",
+        '#[cfg(target_os = "linux")]',
+        '#[cfg(any(target_os = "linux", target_os = "android"))]',
+    ):
+        fixed.append("crates/engine/src/memory.rs (Android meminfo)")
+    fix(
+        "crates/engine/src/memory.rs",
+        '#[cfg(not(target_os = "linux"))]',
+        '#[cfg(not(any(target_os = "linux", target_os = "android")))]',
+    )
+    fix(
+        "crates/engine/src/memory.rs",
+        '#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "freebsd")))]',
+        '#[cfg(not(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "freebsd")))]',
+    )
+    if fix(
+        "crates/engine/src/memory.rs",
+        'fn budget_for(total: Option<usize>) -> usize {\n'
+        '    let cap = 3usize << 29; // 1.5 GiB\n'
+        '    match total {\n'
+        '        // at least a byte: 0 means "not computed yet" to [`budget`]\n'
+        '        Some(ram) => (ram / 4).clamp(1, cap),\n'
+        '        None => cap,\n'
+        '    }\n'
+        '}\n',
+        'fn budget_for(total: Option<usize>) -> usize {\n'
+        '    #[cfg(target_os = "android")]\n'
+        '    {\n'
+        '        let cap = 512usize << 20; // 512 MiB cap for Android/HarmonyOS LMKD\n'
+        '        return match total {\n'
+        '            Some(ram) => (ram / 8).clamp(128 << 20, cap),\n'
+        '            None => 256usize << 20,\n'
+        '        };\n'
+        '    }\n'
+        '    #[cfg(not(target_os = "android"))]\n'
+        '    {\n'
+        '        let cap = 3usize << 29; // 1.5 GiB\n'
+        '        match total {\n'
+        '            // at least a byte: 0 means "not computed yet" to [`budget`]\n'
+        '            Some(ram) => (ram / 4).clamp(1, cap),\n'
+        '            None => cap,\n'
+        '        }\n'
+        '    }\n'
+        '}\n',
+    ):
+        fixed.append("crates/engine/src/memory.rs (Android 512 MiB LMKD budget cap)")
+    if fix(
         "crates/catalog/src/lock.rs",
         '            Err(TryLockError::WouldBlock) => {\n'
         '                let note = read_note(dir).ok().flatten();\n'
@@ -3922,10 +3969,6 @@ elif app == "vectorcraft":
         "    shown.inner",
     ):
         fixed.append("crates/ui-egui/src/dialogs/modal.rs (keep modal popups above modal dialog)")
-elif app == "lightcraft":
-    if fix("crates/engine/src/memory.rs", '#[cfg(target_os = "linux")]', '#[cfg(any(target_os = "linux", target_os = "android"))]'):
-        fixed.append("crates/engine/src/memory.rs (Android meminfo)")
-    fix("crates/engine/src/memory.rs", '#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "freebsd")))]', '#[cfg(not(any(target_os = "linux", target_os = "android", target_os = "macos", target_os = "freebsd")))]')
 elif app == "pdfcraft":
     # Keep the familiar LTR UI layout on Android while Arabic text renders RTL via BiDi shaping.
     if fix(
