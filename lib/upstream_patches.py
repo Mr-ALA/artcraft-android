@@ -1253,8 +1253,9 @@ elif app == "lightcraft":
     if fix(
         "crates/catalog/src/lock.rs",
         '            Err(TryLockError::WouldBlock) => {\n'
-        '                let owner = std::fs::read(dir.join(OWNER)).ok().and_then(|b| serde_json::from_slice::<LockOwner>(&b).ok());\n'
-        '                return Err(LockError::InUse(owner));\n'
+        '                let note = read_note(dir).ok().flatten();\n'
+        '                let own = own_lock(&held_locks(), id);\n'
+        '                return Err(refusal(dir, own, note));\n'
         '            }\n',
         '            Err(TryLockError::WouldBlock) => {\n'
         '                #[cfg(target_os = "android")]\n'
@@ -1264,8 +1265,9 @@ elif app == "lightcraft":
         '                }\n'
         '                #[cfg(not(target_os = "android"))]\n'
         '                {\n'
-        '                    let owner = std::fs::read(dir.join(OWNER)).ok().and_then(|b| serde_json::from_slice::<LockOwner>(&b).ok());\n'
-        '                    return Err(LockError::InUse(owner));\n'
+        '                    let note = read_note(dir).ok().flatten();\n'
+        '                    let own = own_lock(&held_locks(), id);\n'
+        '                    return Err(refusal(dir, own, note));\n'
         '                }\n'
         '            }\n',
     ):
@@ -1273,12 +1275,12 @@ elif app == "lightcraft":
     if fix(
         "crates/engine/src/library.rs",
         'fn unlocked_warning(lock: Option<&LibraryLock>) -> Option<String> {\n'
-        '    lock.filter(|l| !l.held()).map(|_| {\n',
+        '    lock.filter(|l| !l.held()).map(|l| {\n',
         'fn unlocked_warning(lock: Option<&LibraryLock>) -> Option<String> {\n'
         '    if cfg!(target_os = "android") {\n'
         '        return None;\n'
         '    }\n'
-        '    lock.filter(|l| !l.held()).map(|_| {\n',
+        '    lock.filter(|l| !l.held()).map(|l| {\n',
     ):
         fixed.append("crates/engine/src/library.rs (Android: suppress catalog.lock warning)")
     if fix(
