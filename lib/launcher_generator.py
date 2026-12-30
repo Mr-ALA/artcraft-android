@@ -96,7 +96,7 @@ if android_dir.exists():
             # bridge) has to reach the launcher that is already there. IME is handled natively by
             # Android's input method framework via NativeActivity — egui's TextEdit widgets
             # request the soft keyboard automatically, no bridge needed.
-            for shared in ("system_fonts.rs", "mobile_text_bar.rs", "touch_gestures.rs", "gpu_fallback.rs"):
+            for shared in ("system_fonts.rs", "mobile_text_bar.rs", "touch_gestures.rs", "gpu_fallback.rs", "crash_reporter.rs"):
                 real_shared = text_bar_file if shared == "mobile_text_bar.rs" else shared
                 src_shared = root / "templates" / "android" / real_shared
                 dst_shared = android_dir / "src" / shared
