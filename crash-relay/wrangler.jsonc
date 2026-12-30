@@ -7,6 +7,12 @@
     "GITHUB_REPO": "Mr-ALA/artcraft-android",
     "CRASH_LABEL": "crash-report"
   },
+  "kv_namespaces": [
+    {
+      "binding": "ARTCRAFT_CRASHES",
+      "id": "1021279df9ca410fab0b82d2ec9c8835"
+    }
+  ],
   "observability": {
     "enabled": true
   }
