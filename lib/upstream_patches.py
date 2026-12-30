@@ -1508,13 +1508,11 @@ elif app == "lightcraft":
         "        let mut area = egui::ScrollArea::vertical().id_salt(scroll_salt(app.ui.right)).auto_shrink([false, false]);\n"
         '        #[cfg(target_os = "android")]\n'
         "        {\n"
-        "            let touch_on_slider = ui.input(|i| {\n"
-        "                let pos = i.pointer.press_origin().or_else(|| i.pointer.latest_pos()).or_else(|| i.pointer.interact_pos());\n"
-        "                pos.is_some_and(|p| {\n"
-        "                    ui.ctx().data(|d| {\n"
-        '                        d.get_temp::<Vec<Rect>>(egui::Id::new("lc-android-slider-rects"))\n'
-        "                            .is_some_and(|rects| rects.iter().any(|r| r.contains(p)))\n"
-        "                    })\n"
+        "            let pos = ui.input(|i| i.pointer.press_origin().or_else(|| i.pointer.latest_pos()).or_else(|| i.pointer.interact_pos()));\n"
+        "            let touch_on_slider = pos.is_some_and(|p| {\n"
+        "                ui.ctx().data(|d| {\n"
+        '                    d.get_temp::<Vec<Rect>>(egui::Id::new("lc-android-slider-rects"))\n'
+        "                        .is_some_and(|rects| rects.iter().any(|r| r.contains(p)))\n"
         "                })\n"
         "            });\n"
         "            if touch_on_slider {\n"
