@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 mod system_fonts;
+mod crash_reporter;
 mod gpu_fallback;
 mod mobile_text_bar;
 mod touch_gestures;
@@ -372,6 +373,8 @@ fn android_main(android_app: AndroidApp) {
             .with_max_level(log::LevelFilter::Info)
             .with_tag("com.artcraft.pcbcraft"),
     );
+    crash_reporter::install("com.artcraft.pcbcraft", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
+    crash_reporter::breadcrumb("android_main");
     log::info!("{ANDROID_SHELL_MARKER} ready ({})", saf::SAF_MARKER);
     apply_immersive_fullscreen(&android_app);
     egui_winit::android_activity::set_activity(android_app.activity_as_ptr());

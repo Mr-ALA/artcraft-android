@@ -27,6 +27,7 @@ use std::thread;
 mod coiman_text_bar;
 mod saf;
 mod system_fonts;
+mod crash_reporter;
 mod gpu_fallback;
 mod termux;
 mod touch_gestures;
@@ -781,6 +782,8 @@ fn android_main(android_app: AndroidApp) {
             .with_max_level(log::LevelFilter::Info)
             .with_tag("com.artcraft.coimantablet"),
     );
+    crash_reporter::install("com.artcraft.coimantablet", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
+    crash_reporter::breadcrumb("android_main");
     log::info!("{ANDROID_SHELL_MARKER} ready ({})", saf::SAF_MARKER);
     egui_winit::android_activity::set_activity(android_app.activity_as_ptr());
     egui_winit::android_activity::set_vm(android_app.vm_as_ptr());

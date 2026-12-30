@@ -3,6 +3,7 @@
 //! shared Android platform shell (immersive fullscreen and the Ctrl/Alt modifier-key fix).
 
 mod system_fonts;
+mod crash_reporter;
 mod gpu_fallback;
 mod mobile_text_bar;
 mod touch_gestures;
@@ -1848,6 +1849,8 @@ fn android_main(android_app: android_activity::AndroidApp) {
             .with_max_level(log::LevelFilter::Info)
             .with_tag("com.artcraft.solidcraft"),
     );
+    crash_reporter::install("com.artcraft.solidcraft", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
+    crash_reporter::breadcrumb("android_main");
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         log::error!("SolidCraft panic: {info}");

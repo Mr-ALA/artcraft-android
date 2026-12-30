@@ -27,6 +27,7 @@ use std::sync::Arc;
 // Shared with the generated launchers: brings the device's own system fonts into the egui fallback
 // chain and makes them visible to the app's own font scanners (see templates/android/system_fonts.rs).
 mod system_fonts;
+mod crash_reporter;
 mod gpu_fallback;
 mod mobile_text_bar;
 mod touch_gestures;
@@ -567,6 +568,8 @@ fn android_main(android_app: AndroidApp) {
             .with_max_level(log::LevelFilter::Info)
             .with_tag("com.artcraft.subcraft"),
     );
+    crash_reporter::install("com.artcraft.subcraft", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
+    crash_reporter::breadcrumb("android_main");
     log::info!(
         "{SAF_BRIDGE_MARKER} ready ({}; {ANDROID_SHELL_MARKER}; ARTCRAFT_ANDROID_NATIVE_IME_V1)",
         saf::SAF_MARKER,

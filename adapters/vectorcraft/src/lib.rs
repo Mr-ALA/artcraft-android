@@ -28,6 +28,7 @@ use vectorcraft_ui_egui::{Inbox, Services, VectorcraftApp};
 // Shared with the generated launchers: brings the device's own system fonts into the egui fallback
 // chain and makes them visible to the app's own font scanners (see templates/android/system_fonts.rs).
 mod system_fonts;
+mod crash_reporter;
 mod gpu_fallback;
 mod mcp_http;
 mod mobile_text_bar;
@@ -1541,6 +1542,8 @@ fn android_main(android_app: AndroidApp) {
             .with_max_level(log::LevelFilter::Info)
             .with_tag("com.artcraft.vectorcraft"),
     );
+    crash_reporter::install("com.artcraft.vectorcraft", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
+    crash_reporter::breadcrumb("android_main");
     log::info!("{SAF_BRIDGE_MARKER} ready; {ANDROID_SHELL_MARKER}; ARTCRAFT_ANDROID_NATIVE_IME_V1");
     egui_winit::android_activity::set_activity(android_app.activity_as_ptr());
     egui_winit::android_activity::set_vm(android_app.vm_as_ptr());

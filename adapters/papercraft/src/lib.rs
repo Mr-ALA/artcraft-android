@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 mod system_fonts;
+mod crash_reporter;
 mod mobile_text_bar;
 mod touch_gestures;
 mod mcp_http;
@@ -247,6 +248,8 @@ fn android_main(android_app: AndroidApp) {
             .with_max_level(log::LevelFilter::Info)
             .with_tag("com.artcraft.papercraft"),
     );
+    crash_reporter::install("com.artcraft.papercraft", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
+    crash_reporter::breadcrumb("android_main");
     log::info!("{SAF_BRIDGE_MARKER} ready ({ANDROID_SHELL_MARKER})");
 
     egui_winit::android_activity::set_activity(android_app.activity_as_ptr());

@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 
 mod system_fonts;
+mod crash_reporter;
 mod gpu_fallback;
 mod mobile_text_bar;
 mod touch_gestures;
@@ -424,6 +425,8 @@ fn android_main(android_app: AndroidApp) {
             .with_max_level(log::LevelFilter::Info)
             .with_tag("com.artcraft.rustgis"),
     );
+    crash_reporter::install("com.artcraft.rustgis", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
+    crash_reporter::breadcrumb("android_main");
     log::info!("{SAF_BRIDGE_MARKER} ready ({ANDROID_SHELL_MARKER})");
 
     install_persist_env(&android_app);
