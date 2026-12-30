@@ -224,15 +224,15 @@ public final class CrashReporter {
                         + (desc.isEmpty() ? "" : " desc=" + desc);
                 obj.put("message", scrub(msg));
                 try {
-                    java.io.InputStream ts = info.getTraceInputStream();
-                    if (ts != null) {
+                    java.io.InputStream traceStream = info.getTraceInputStream();
+                    if (traceStream != null) {
                         ByteArrayOutputStream tout = new ByteArrayOutputStream();
                         byte[] tbuf = new byte[4096];
                         int tn;
-                        while ((tn = ts.read(tbuf)) != -1 && tout.size() < 9000) {
+                        while ((tn = traceStream.read(tbuf)) != -1 && tout.size() < 9000) {
                             tout.write(tbuf, 0, Math.min(tn, 9000 - tout.size()));
                         }
-                        ts.close();
+                        traceStream.close();
                         String trace = tout.toString("UTF-8");
                         if (!trace.isEmpty()) {
                             obj.put("trace", scrub(trace));

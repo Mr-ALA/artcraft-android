@@ -6473,6 +6473,11 @@ fn android_main(android_app: android_activity::AndroidApp) {{
     #[allow(unused_unsafe)]
     unsafe {{
         std::env::set_var("RUST_BACKTRACE", "1");
+        if "{app}" == "lightcraft" {{
+            if std::env::var_os("LIGHTCRAFT_GPU_BACKEND").is_none() {{
+                std::env::set_var("LIGHTCRAFT_GPU_BACKEND", "off");
+            }}
+        }}
         if let Some(path) = android_app.internal_data_path().or_else(|| android_app.external_data_path()) {{
             let tmp = path.join("tmp");
             let _ = std::fs::create_dir_all(&tmp);
@@ -6577,6 +6582,11 @@ fn android_main(android_app: android_activity::AndroidApp) {{
     #[allow(unused_unsafe)]
     unsafe {{
         std::env::set_var("RUST_BACKTRACE", "1");
+        if "{app}" == "lightcraft" {{
+            if std::env::var_os("LIGHTCRAFT_GPU_BACKEND").is_none() {{
+                std::env::set_var("LIGHTCRAFT_GPU_BACKEND", "off");
+            }}
+        }}
         if let Some(path) = android_app.internal_data_path().or_else(|| android_app.external_data_path()) {{
             let tmp = path.join("tmp");
             let _ = std::fs::create_dir_all(&tmp);
