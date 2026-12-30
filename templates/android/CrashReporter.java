@@ -1,6 +1,8 @@
 package com.artcraft.updater;
 
 import android.app.Activity;
+import android.app.ActivityManager;
+import android.app.ApplicationExitInfo;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
@@ -34,6 +36,7 @@ public final class CrashReporter {
     public static final String DEFAULT_ENDPOINT = "https://artcraft-crash-relay.mrala.workers.dev/report";
     private static final String PREFS_NAME = "artcraft_crash_reporter";
     private static final String KEY_ENABLED = "crash_reports_enabled";
+    private static final String KEY_LAST_EXIT_TS = "last_exit_ts";
     private static final String CRASH_FILE = "last_crash.json";
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
     private static volatile boolean installed = false;
@@ -88,7 +91,10 @@ public final class CrashReporter {
         }
 
         if (isEnabled(appCtx)) {
-            EXECUTOR.execute(() -> uploadPending(appCtx));
+            EXECUTOR.execute(() -> {
+                uploadPending(appCtx);
+                reportHistoricalExits(appCtx, appId, appVersion);
+            });
         }
     }
 
@@ -160,6 +166,72 @@ public final class CrashReporter {
         return out.toByteArray();
     }
 
+    private static String exitReasonName(int reason) {
+        switch (reason) {
+            case ApplicationExitInfo.REASON_CRASH: return "CRASH";
+            case ApplicationExitInfo.REASON_CRASH_NATIVE: return "CRASH_NATIVE";
+            case ApplicationExitInfo.REASON_ANR: return "ANR";
+            case ApplicationExitInfo.REASON_LOW_MEMORY: return "LOW_MEMORY";
+            case ApplicationExitInfo.REASON_SIGNALED: return "SIGNALED";
+            case ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE: return "EXCESSIVE_RESOURCE";
+            case ApplicationExitInfo.REASON_INITIALIZATION_FAILURE: return "INIT_FAILURE";
+            case ApplicationExitInfo.REASON_PERMISSION_CHANGE: return "PERMISSION_CHANGE";
+            case ApplicationExitInfo.REASON_DEPENDENCY_DIED: return "DEPENDENCY_DIED";
+            case ApplicationExitInfo.REASON_OTHER: return "OTHER";
+            default: return "REASON_" + reason;
+        }
+    }
+
+    private static void reportHistoricalExits(Context ctx, String appId, String appVersion) {
+        if (Build.VERSION.SDK_INT < 30) return;
+        try {
+            ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
+            if (am == null) return;
+            SharedPreferences prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            long lastTs = prefs.getLong(KEY_LAST_EXIT_TS, 0L);
+            long maxSeen = lastTs;
+            java.util.List<ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(ctx.getPackageName(), 0, 5);
+            if (list == null) return;
+            String abi = (Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0)
+                    ? Build.SUPPORTED_ABIS[0]
+                    : "arm64-v8a";
+            for (ApplicationExitInfo info : list) {
+                long ts = info.getTimestamp();
+                if (ts <= lastTs) continue;
+                if (ts > maxSeen) maxSeen = ts;
+                int reason = info.getReason();
+                // Ignore clean user exits, self exits, and package updates.
+                if (reason == ApplicationExitInfo.REASON_EXIT_SELF
+                        || reason == ApplicationExitInfo.REASON_USER_REQUESTED
+                        || reason == ApplicationExitInfo.REASON_USER_STOPPED
+                        || reason == ApplicationExitInfo.REASON_PACKAGE_UPDATED
+                        || reason == ApplicationExitInfo.REASON_PACKAGE_STATE_CHANGE) {
+                    continue;
+                }
+                JSONObject obj = new JSONObject();
+                obj.put("app", appId != null ? appId : ctx.getPackageName());
+                obj.put("version", appVersion != null ? appVersion : "unknown");
+                obj.put("kind", "os_exit_" + exitReasonName(reason).toLowerCase());
+                obj.put("device", Build.MANUFACTURER + " " + Build.MODEL);
+                obj.put("android", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
+                obj.put("abi", abi);
+                String desc = info.getDescription() != null ? info.getDescription() : "";
+                String msg = "OS Exit: " + exitReasonName(reason)
+                        + " status=" + info.getStatus()
+                        + " pssKB=" + info.getPss()
+                        + " rssKB=" + info.getRss()
+                        + (desc.isEmpty() ? "" : " desc=" + desc);
+                obj.put("message", scrub(msg));
+                byte[] payload = obj.toString().getBytes(StandardCharsets.UTF_8);
+                postReport(payload);
+            }
+            if (maxSeen > lastTs) {
+                prefs.edit().putLong(KEY_LAST_EXIT_TS, maxSeen).apply();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static boolean postReport(byte[] payload) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(DEFAULT_ENDPOINT).openConnection();
         conn.setConnectTimeout(6000);
@@ -167,6 +239,7 @@ public final class CrashReporter {
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        conn.setRequestProperty("User-Agent", "artcraft-android/1.0");
         conn.setFixedLengthStreamingMode(payload.length);
         try (OutputStream os = conn.getOutputStream()) {
             os.write(payload);
