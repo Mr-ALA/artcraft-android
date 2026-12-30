@@ -26,6 +26,7 @@ use std::sync::{Arc, Mutex};
 // chain and makes them visible to the app's own font scanners (see templates/android/system_fonts.rs).
 mod system_fonts;
 mod gpu_fallback;
+mod crash_reporter;
 mod mcp_http;
 mod mobile_text_bar;
 mod touch_gestures;
@@ -1360,6 +1361,8 @@ impl eframe::App for PhotoCraftAndroidApp {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        static FIRST_FRAME: std::sync::Once = std::sync::Once::new();
+        FIRST_FRAME.call_once(|| crash_reporter::breadcrumb("first_frame"));
         gpu_fallback::mark_ok();
         system_fonts::install_system_fonts(ui.ctx());
         self.inner.ui(ui, _frame);
@@ -1470,6 +1473,8 @@ fn android_main(android_app: AndroidApp) {
             .with_max_level(log::LevelFilter::Info)
             .with_tag("com.artcraft.photocraft"),
     );
+    crash_reporter::install("com.artcraft.photocraft", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
+    crash_reporter::breadcrumb("android_main");
     log::info!("{ANDROID_SHELL_MARKER} ready; ARTCRAFT_ANDROID_NATIVE_IME_V1");
     egui_winit::android_activity::set_activity(android_app.activity_as_ptr());
     egui_winit::android_activity::set_vm(android_app.vm_as_ptr());

@@ -1064,6 +1064,10 @@ public final class CapsuleCraftActivity extends NativeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        try {
+            String ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            com.artcraft.updater.CrashReporter.install(this, getPackageName(), ver);
+        } catch (Throwable ignored) {}
         getWindow().getDecorView().setFilterTouchesWhenObscured(true);
         setupAudioRouting();
         extractAssetsIfNeeded();

@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 mod system_fonts;
 mod gpu_fallback;
+mod crash_reporter;
 mod mobile_text_bar;
 mod touch_gestures;
 mod saf;
@@ -301,6 +302,8 @@ impl eframe::App for PicassoAndroidApp {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        static FIRST_FRAME: std::sync::Once = std::sync::Once::new();
+        FIRST_FRAME.call_once(|| crash_reporter::breadcrumb("first_frame"));
         gpu_fallback::mark_ok();
         system_fonts::install_system_fonts(ui.ctx());
         self.inner.ui(ui);
@@ -388,6 +391,8 @@ fn android_main(android_app: AndroidApp) {
             .with_max_level(log::LevelFilter::Info)
             .with_tag("com.artcraft.picassosuite"),
     );
+    crash_reporter::install("com.artcraft.picassosuite", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
+    crash_reporter::breadcrumb("android_main");
     log::info!("{SAF_BRIDGE_MARKER} ready ({ANDROID_SHELL_MARKER})");
 
     egui_winit::android_activity::set_activity(android_app.activity_as_ptr());
