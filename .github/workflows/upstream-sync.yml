@@ -40,6 +40,7 @@ jobs:
       apps: ${{ steps.check.outputs.apps }}
       has_apps: ${{ steps.check.outputs.has_apps }}
       next_tag: ${{ steps.check.outputs.next_tag }}
+      next_builds: ${{ steps.check.outputs.next_builds }}
       changelog: ${{ steps.check.outputs.changelog }}
     steps:
       - name: Checkout repository
@@ -188,6 +189,7 @@ jobs:
 
           to_build = []
           notes = []
+          next_builds = {}
 
           if raw_apps not in ("", "auto"):
               tokens = [t.strip().lstrip("-") for t in re.split(r"[\s,;]+", raw_apps) if t.strip()]
@@ -198,6 +200,10 @@ jobs:
               else:
                   to_build = [t for t in tokens if t in ALL_APPS]
                   for app in to_build:
+                      pub_ver = published.get(app)
+                      if pub_ver:
+                          rm = re.search(r"-android\.(\d+)$", pub_ver)
+                          next_builds[app] = (int(rm.group(1)) if rm else 0) + 1
                       notes.append(f"- **{app}**: manual build requested")
           else:
               for app, upstream in TRACKED_APPS.items():
@@ -231,11 +237,13 @@ jobs:
               f.write(f"apps={json.dumps(to_build)}\n")
               f.write(f"has_apps={'true' if to_build else 'false'}\n")
               f.write(f"next_tag={next_tag}\n")
+              f.write(f"next_builds={json.dumps(next_builds)}\n")
               f.write("changelog<<EOF\n" + ("\n".join(notes) if notes else "No updates.") + "\nEOF\n")
 
           print("Already published:", sorted(published.keys()))
           print("To build:", to_build)
           print("Next tag:", next_tag)
+          print("Next release builds:", next_builds)
           PY
 
   build:
@@ -287,6 +295,7 @@ jobs:
           ARTCRAFT_SKIP_SIGNING: "1"
           SOURCE_VERSION: ${{ github.event.inputs.source_version || 'stable' }}
           RELEASE_BUILD_INPUT: ${{ github.event.inputs.release_build || '' }}
+          NEXT_BUILDS: ${{ needs.detect.outputs.next_builds }}
         run: |
           if [ "$APP" = "solidcraft" ]; then
             export CARGO_BUILD_JOBS="1"
@@ -302,6 +311,9 @@ jobs:
             swapon --show || true
           fi
           RB="$RELEASE_BUILD_INPUT"
+          if [ -z "$RB" ]; then
+            RB="$(python3 -c 'import json, os; m = json.loads(os.environ.get("NEXT_BUILDS") or "{}"); v = m.get(os.environ["APP"]); print(v if v else "")')"
+          fi
           EXTRA_ARGS=()
           if [ "$APP" = "filmcraft" ] || [ "$SOURCE_VERSION" = "main" ]; then
             EXTRA_ARGS+=(-main)
