@@ -222,6 +222,10 @@ public final class CrashReporter {
                         + " rssKB=" + info.getRss()
                         + (desc.isEmpty() ? "" : " desc=" + desc);
                 obj.put("message", scrub(msg));
+                String logTail = readLogTail(ctx);
+                if (!logTail.isEmpty()) {
+                    obj.put("log_tail", scrub(logTail));
+                }
                 byte[] payload = obj.toString().getBytes(StandardCharsets.UTF_8);
                 postReport(payload);
             }
@@ -230,6 +234,28 @@ public final class CrashReporter {
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    private static String readLogTail(Context ctx) {
+        try {
+            File[] candidates = new File[]{
+                new File("/storage/emulated/0/Android/media/" + ctx.getPackageName() + "/files/config/logs/lightcraft.log"),
+                new File(ctx.getFilesDir(), "last_log.txt")
+            };
+            for (File f : candidates) {
+                if (f.isFile() && f.length() > 0) {
+                    long start = Math.max(0, f.length() - 5000);
+                    try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "r")) {
+                        raf.seek(start);
+                        byte[] buf = new byte[(int) (f.length() - start)];
+                        raf.readFully(buf);
+                        return new String(buf, StandardCharsets.UTF_8);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return "";
     }
 
     private static boolean postReport(byte[] payload) throws Exception {
