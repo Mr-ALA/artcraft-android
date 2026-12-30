@@ -5,10 +5,12 @@
 //! crate dependencies (`std` only).
 
 use std::backtrace::Backtrace;
+use std::io::Write;
 use std::path::PathBuf;
-use std::sync::Once;
+use std::sync::{Once, OnceLock};
 
 static INSTALL_ONCE: Once = Once::new();
+static CRASH_DIR: OnceLock<PathBuf> = OnceLock::new();
 
 fn json_escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 8);
@@ -54,9 +56,30 @@ fn truncate_chars(s: &str, max_chars: usize) -> &str {
     }
 }
 
+/// Append a lightweight execution breadcrumb to `breadcrumbs.log` (never panics).
+pub fn breadcrumb(step: &str) {
+    if let Some(dir) = CRASH_DIR.get() {
+        let path = dir.join("breadcrumbs.log");
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+            let _ = writeln!(f, "{}", scrub(step));
+            let _ = f.flush();
+        }
+    }
+}
+
 /// Install the panic hook once. `crash_dir` should be `app.internal_data_path()` (always writable).
 pub fn install(app_id: &'static str, app_version: &'static str, crash_dir: Option<PathBuf>) {
     INSTALL_ONCE.call_once(move || {
+        if let Some(dir) = &crash_dir {
+            let _ = std::fs::create_dir_all(dir);
+            let cur = dir.join("breadcrumbs.log");
+            let prev_log = dir.join("breadcrumbs_prev.log");
+            if cur.is_file() && std::fs::metadata(&cur).map(|m| m.len() > 0).unwrap_or(false) {
+                let _ = std::fs::copy(&cur, &prev_log);
+            }
+            let _ = std::fs::write(&cur, format!("startup: {app_id} {app_version}\n").as_bytes());
+            let _ = CRASH_DIR.set(dir.clone());
+        }
         let prev = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
             let msg = if let Some(s) = info.payload().downcast_ref::<&str>() {

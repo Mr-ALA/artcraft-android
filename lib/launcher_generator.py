@@ -3503,17 +3503,27 @@ PERSIST_RECIPES = {
     }''',
     },
     "lightcraft": {
-        "load": '''if let Some(bytes) = persist_read(dir, "ui.json") {
+        "load": '''crash_reporter::breadcrumb("lc_load_ui_start");
+    if let Some(bytes) = persist_read(dir, "ui.json") {
         match serde_json::from_slice::<@UI@::UiState>(&bytes) {
-            Ok(ui) => inner.ui = ui.sanitized(),
-            Err(error) => log::warn!("settings: {error}"),
+            Ok(ui) => {
+                inner.ui = ui.sanitized();
+                crash_reporter::breadcrumb(&format!("lc_ui_loaded lang={}", inner.ui.language.code()));
+            }
+            Err(error) => {
+                log::warn!("settings: {error}");
+                crash_reporter::breadcrumb("lc_ui_parse_error");
+            }
         }
     }
     let lib_dir = dir.join("library");
     inner.ui.settings.library_path = lib_dir.to_string_lossy().into_owned();
+    crash_reporter::breadcrumb("lc_open_library_start");
     if let Err(error) = inner.session.open_library(&lib_dir, false) {
         log::warn!("opening library in {}: {error}", lib_dir.display());
-    }''',
+        crash_reporter::breadcrumb("lc_open_library_error");
+    }
+    crash_reporter::breadcrumb("lc_open_library_done");''',
         "save": '''if let Ok(bytes) = serde_json::to_vec_pretty(&inner.ui) {
         persist_write(dir, "ui.json", &bytes);
     }
@@ -5973,6 +5983,9 @@ impl AndroidShell {{
             self.fullscreen_enabled = !self.fullscreen_enabled;
         }}
         if !self.fullscreen_applied || refocused || toggled {{
+            if !self.fullscreen_applied {{
+                crash_reporter::breadcrumb("first_frame_refresh_fullscreen");
+            }}
             self.fullscreen_applied = true;
             if refocused {{
                 INTENT_READY.store(true, std::sync::atomic::Ordering::Release);
@@ -6473,11 +6486,14 @@ fn android_main(android_app: android_activity::AndroidApp) {{
             .with_tag("{package_name}"),
     );
     crash_reporter::install("{package_name}", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
+    crash_reporter::breadcrumb("android_main");
     log::info!("{{ARTCRAFT_ANDROID_SHELL_MARKER}} ready ({{}})", saf::SAF_MARKER);
     apply_immersive_fullscreen(&android_app);
+    crash_reporter::breadcrumb("fullscreen_ok");
     egui_winit::android_activity::set_activity(android_app.activity_as_ptr());
     egui_winit::android_activity::set_vm(android_app.vm_as_ptr());
 {persist_env_call}    system_fonts::install_font_env(&android_app);
+    crash_reporter::breadcrumb("fonts_env_ok");
     let saf_bridge = saf::Bridge::new(&android_app);
     saf_bridge.request_storage_permission();
 {soundcraft_mic}    let saf_state = saf_new_state();
@@ -6574,11 +6590,14 @@ fn android_main(android_app: android_activity::AndroidApp) {{
             .with_tag("{package_name}"),
     );
     crash_reporter::install("{package_name}", env!("CARGO_PKG_VERSION"), android_app.internal_data_path());
+    crash_reporter::breadcrumb("android_main");
     log::info!("{{ARTCRAFT_ANDROID_SHELL_MARKER}} ready ({{}})", saf::SAF_MARKER);
     apply_immersive_fullscreen(&android_app);
+    crash_reporter::breadcrumb("fullscreen_ok");
     egui_winit::android_activity::set_activity(android_app.activity_as_ptr());
     egui_winit::android_activity::set_vm(android_app.vm_as_ptr());
 {persist_env_call}    system_fonts::install_font_env(&android_app);
+    crash_reporter::breadcrumb("fonts_env_ok");
     let shell_app = android_app.clone();
     let mut options = eframe::NativeOptions {{
         renderer: eframe::Renderer::Wgpu,

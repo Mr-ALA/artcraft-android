@@ -223,6 +223,23 @@ public final class CrashReporter {
                         + " rssKB=" + info.getRss()
                         + (desc.isEmpty() ? "" : " desc=" + desc);
                 obj.put("message", scrub(msg));
+                try {
+                    java.io.InputStream ts = info.getTraceInputStream();
+                    if (ts != null) {
+                        ByteArrayOutputStream tout = new ByteArrayOutputStream();
+                        byte[] tbuf = new byte[4096];
+                        int tn;
+                        while ((tn = ts.read(tbuf)) != -1 && tout.size() < 9000) {
+                            tout.write(tbuf, 0, Math.min(tn, 9000 - tout.size()));
+                        }
+                        ts.close();
+                        String trace = tout.toString("UTF-8");
+                        if (!trace.isEmpty()) {
+                            obj.put("trace", scrub(trace));
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
                 String logTail = readLogTail(ctx);
                 if (!logTail.isEmpty()) {
                     obj.put("log_tail", scrub(logTail));
@@ -268,8 +285,10 @@ public final class CrashReporter {
 
     private static String readLogTail(Context ctx) {
         try {
-            // Prefer the persisted own-process logcat ring buffer from the previous run.
+            // Prefer Rust breadcrumbs (independent of logcat permissions), then own-process logcat.
             File[] candidates = new File[]{
+                new File(ctx.getFilesDir(), "breadcrumbs_prev.log"),
+                new File(ctx.getFilesDir(), "breadcrumbs.log"),
                 new File(ctx.getFilesDir(), "last_log.txt"),
                 new File("/storage/emulated/0/Android/media/" + ctx.getPackageName() + "/files/config/logs/lightcraft.log")
             };
