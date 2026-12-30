@@ -94,6 +94,7 @@ public final class CrashReporter {
             EXECUTOR.execute(() -> {
                 uploadPending(appCtx);
                 reportHistoricalExits(appCtx, appId, appVersion);
+                startLogcatCapture(appCtx);
             });
         }
     }
@@ -236,11 +237,41 @@ public final class CrashReporter {
         }
     }
 
+    private static void startLogcatCapture(Context ctx) {
+        try {
+            int pid = android.os.Process.myPid();
+            File out = new File(ctx.getFilesDir(), "last_log.txt");
+            java.util.ArrayDeque<String> ring = new java.util.ArrayDeque<>(80);
+            Process proc = new ProcessBuilder("logcat", "-v", "time", "--pid=" + pid, "-s", ctx.getPackageName() + ":V", "DEBUG:V", "libc:V", "AndroidRuntime:E")
+                    .redirectErrorStream(true)
+                    .start();
+            try (java.io.BufferedReader br = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    if (ring.size() >= 60) {
+                        ring.removeFirst();
+                    }
+                    ring.addLast(scrub(line));
+                    StringBuilder sb = new StringBuilder();
+                    for (String s : ring) {
+                        sb.append(s).append('\n');
+                    }
+                    try (FileOutputStream fos = new FileOutputStream(out, false)) {
+                        fos.write(sb.toString().getBytes(StandardCharsets.UTF_8));
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static String readLogTail(Context ctx) {
         try {
+            // Prefer the persisted own-process logcat ring buffer from the previous run.
             File[] candidates = new File[]{
-                new File("/storage/emulated/0/Android/media/" + ctx.getPackageName() + "/files/config/logs/lightcraft.log"),
-                new File(ctx.getFilesDir(), "last_log.txt")
+                new File(ctx.getFilesDir(), "last_log.txt"),
+                new File("/storage/emulated/0/Android/media/" + ctx.getPackageName() + "/files/config/logs/lightcraft.log")
             };
             for (File f : candidates) {
                 if (f.isFile() && f.length() > 0) {
