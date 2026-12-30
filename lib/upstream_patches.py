@@ -4774,14 +4774,82 @@ elif app == "soundcraft":
         fixed.append("crates/ui-egui/src/localization.rs (Language::Arabic has_translation)")
 
 elif app == "picassosuite":
-    # 1. Color page Effects icon should toggle the Effects Library overlay instead of jumping to Spectra.
+    # 1. Color page Effects icon highlights when open and toggles docked right side panel (Resolve-style).
+    if fix(
+        "crates/picasso-ui/src/color_page.rs",
+        "            let color = if matches!(icon, Icon::ClipFrame | Icon::NodeTree) {\n"
+        "                Color32::from_rgb(200, 200, 204)\n"
+        "            } else {\n"
+        "                theme::ICON\n"
+        "            };\n",
+        "            let color = if matches!(icon, Icon::FxBox) && self.effects_library_open {\n"
+        "                theme::WHITE\n"
+        "            } else if matches!(icon, Icon::ClipFrame | Icon::NodeTree) {\n"
+        "                Color32::from_rgb(200, 200, 204)\n"
+        "            } else {\n"
+        "                theme::ICON\n"
+        "            };\n",
+    ):
+        fixed.append("crates/picasso-ui/src/color_page.rs (highlight Effects icon when side panel open)")
     if fix(
         "crates/picasso-ui/src/color_page.rs",
         "                    Icon::FxBox => self.page = crate::app::Page::Effects,\n",
         "                    Icon::FxBox => { self.effects_library_open = !self.effects_library_open; ctx.request_repaint(); }\n",
     ):
         fixed.append("crates/picasso-ui/src/color_page.rs (Effects icon toggles library instead of jumping to Spectra)")
-    # 2. Chrome toolbar Effects action on Color/Spectra toggles the Effects Library instead of no-op/jumping.
+    if fix(
+        "crates/picasso-ui/src/color_page.rs",
+        "        self.color_toolbar2(ui, &c);\n"
+        "        self.color_gallery(ui, ctx, &c);\n"
+        "        self.color_viewer(ui, ctx, &c);\n"
+        "        self.color_nodes(ui, &c);\n"
+        "        self.color_clips(ui, ctx, &c);\n"
+        "        self.color_palette_row(ui, ctx, &c);\n"
+        "        match self.color.palette {\n"
+        "            Palette::Wheels => {\n"
+        "                self.color_primaries(ui, ctx, &c);\n"
+        "                self.color_curves(ui, &c);\n"
+        "            }\n"
+        "            Palette::Qualifier => self.color_qualifier(ui, ctx, &c),\n"
+        "            Palette::Window => self.color_window(ui, ctx, &c),\n"
+        "        }\n"
+        "        self.color_scopes(ui, ctx, &c);\n"
+        "        self.dividers(ui, s, &splits);\n",
+        "        self.color_toolbar2(ui, &c);\n"
+        "        self.color_gallery(ui, ctx, &c);\n"
+        "        self.color_viewer(ui, ctx, &c);\n"
+        "        if !self.effects_library_open {\n"
+        "            self.color_nodes(ui, &c);\n"
+        "        }\n"
+        "        self.color_clips(ui, ctx, &c);\n"
+        "        self.color_palette_row(ui, ctx, &c);\n"
+        "        match self.color.palette {\n"
+        "            Palette::Wheels => {\n"
+        "                self.color_primaries(ui, ctx, &c);\n"
+        "                self.color_curves(ui, &c);\n"
+        "            }\n"
+        "            Palette::Qualifier => self.color_qualifier(ui, ctx, &c),\n"
+        "            Palette::Window => self.color_window(ui, ctx, &c),\n"
+        "        }\n"
+        "        if !self.effects_library_open {\n"
+        "            self.color_scopes(ui, ctx, &c);\n"
+        "        }\n"
+        "        self.dividers(ui, s, &splits);\n"
+        "        if self.effects_library_open {\n"
+        "            let panel_rect = c.rect(1525.0, 62.0, 2000.0, PAGE_BAR);\n"
+        '            ui.interact(panel_rect, ui.id().with("color_effects_panel_bg"), Sense::click_and_drag());\n'
+        "            c.band(1525.0, 62.0, 2000.0, PAGE_BAR, BG);\n"
+        "            c.band(1525.0, 62.0, 2000.0, TOOLBAR2_END, TOOLBAR2);\n"
+        "            c.band(1524.0, 62.0, 1526.0, PAGE_BAR, LINE);\n"
+        "            c.band(1525.0, TOOLBAR2_END - 1.0, 2000.0, TOOLBAR2_END + 1.0, LINE);\n"
+        "            self.effects_library.header(ui, c.rect(1526.0, 62.0, 2000.0, TOOLBAR2_END));\n"
+        "            let body = c.rect(1526.0, TOOLBAR2_END + 1.0, 2000.0, PAGE_BAR);\n"
+        "            let split_x = body.left() + (body.width() * 0.36).clamp(110.0, 180.0);\n"
+        "            self.edit_effects_library(ui, ctx, body, split_x);\n"
+        "        }\n",
+    ):
+        fixed.append("crates/picasso-ui/src/color_page.rs (docked right Effects side panel)")
+    # 2. Chrome toolbar Effects action on Color/Spectra toggles the Effects Library side panel.
     if fix(
         "crates/picasso-ui/src/chrome.rs",
         '            (_, "Effects") if page != P::Color => self.page = P::Effects,\n'
@@ -4793,32 +4861,66 @@ elif app == "picassosuite":
         '            (_, "Effects") => self.page = P::Effects,\n',
     ):
         fixed.append("crates/picasso-ui/src/chrome.rs (Effects toggles library on Color & Spectra)")
-    # Render the Effects Library as an overlay drawer when open on Color or Spectra pages.
+    # Spectra page Effects library icon highlights when open and toggles docked left side panel (Fusion-style).
     if fix(
-        "crates/picasso-ui/src/app.rs",
-        "        } else if self.page == Page::Edit {\n"
-        "            self.edit_page(ui, ctx, &s);\n"
+        "crates/picasso-ui/src/effects.rs",
+        "        for (x, icon, hint, size, color) in tools {\n"
+        "            let tool = Tool::new(hint).size(size).color(color);\n"
+        "            if self.tool(ui, s.p(x * K, y), icon, tool).clicked() {\n"
+        "                match icon {\n"
+        "                    Icon::PhotoMusic => self.import_dialog(ctx),\n"
+        "                    Icon::Tools | Icon::Diamonds3 => {\n"
+        "                        self.do_act(ctx, crate::menu::Act::ShowInspector)\n"
+        "                    }\n"
+        "                    _ => planned = Some(hint),\n"
+        "                }\n"
+        "            }\n"
         "        }\n",
-        "        } else if self.page == Page::Edit {\n"
-        "            self.edit_page(ui, ctx, &s);\n"
-        "        }\n"
-        "        if self.effects_library_open && matches!(self.page, Page::Color | Page::Effects) {\n"
-        '            let mut open = self.effects_library_open;\n'
-        '            egui::Window::new("Effects")\n'
-        '                .id(egui::Id::new("picasso_effects_overlay"))\n'
-        "                .open(&mut open)\n"
-        "                .resizable(true)\n"
-        "                .default_pos(egui::pos2(s.o.x + 24.0, s.o.y + 110.0))\n"
-        "                .default_size(egui::vec2(520.0, 440.0))\n"
-        "                .show(ctx, |ui| {\n"
-        "                    let body = ui.available_rect_before_wrap();\n"
-        "                    let split_x = (body.left() + 190.0).min(body.right() - 120.0);\n"
-        "                    self.edit_effects_library(ui, ctx, body, split_x);\n"
-        "                });\n"
-        "            self.effects_library_open = open;\n"
+        "        for (x, icon, hint, size, color) in tools {\n"
+        "            let color = if matches!(icon, Icon::Wand) && self.effects_library_open {\n"
+        "                theme::WHITE\n"
+        "            } else {\n"
+        "                color\n"
+        "            };\n"
+        "            let tool = Tool::new(hint).size(size).color(color);\n"
+        "            if self.tool(ui, s.p(x * K, y), icon, tool).clicked() {\n"
+        "                match icon {\n"
+        "                    Icon::PhotoMusic => self.import_dialog(ctx),\n"
+        "                    Icon::Wand => {\n"
+        "                        self.effects_library_open = !self.effects_library_open;\n"
+        "                        ctx.request_repaint();\n"
+        "                    }\n"
+        "                    Icon::Tools | Icon::Diamonds3 => {\n"
+        "                        self.do_act(ctx, crate::menu::Act::ShowInspector)\n"
+        "                    }\n"
+        "                    _ => planned = Some(hint),\n"
+        "                }\n"
+        "            }\n"
         "        }\n",
     ):
-        fixed.append("crates/picasso-ui/src/app.rs (Effects Library overlay on Color & Spectra)")
+        fixed.append("crates/picasso-ui/src/effects.rs (Effects library icon toggles side panel)")
+    if fix(
+        "crates/picasso-ui/src/effects.rs",
+        "        // ---- the inspector (1350 to the right edge, 107 to 1049)\n"
+        "        self.effects_inspector(ui, &c.inspector(), inspector, clip.as_ref());\n"
+        "        c.band(1347.0, 107.0, 1350.0, NODES_BOTTOM, LINE);\n",
+        "        // ---- the inspector (1350 to the right edge, 107 to 1049)\n"
+        "        self.effects_inspector(ui, &c.inspector(), inspector, clip.as_ref());\n"
+        "        c.band(1347.0, 107.0, 1350.0, NODES_BOTTOM, LINE);\n"
+        "        if self.effects_library_open {\n"
+        "            let panel_rect = c.rect(3.0, 107.0, 520.0, NODES_BOTTOM);\n"
+        '            ui.interact(panel_rect, ui.id().with("spectra_effects_panel_bg"), Sense::click_and_drag());\n'
+        "            c.band(3.0, 107.0, 520.0, NODES_BOTTOM, PANEL);\n"
+        "            c.band(3.0, 107.0, 520.0, 146.0, BAR);\n"
+        "            c.band(3.0, 143.0, 520.0, 146.0, LINE);\n"
+        "            c.band(518.0, 107.0, 521.0, NODES_BOTTOM, LINE);\n"
+        "            self.effects_library.header(ui, c.rect(3.0, 107.0, 518.0, 143.0));\n"
+        "            let body = c.rect(3.0, 146.0, 518.0, NODES_BOTTOM);\n"
+        "            let split_x = body.left() + (body.width() * 0.36).clamp(110.0, 180.0);\n"
+        "            self.edit_effects_library(ui, ctx, body, split_x);\n"
+        "        }\n",
+    ):
+        fixed.append("crates/picasso-ui/src/effects.rs (docked left Effects side panel)")
     # 3. Edit timeline single-finger touch pan when dragging empty timeline space.
     if fix(
         "crates/picasso-ui/src/timeline.rs",
