@@ -335,6 +335,20 @@ impl LauncherUi {
     fn toolbar_row(&mut self, ui: &mut Ui, _t: &Tokens, _updates: usize) -> bool {
         let mut compact = false;
         ui.horizontal(|ui| {
+            // Adobe CC–style quick filter tabs: All vs Installed (N), plus Hidden when present.
+            let all_active = self.settings.filter == Filter::All;
+            let installed_count = self.count(Filter::Installed);
+            let installed_active = self.settings.filter == Filter::Installed;
+            if widgets::button(ui, tl!("All"), if all_active { Kind::Primary } else { Kind::Secondary }, 0.0).clicked() {
+                self.settings.filter = Filter::All;
+            }
+            let inst_label = format!("{} {installed_count}", tl!("Installed"));
+            if widgets::button(ui, &inst_label, if installed_active { Kind::Primary } else { Kind::Secondary }, 0.0)
+                .on_hover_text(tl!("Apps currently installed on this device"))
+                .clicked()
+            {
+                self.settings.filter = if installed_active { Filter::All } else { Filter::Installed };
+            }
             // Hiding an app is only undone from here, so the way back to the hidden ones stays
             // while there are any: a toggle, lit while the hidden apps are what the page shows.
             if !self.settings.hidden.is_empty() {
