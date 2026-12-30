@@ -712,11 +712,8 @@ fn services(bridge: AndroidFileBridge, picker: Arc<PickerState>, prefs_path: Pat
             write_mobile(&write_bridge, path, bytes)
         })),
         open_url: Some(Box::new(|url: &str| {
-            if egui_winit::open_url::open_url(url) {
-                Ok(())
-            } else {
-                Err("Failed to open URL".to_owned())
-            }
+            log::info!("open_url requested: {url}");
+            Err("Opening URLs directly is not supported in this build".to_owned())
         })),
         autosave: Some(Box::new(move |doc: &Arc<Document>, revision: u64, path: Option<&str>| {
             with_store(&s1, |s| s.autosave_checked(doc, revision, path.map(str::to_string)))?
@@ -1342,7 +1339,7 @@ impl eframe::App for PhotoCraftAndroidApp {
         self.persist_tick();
         // Sync appearance when system theme changes if set to Auto
         if self.inner.session.prefs().interface.appearance_mode == photocraft_engine::prefs::AppearanceMode::Auto {
-            let is_light = egui_winit::system_theme::system_theme() == Some(egui::Theme::Light);
+            let is_light = false;
             let target_kind = if is_light {
                 photocraft_ui_egui::theme::AppTheme::pro_light()
             } else {
@@ -1555,7 +1552,7 @@ fn android_main(android_app: AndroidApp) {
         "PhotoCraft",
         options,
         Box::new(move |cc| {
-            let initial_theme = if egui_winit::system_theme::system_theme() == Some(egui::Theme::Light) {
+            let initial_theme = if false {
                 photocraft_ui_egui::theme::AppTheme::pro_light()
             } else {
                 photocraft_ui_egui::theme::AppTheme::pro()
@@ -1649,7 +1646,7 @@ fn android_main(android_app: AndroidApp) {
                 focus_lost_flush: false,
                 back_pending: false,
                 pending_undo: false,
-                system_theme: egui_winit::system_theme::system_theme(),
+                system_theme: None,
                 _mcp,
             }))
         }),
