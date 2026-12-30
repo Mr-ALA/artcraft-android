@@ -4773,6 +4773,85 @@ elif app == "soundcraft":
     ):
         fixed.append("crates/ui-egui/src/localization.rs (Language::Arabic has_translation)")
 
+elif app == "picassosuite":
+    # 1. Color page Effects icon should toggle the Effects Library overlay instead of jumping to Spectra.
+    if fix(
+        "crates/picasso-ui/src/color_page.rs",
+        "                    Icon::FxBox => self.page = crate::app::Page::Effects,\n",
+        "                    Icon::FxBox => { self.effects_library_open = !self.effects_library_open; ctx.request_repaint(); }\n",
+    ):
+        fixed.append("crates/picasso-ui/src/color_page.rs (Effects icon toggles library instead of jumping to Spectra)")
+    # 2. Chrome toolbar Effects action on Color/Spectra toggles the Effects Library instead of no-op/jumping.
+    if fix(
+        "crates/picasso-ui/src/chrome.rs",
+        '            (_, "Effects") if page != P::Color => self.page = P::Effects,\n'
+        '            (_, "Effects") => self.page = P::Effects,\n',
+        '            (P::Color, "Effects") | (P::Effects, "Effects") => {\n'
+        '                self.effects_library_open = !self.effects_library_open;\n'
+        '                ctx.request_repaint();\n'
+        '            }\n'
+        '            (_, "Effects") => self.page = P::Effects,\n',
+    ):
+        fixed.append("crates/picasso-ui/src/chrome.rs (Effects toggles library on Color & Spectra)")
+    # Render the Effects Library as an overlay drawer when open on Color or Spectra pages.
+    if fix(
+        "crates/picasso-ui/src/app.rs",
+        "        } else if self.page == Page::Edit {\n"
+        "            self.edit_page(ui, ctx, &s);\n"
+        "        }\n",
+        "        } else if self.page == Page::Edit {\n"
+        "            self.edit_page(ui, ctx, &s);\n"
+        "        }\n"
+        "        if self.effects_library_open && matches!(self.page, Page::Color | Page::Effects) {\n"
+        '            let mut open = self.effects_library_open;\n'
+        '            egui::Window::new("Effects")\n'
+        '                .id(egui::Id::new("picasso_effects_overlay"))\n'
+        "                .open(&mut open)\n"
+        "                .resizable(true)\n"
+        "                .default_pos(egui::pos2(s.o.x + 24.0, s.o.y + 110.0))\n"
+        "                .default_size(egui::vec2(520.0, 440.0))\n"
+        "                .show(ctx, |ui| {\n"
+        "                    let body = ui.available_rect_before_wrap();\n"
+        "                    let split_x = (body.left() + 190.0).min(body.right() - 120.0);\n"
+        "                    self.edit_effects_library(ui, ctx, body, split_x);\n"
+        "                });\n"
+        "            self.effects_library_open = open;\n"
+        "        }\n",
+    ):
+        fixed.append("crates/picasso-ui/src/app.rs (Effects Library overlay on Color & Spectra)")
+    # 3. Edit timeline single-finger touch pan when dragging empty timeline space.
+    if fix(
+        "crates/picasso-ui/src/timeline.rs",
+        "        if resp.dragged() {\n"
+        "            if let Some(p) = resp.interact_pointer_pos() {\n"
+        "                self.update_drag(&mut view, &geo, p);\n"
+        "            }\n"
+        "        }\n",
+        "        if resp.dragged() {\n"
+        "            if matches!(view.drag, Drag::None) && mode == Mode::Edit {\n"
+        "                let d = resp.drag_delta();\n"
+        "                view.scroll = (view.scroll - d.x / view.zoom).max(0.0);\n"
+        "                if scrolls && view.vscrolls {\n"
+        "                    view.vscroll = (view.vscroll - d.y).max(0.0);\n"
+        "                }\n"
+        "            } else if let Some(p) = resp.interact_pointer_pos() {\n"
+        "                self.update_drag(&mut view, &geo, p);\n"
+        "            }\n"
+        "        }\n",
+    ):
+        fixed.append("crates/picasso-ui/src/timeline.rs (single-finger touch pan on Edit timeline)")
+    # 4. Cut page media pool hold-and-move drag reliability on touchscreens.
+    if fix(
+        "crates/picasso-ui/src/pool.rs",
+        "                        if response.drag_started() {\n"
+        "                            response.dnd_set_drag_payload(*id);\n"
+        "                        }\n",
+        "                        if response.drag_started() || response.dragged() {\n"
+        "                            response.dnd_set_drag_payload(*id);\n"
+        "                        }\n",
+    ):
+        fixed.append("crates/picasso-ui/src/pool.rs (keep DnD payload active while dragging on touch)")
+
 
 if fixed:
     print(f"  Repaired upstream compile errors still present in {title}: {', '.join(fixed)}")
