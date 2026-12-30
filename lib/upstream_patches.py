@@ -1469,6 +1469,83 @@ elif app == "lightcraft":
     ):
         fixed.append("crates/ui-egui/src/panels/detail.rs (Android wait_for_draft budget)")
 
+    # 4. Prevent ScrollArea DragScroll::OnTouch from stealing touchscreen drags on LightCraft sliders,
+    #    and keep slider rows engaged while a press that started on the row is held down.
+    if fix(
+        "crates/ui-egui/src/widgets/slider.rs",
+        "    let engaged =\n"
+        '        ui.data(|data| data.get_temp::<Engaged>(id.with("engaged"))).is_some_and(|engaged| engaged.held || ui.rect_contains_pointer(engaged.rect));\n',
+        '    let engaged = ui.data(|data| data.get_temp::<Engaged>(id.with("engaged"))).is_some_and(|engaged| {\n'
+        "        engaged.held\n"
+        "            || ui.rect_contains_pointer(engaged.rect)\n"
+        "            || ui.input(|i| i.pointer.any_down() && i.pointer.press_origin().is_some_and(|p| engaged.rect.contains(p)))\n"
+        "    });\n",
+    ):
+        fixed.append("crates/ui-egui/src/widgets/slider.rs (keep row engaged while touch drag is held)")
+    if fix(
+        "crates/ui-egui/src/widgets/slider.rs",
+        '    ctx.data_mut(|data| data.insert_temp(id.with("engaged"), engaged));\n'
+        "    (track, value)\n",
+        '    ctx.data_mut(|data| data.insert_temp(id.with("engaged"), engaged));\n'
+        '    #[cfg(target_os = "android")]\n'
+        "    if engaged.rect.is_positive() {\n"
+        "        let r = engaged.rect.expand2(egui::vec2(0.0, 6.0));\n"
+        "        ctx.data_mut(|data| {\n"
+        '            let key = egui::Id::new("lc-android-slider-rects-next");\n'
+        "            let mut rects = data.get_temp::<Vec<Rect>>(key).unwrap_or_default();\n"
+        "            rects.push(r);\n"
+        "            data.insert_temp(key, rects);\n"
+        "        });\n"
+        "    }\n"
+        "    (track, value)\n",
+    ):
+        fixed.append("crates/ui-egui/src/widgets/slider.rs (record slider rects for Android ScrollArea)")
+    if fix(
+        "crates/ui-egui/src/panels/right.rs",
+        "        // each panel keeps its own scroll position: Edit is where it was after Masking or Crop\n"
+        "        let mut area = egui::ScrollArea::vertical().id_salt(scroll_salt(app.ui.right)).auto_shrink([false, false]);\n",
+        "        // each panel keeps its own scroll position: Edit is where it was after Masking or Crop\n"
+        "        let mut area = egui::ScrollArea::vertical().id_salt(scroll_salt(app.ui.right)).auto_shrink([false, false]);\n"
+        '        #[cfg(target_os = "android")]\n'
+        "        {\n"
+        "            let touch_on_slider = ui.input(|i| {\n"
+        "                let pos = i.pointer.press_origin().or_else(|| i.pointer.latest_pos()).or_else(|| i.pointer.interact_pos());\n"
+        "                pos.is_some_and(|p| {\n"
+        "                    ui.ctx().data(|d| {\n"
+        '                        d.get_temp::<Vec<Rect>>(egui::Id::new("lc-android-slider-rects"))\n'
+        "                            .is_some_and(|rects| rects.iter().any(|r| r.contains(p)))\n"
+        "                    })\n"
+        "                })\n"
+        "            });\n"
+        "            if touch_on_slider {\n"
+        "                area = area.scroll_source(egui::scroll_area::ScrollSource {\n"
+        "                    scroll_bar: true,\n"
+        "                    drag: egui::scroll_area::DragScroll::Never,\n"
+        "                    mouse_wheel: true,\n"
+        "                });\n"
+        "            }\n"
+        '            ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("lc-android-slider-rects-next"), Vec::<Rect>::new()));\n'
+        "        }\n",
+    ):
+        fixed.append("crates/ui-egui/src/panels/right.rs (disable DragScroll over slider rows on Android)")
+    if fix(
+        "crates/ui-egui/src/panels/right.rs",
+        "            // Tab and focus requests keep the focused control in view\n"
+        '            super::scroll_focus::reveal_focus(ui, egui::Id::unique("right-scroll-focus"));\n'
+        "        });\n",
+        "            // Tab and focus requests keep the focused control in view\n"
+        '            super::scroll_focus::reveal_focus(ui, egui::Id::unique("right-scroll-focus"));\n'
+        "        });\n"
+        '        #[cfg(target_os = "android")]\n'
+        "        if !(ui.is_sizing_pass() || craft::ui::runtime::measure::active(ui.ctx())) {\n"
+        "            ui.ctx().data_mut(|d| {\n"
+        '                let next = d.get_temp::<Vec<Rect>>(egui::Id::new("lc-android-slider-rects-next")).unwrap_or_default();\n'
+        '                d.insert_temp(egui::Id::new("lc-android-slider-rects"), next);\n'
+        "            });\n"
+        "        }\n",
+    ):
+        fixed.append("crates/ui-egui/src/panels/right.rs (swap Android slider rect cache per frame)")
+
     # Wire embedded Arabic UI language (العربية / ar) from locales/ar.json & locales/ar-formats.json.
     if fix(
         "crates/ui-egui/src/lib.rs",
