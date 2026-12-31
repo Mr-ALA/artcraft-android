@@ -11,7 +11,7 @@
 # computing vocabulary. No other product's localisation, string table or translated UI was
 # consulted or copied; add entries the same way.
 
-	3D & VFX	ثلاثي الأبعاد والمؤثرات
+	3D & VFX	ثلاثي الأبعاد والمؤثرات البصرية
 	A new version is available. Download it to replace this version?	يتوفر إصدار جديد. هل تريد تنزيله لاستبدال هذا الإصدار؟
 	A new version is available. Would you like to relaunch with the updated version?	يتوفر إصدار جديد. هل تريد إعادة التشغيل بالإصدار المحدّث؟
 	A quote isn't closed.	علامة الاقتباس غير مغلقة.
@@ -188,7 +188,7 @@
 	Photography	التصوير
 	Pictures couldn't be loaded. Reopen this page to try again.	تعذر تحميل الصور. أعد فتح هذه الصفحة للمحاولة مجددًا.
 	Pin to top	تثبيت في الأعلى
-	Pinned	مثبتة
+	Pinned	مثبّتة في الأعلى
 	Platforms	المنصات
 	Please send any bug reports, questions, or suggestions about this Android build to our repository or email — do not contact the official ArtCraft / Storytold channels.	يُرجى إرسال أي تقارير أخطاء أو أسئلة أو اقتراحات حول إصدار Android هذا إلى مستودعنا أو بريدنا الإلكتروني — لا تتواصل مع قنوات ArtCraft / Storytold الرسمية.
 	Portable (.zip)	نسخة محمولة (.zip)
@@ -237,7 +237,7 @@
 	Suite order	ترتيب المجموعة
 	Support & Feedback	الدعم والملاحظات
 	System default	افتراضي النظام
-	System package (recommended)	حزمة النظام (موصى به)
+	System package (recommended)	حزمة النظام (موصى بها)
 	Table	جدول
 	Tarball (.tar.gz)	أرشيف (.tar.gz)
 	The app will be moved to the Trash. Your documents and settings stay.	سيُنقل التطبيق إلى سلة المهملات. وستبقى مستنداتك وإعداداتك.
@@ -252,7 +252,7 @@
 	Uninstall {name}?	إلغاء تثبيت {name}؟
 	Uninstall…	إلغاء التثبيت…
 	Unofficial Android Port — ArtCraft Launcher	نسخة Android غير رسمية — ArtCraft Launcher
-	Unpin	إلغاء التثبيت
+	Unpin	فك التثبيت
 	Update	تحديث
 	Update 1 app	تحديث تطبيق واحد
 	Update all ({count})	تحديث الكل ({count})
@@ -365,7 +365,7 @@
 @msg	{name} was installed from the {repo} repository or the AUR ({pkg}). Update it with {cmd} or sudo pacman -Syu	ثُبّت {name} من مستودع {repo} أو من AUR ({pkg}). حدّثه عبر {cmd} أو sudo pacman -Syu
 @msg	{name} was removed	تمت إزالة {name}
 @msg	{path} already exists and wasn't installed by ArtCraft Launcher	{path} موجود بالفعل ولم يُثبّته ArtCraft Launcher
-@plural	ArtCraft Launcher · {n} update available|ArtCraft Launcher · {n} updates available	ArtCraft Launcher · {n} تحديث|ArtCraft Launcher · تحديث واحد ({n})|ArtCraft Launcher · تحديثان ({n})|ArtCraft Launcher · تتوفر {n} تحديثات|ArtCraft Launcher · يتوفر {n} تحديثًا|ArtCraft Launcher · يتوفر {n} تحديث
+@plural	ArtCraft Launcher · {n} update available|ArtCraft Launcher · {n} updates available	ArtCraft Launcher · لا تتوفر تحديثات ({n})|ArtCraft Launcher · يتوفر تحديث واحد ({n})|ArtCraft Launcher · يتوفر تحديثان ({n})|ArtCraft Launcher · تتوفر {n} تحديثات|ArtCraft Launcher · يتوفر {n} تحديثًا|ArtCraft Launcher · يتوفر {n} تحديث
 @plural	{n} app|{n} apps	{n} تطبيق|تطبيق واحد ({n})|تطبيقان ({n})|{n} تطبيقات|{n} تطبيقًا|{n} تطبيق
 @plural	{n} day ago|{n} days ago	منذ {n} يوم|منذ يوم واحد ({n})|منذ يومين ({n})|منذ {n} أيام|منذ {n} يومًا|منذ {n} يوم
 @plural	{n} h ago|{n} h ago	منذ {n} س|منذ ساعة واحدة ({n})|منذ ساعتين ({n})|منذ {n} ساعات|منذ {n} ساعة|منذ {n} ساعة
@@ -384,14 +384,14 @@ effectcraft	Motion graphics and visual effects	الرسوم المتحركة و�
 figcraft	Interface design and prototyping	تصميم الواجهات والنماذج الأولية
 filmcraft	Video editing, color and sound	تحرير الفيديو والألوان والصوت
 filter	Installed	المثبتة
-gridcraft	Spreadsheets and data	جداول البيانات
+gridcraft	Spreadsheets and data	جداول البيانات وتحليلها
 lightcraft	Photo library and raw development	مكتبة الصور ومعالجة ملفات RAW
-materialcraft	Build materials with node graphs.	بناء الخامات باستخدام الرسوم البيانية للعقد.
-materialcraft	Combine noises, patterns and filters.	دمج الضوضاء والأنماط والمرشحات.
+materialcraft	Build materials with node graphs.	بناء الخامات باستخدام مخططات العقد.
+materialcraft	Combine noises, patterns and filters.	دمج التشويش والأنماط والمرشحات.
 materialcraft	Create tileable PBR materials and export texture maps.	إنشاء خامات PBR قابلة للتكرار وتصدير خرائط الخامات.
 materialcraft	Live previews	معاينات فورية
 materialcraft	Node graphs	مخططات العقد
-materialcraft	Preview materials in 2D and on 3D models.	معاينة الخامات ثنائيًا وعلى النماذج ثلاثية الأبعاد.
+materialcraft	Preview materials in 2D and on 3D models.	معاينة الخامات بشكل ثنائي الأبعاد وعلى النماذج ثلاثية الأبعاد.
 materialcraft	Procedural material design	تصميم خامات إجرائي
 month	Apr	أبريل
 month	Aug	أغسطس

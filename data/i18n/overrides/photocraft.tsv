@@ -1,0 +1,57 @@
+# Arabic (ar) audit overrides for upstream craft-i18n photocraft.tsv
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> clean Arabic override
+
+	Sharpen Amount	مقدار زيادة الحدة
+	Grain Size	حجم التحبب
+	Legacy	قديم
+	Stop Color	لون نقطة التوقف
+@id	edit.stroke	حدود
+	Unite Shapes at Overlap	توحيد الأشكال عند التداخل
+	Scratch Size Limit (MB, 0 = No Limit)	حد حجم التخزين المؤقت (ميغابايت، 0 = بلا حد)
+	Fuzziness	التفاوت اللوني
+	Luminosity	النصوع
+cameraRaw	Hue	درجة اللون
+cameraRaw	Feather	تنعيم الحواف
+	Feather Radius	نصف قطر تنعيم الحواف
+	Vignette Feather	تنعيم حواف التظليل المحيطي
+	Tilt-Shift	إمالة وإزاحة
+	History Log	سجل العمليات
+	Color Lookup	جدول بحث الألوان
+	Color Lookup…	جدول بحث الألوان…
+	Proof Setup…	إعداد المعاينة الطباعية…
+	Sepia	سيبيا
+	Trim	تشذيب
+	Dropped files weren't placed: their document was closed.	لم تُوضع الملفات المُسقَطة: تم إغلاق مستندها.
+	RAW Develop isn't open	معالجة RAW غير مفتوحة
+cameraRaw	RAW Develop isn't open	معالجة RAW غير مفتوحة
+	Link	ربط
+	Photomerge…	دمج الصور…
+	Space	مسافة
+	4-up	4 نوافذ
+	6-up	6 نوافذ
+	Internet Standard RGB	RGB القياسي للإنترنت
+	Legacy Macintosh RGB	RGB القديم لنظام Macintosh
+	Wide Gamut RGB	RGB واسع النطاق
+	R g b	RGB
+	Planes	المسطّحات
+	Purge	تطهير
+	Solidity:	الكثافة:
+	Subtract Shapes at Overlap	طرح الأشكال عند التداخل
+	Displace…	إزاحة بالخريطة…
+	Displace	إزاحة بالخريطة
+	Arbitrary…	زاوية مخصصة…
+	Spot	بقعة ضوئية
+	Mesh Size	حجم الشبكة العقدية
+	Liquify…	تسييل…
+	Liquify is not open	أداة التسييل غير مفتوحة
+	Lens Blur	تمويه العدسة
+	Filter Gallery	معرض الفلاتر
+cameraRaw	Color Grading	تدريج الألوان
+	Blend Clipped Layers as Group	مزج الطبقات المقتطعة كمجموعة
+	Release Clipping Mask	فك قناع الاقتطاع
+	Assign working space	تعيين فضاء العمل اللوني
+	Convert to the working space ({profile})	تحويل إلى فضاء العمل ({profile})
+	Blend RGB Colors Using Gamma 1.0	مزج ألوان RGB باستخدام غاما 1.0
+	Blend Text Gamma	غاما مزج النص
+	Shear…	إمالة…
+	Color Decontaminate…	تنقية اللون…

@@ -1,0 +1,67 @@
+# Arabic i18n overrides for upstream craft-i18n/fontcraft.tsv
+# Format: <ctx>\t<key>\t<clean_ar> (UTF-8, no BOM, no RLI/PDI)
+	Mac suitcase	حزمة خطوط Mac (Suitcase)
+	Picking the form of a single letter, such as a single-storey a, without changing the rest.	اختيار شكل حرف واحد، مثل الحرف a أحادي الحلقة (single-storey)، دون تغيير الباقي.
+	Ultra Condensed	مضغوط للغاية
+	Ultra Expanded	ممتد للغاية
+	Sets figures with rising and falling strokes, like lowercase letters, so they blend into running text.	تجعل الأرقام بامتدادات صاعدة وهابطة كالأحرف الصغيرة، فتنسجم مع النص المتصل.
+	This font's glyphs can't be shown: its file can't be read or is too large.	يتعذّر عرض الأشكال الحرفية لهذا الخط: يتعذّر قراءة ملفه أو هو كبير جدًا.
+	No app font caches were found on this computer.	لم يُعثر على ذاكرات خطوط مؤقتة للتطبيقات على هذا الحاسوب.
+	No printers were found. Save as PDF still works.	لم يُعثر على طابعات. يبقى الحفظ بصيغة PDF متاحًا.
+	installed by you or another app	ثبّتَّه بنفسك أو ثبّته تطبيق آخر
+	Foundry	دار الخطوط
+	Foundry: {name}	دار الخطوط: {name}
+	the units per em, {units}, are out of range	الوحدات لكل إم (UPM) {units} خارج النطاق
+	Ruby forms	أشكال روبي (النص الإرشادي الصغير)
+@plural	{n} folder can't be reached. Its fonts stay in the library as they were until it is back.|{n} folders can't be reached. Their fonts stay in the library as they were until they are back.	تعذّر الوصول إلى {n} مجلد. تبقى خطوطه في المكتبة كما هي حتى يعود.|تعذّر الوصول إلى {n} مجلد. تبقى خطوطه في المكتبة كما هي حتى يعود.|تعذّر الوصول إلى مجلدين ({n}). تبقى خطوطهما في المكتبة كما هي حتى يعودا.|تعذّر الوصول إلى {n} مجلدات. تبقى خطوطها في المكتبة كما هي حتى تعود.|تعذّر الوصول إلى {n} مجلدًا. تبقى خطوطها في المكتبة كما هي حتى تعود.|تعذّر الوصول إلى {n} مجلد. تبقى خطوطه في المكتبة كما هي حتى يعود.
+@plural	{n} style|{n} styles	{n} نمط|{n} نمط|نمطان ({n})|{n} أنماط|{n} نمطًا|{n} نمط
+@plural	{n} family matches|{n} families match	تطابق {n} عائلة|تطابق {n} عائلة|تطابق عائلتان ({n})|تطابق {n} عائلات|تطابق {n} عائلة|تطابق {n} عائلة
+@plural	It holds {n} font. The font stays in the library.|It holds {n} fonts. The fonts stay in the library.	تضم {n} خط. يبقى الخط في المكتبة.|تضم {n} خط. يبقى الخط في المكتبة.|تضم خطين ({n}). يبقى الخطان في المكتبة.|تضم {n} خطوط. تبقى الخطوط في المكتبة.|تضم {n} خطًا. تبقى الخطوط في المكتبة.|تضم {n} خط. تبقى الخطوط في المكتبة.
+@plural	{n} family|{n} families	{n} عائلة|{n} عائلة|عائلتان ({n})|{n} عائلات|{n} عائلة|{n} عائلة
+@plural	{n} selected|{n} selected	{n} محددة|{n} محددة|محددتان ({n})|{n} محددة|{n} محددة|{n} محددة
+@plural	{n} font activated|{n} fonts activated	نُشّط {n} خط|نُشّط {n} خط|نُشّط خطان ({n})|نُشّطت {n} خطوط|نُشّط {n} خطًا|نُشّط {n} خط
+@plural	{n} font deactivated|{n} fonts deactivated	أُلغي تنشيط {n} خط|أُلغي تنشيط {n} خط|أُلغي تنشيط خطين ({n})|أُلغي تنشيط {n} خطوط|أُلغي تنشيط {n} خطًا|أُلغي تنشيط {n} خط
+@plural	{n} font needs a decision|{n} fonts need a decision	{n} خط يحتاج إلى قرار|{n} خط يحتاج إلى قرار|خطان ({n}) يحتاجان إلى قرار|{n} خطوط تحتاج إلى قرار|{n} خطًا يحتاج إلى قرار|{n} خط يحتاج إلى قرار
+@plural	{n} active font is waiting for a folder that isn't connected.|{n} active fonts are waiting for a folder that isn't connected.	{n} خط نشط ينتظر مجلدًا غير متصل.|{n} خط نشط ينتظر مجلدًا غير متصل.|خطان نشطان ({n}) ينتظران مجلدًا غير متصل.|{n} خطوط نشطة تنتظر مجلدًا غير متصل.|{n} خطًا نشطًا ينتظر مجلدًا غير متصل.|{n} خط نشط ينتظر مجلدًا غير متصل.
+@plural	{n} active font's file is gone from the library.|{n} active fonts' files are gone from the library.	ملف {n} خط نشط لم يعد في المكتبة.|ملف {n} خط نشط لم يعد في المكتبة.|ملفا خطين نشطين ({n}) لم يعودا في المكتبة.|ملفات {n} خطوط نشطة لم تعد في المكتبة.|ملف {n} خطًا نشطًا لم يعد في المكتبة.|ملف {n} خط نشط لم يعد في المكتبة.
+@plural	{n} font is blocked: its file is damaged, or it would replace a font the system ships.|{n} fonts are blocked: their files are damaged, or they would replace fonts the system ships.	{n} خط محظور: ملفه تالف، أو سيحل محل خط يرفقه النظام.|{n} خط محظور: ملفه تالف، أو سيحل محل خط يرفقه النظام.|خطان محظوران ({n}): ملفاهما تالفان، أو سيحلان محل خطين يرفقهما النظام.|{n} خطوط محظورة: ملفاتها تالفة، أو ستحل محل خطوط يرفقها النظام.|{n} خطًا محظورًا: ملفه تالف، أو سيحل محل خط يرفقه النظام.|{n} خط محظور: ملفه تالف، أو سيحل محل خط يرفقه النظام.
+@plural	{n} font wasn't found in the library.|{n} fonts weren't found in the library.	لم يُعثر على {n} خط في المكتبة.|لم يُعثر على {n} خط في المكتبة.|لم يُعثر على خطين ({n}) في المكتبة.|لم يُعثر على {n} خطوط في المكتبة.|لم يُعثر على {n} خطًا في المكتبة.|لم يُعثر على {n} خط في المكتبة.
+@plural	{n} font couldn't be activated.|{n} fonts couldn't be activated.	تعذّر تنشيط {n} خط.|تعذّر تنشيط {n} خط.|تعذّر تنشيط خطين ({n}).|تعذّر تنشيط {n} خطوط.|تعذّر تنشيط {n} خطًا.|تعذّر تنشيط {n} خط.
+@plural	{n} active font in this folder will be deactivated.|{n} active fonts in this folder will be deactivated.	سيُلغى تنشيط {n} خط نشط في هذا المجلد.|سيُلغى تنشيط {n} خط نشط في هذا المجلد.|سيُلغى تنشيط خطين نشطين ({n}) في هذا المجلد.|سيُلغى تنشيط {n} خطوط نشطة في هذا المجلد.|سيُلغى تنشيط {n} خطًا نشطًا في هذا المجلد.|سيُلغى تنشيط {n} خط نشط في هذا المجلد.
+@plural	Waiting: {n} wanted style isn't active|Waiting: {n} wanted styles aren't active	في الانتظار: {n} نمط مطلوب غير نشط|في الانتظار: {n} نمط مطلوب غير نشط|في الانتظار: نمطان مطلوبان ({n}) غير نشطين|في الانتظار: {n} أنماط مطلوبة غير نشطة|في الانتظار: {n} نمطًا مطلوبًا غير نشط|في الانتظار: {n} نمط مطلوب غير نشط
+@plural	{n} palette|{n} palettes	{n} لوحة ألوان|{n} لوحة ألوان|لوحتا ألوان ({n})|{n} لوحات ألوان|{n} لوحة ألوان|{n} لوحة ألوان
+@plural	Comparing {n} family|Comparing {n} families	مقارنة {n} عائلة|مقارنة {n} عائلة|مقارنة عائلتين ({n})|مقارنة {n} عائلات|مقارنة {n} عائلة|مقارنة {n} عائلة
+@plural	{n} family added to the comparison|{n} families added to the comparison	أُضيفت {n} عائلة إلى المقارنة|أُضيفت {n} عائلة إلى المقارنة|أُضيفت عائلتان ({n}) إلى المقارنة|أُضيفت {n} عائلات إلى المقارنة|أُضيفت {n} عائلة إلى المقارنة|أُضيفت {n} عائلة إلى المقارنة
+@plural	{n} family removed from the comparison|{n} families removed from the comparison	أُزيلت {n} عائلة من المقارنة|أُزيلت {n} عائلة من المقارنة|أُزيلت عائلتان ({n}) من المقارنة|أُزيلت {n} عائلات من المقارنة|أُزيلت {n} عائلة من المقارنة|أُزيلت {n} عائلة من المقارنة
+@plural	{n} symbol, maths or emoji font hidden|{n} symbol, maths and emoji fonts hidden	أُخفي {n} خط رموز أو رياضيات أو رموز تعبيرية|أُخفي {n} خط رموز أو رياضيات أو رموز تعبيرية|أُخفي خطا رموز أو رياضيات أو رموز تعبيرية ({n})|أُخفيت {n} خطوط رموز أو رياضيات أو رموز تعبيرية|أُخفي {n} خط رموز أو رياضيات أو رموز تعبيرية|أُخفي {n} خط رموز أو رياضيات أو رموز تعبيرية
+@plural	{n} family shown|{n} families shown	تُعرض {n} عائلة|تُعرض {n} عائلة|تُعرض عائلتان ({n})|تُعرض {n} عائلات|تُعرض {n} عائلة|تُعرض {n} عائلة
+@plural	{n} font can't show this text|{n} fonts can't show this text	يتعذّر على {n} خط عرض هذا النص|يتعذّر على {n} خط عرض هذا النص|يتعذّر على خطين ({n}) عرض هذا النص|يتعذّر على {n} خطوط عرض هذا النص|يتعذّر على {n} خطًا عرض هذا النص|يتعذّر على {n} خط عرض هذا النص
+@plural	Missing {n} character|Missing {n} characters	ينقص {n} حرف|ينقص {n} حرف|ينقص حرفان ({n})|ينقص {n} أحرف|ينقص {n} حرفًا|ينقص {n} حرف
+@plural	{n} character|{n} characters	{n} حرف|{n} حرف|حرفان ({n})|{n} أحرف|{n} حرفًا|{n} حرف
+@plural	{n} extra glyph|{n} extra glyphs	{n} شكل حرفي إضافي|{n} شكل حرفي إضافي|شكلان حرفيان إضافيان ({n})|{n} أشكال حرفية إضافية|{n} شكلًا حرفيًا إضافيًا|{n} شكل حرفي إضافي
+@plural	{n} feature in {family}|{n} features in {family}	{n} ميزة في {family}|{n} ميزة في {family}|ميزتان ({n}) في {family}|{n} ميزات في {family}|{n} ميزة في {family}|{n} ميزة في {family}
+@plural	{n} axis in {family}|{n} axes in {family}	{n} محور في {family}|{n} محور في {family}|محوران ({n}) في {family}|{n} محاور في {family}|{n} محورًا في {family}|{n} محور في {family}
+@plural	{n} style couldn't be activated|{n} styles couldn't be activated	تعذّر تنشيط {n} نمط|تعذّر تنشيط {n} نمط|تعذّر تنشيط نمطين ({n})|تعذّر تنشيط {n} أنماط|تعذّر تنشيط {n} نمطًا|تعذّر تنشيط {n} نمط
+@plural	{n} font can't be measured|{n} fonts can't be measured	يتعذّر قياس {n} خط|يتعذّر قياس {n} خط|يتعذّر قياس خطين ({n})|يتعذّر قياس {n} خطوط|يتعذّر قياس {n} خطًا|يتعذّر قياس {n} خط
+@plural	{n} font file|{n} font files	{n} ملف خط|{n} ملف خط|ملفا خط ({n})|{n} ملفات خطوط|{n} ملف خط|{n} ملف خط
+@plural	{n} licence file|{n} licence files	{n} ملف ترخيص|{n} ملف ترخيص|ملفا ترخيص ({n})|{n} ملفات ترخيص|{n} ملف ترخيص|{n} ملف ترخيص
+@plural	{n} font of the collection is missing from the library.|{n} fonts of the collection are missing from the library.	{n} خط من المجموعة مفقود من المكتبة.|{n} خط من المجموعة مفقود من المكتبة.|خطان ({n}) من المجموعة مفقودان من المكتبة.|{n} خطوط من المجموعة مفقودة من المكتبة.|{n} خطًا من المجموعة مفقود من المكتبة.|{n} خط من المجموعة مفقود من المكتبة.
+@plural	{n} file|{n} files	{n} ملف|{n} ملف|ملفان ({n})|{n} ملفات|{n} ملفًا|{n} ملف
+@plural	{n} active font will be deactivated first.|{n} active fonts will be deactivated first.	سيُلغى تنشيط {n} خط نشط أولًا.|سيُلغى تنشيط {n} خط نشط أولًا.|سيُلغى تنشيط خطين نشطين ({n}) أولًا.|سيُلغى تنشيط {n} خطوط نشطة أولًا.|سيُلغى تنشيط {n} خطًا نشطًا أولًا.|سيُلغى تنشيط {n} خط نشط أولًا.
+@plural	Moved {n} file to the Trash.|Moved {n} files to the Trash.	نُقل {n} ملف إلى سلة المهملات.|نُقل {n} ملف إلى سلة المهملات.|نُقل ملفان ({n}) إلى سلة المهملات.|نُقلت {n} ملفات إلى سلة المهملات.|نُقل {n} ملفًا إلى سلة المهملات.|نُقل {n} ملف إلى سلة المهملات.
+@plural	Moved {n} file to the Recycle Bin.|Moved {n} files to the Recycle Bin.	نُقل {n} ملف إلى سلة المحذوفات.|نُقل {n} ملف إلى سلة المحذوفات.|نُقل ملفان ({n}) إلى سلة المحذوفات.|نُقلت {n} ملفات إلى سلة المحذوفات.|نُقل {n} ملفًا إلى سلة المحذوفات.|نُقل {n} ملف إلى سلة المحذوفات.
+@plural	{n} file stayed where it was:|{n} files stayed where they were:	بقي {n} ملف في مكانه:|بقي {n} ملف في مكانه:|بقي ملفان ({n}) في مكانهما:|بقيت {n} ملفات في أماكنها:|بقي {n} ملفًا في مكانه:|بقي {n} ملف في مكانه:
+@plural	{n} copy|{n} copies	{n} نسخة|{n} نسخة|نسختان ({n})|{n} نسخ|{n} نسخة|{n} نسخة
+@plural	{n} font you are importing is already in the library.|{n} fonts you are importing are already in the library.	{n} خط تستورده موجود في المكتبة بالفعل.|{n} خط تستورده موجود في المكتبة بالفعل.|خطان ({n}) تستوردهما موجودان في المكتبة بالفعل.|{n} خطوط تستوردها موجودة في المكتبة بالفعل.|{n} خطًا تستورده موجود في المكتبة بالفعل.|{n} خط تستورده موجود في المكتبة بالفعل.
+@plural	Imported {n} font into {folder}.|Imported {n} fonts into {folder}.	استُورد {n} خط إلى {folder}.|استُورد {n} خط إلى {folder}.|استُورد خطان ({n}) إلى {folder}.|استُوردت {n} خطوط إلى {folder}.|استُورد {n} خطًا إلى {folder}.|استُورد {n} خط إلى {folder}.
+@plural	{n} font skipped.|{n} fonts skipped.	تُجوهل {n} خط.|تُجوهل {n} خط.|تُجوهل خطان ({n}).|تُجوهلت {n} خطوط.|تُجوهل {n} خطًا.|تُجوهل {n} خط.
+@plural	{n} font was already in the library.|{n} fonts were already in the library.	كان {n} خط موجودًا في المكتبة بالفعل.|كان {n} خط موجودًا في المكتبة بالفعل.|كان خطان ({n}) موجودين في المكتبة بالفعل.|كانت {n} خطوط موجودة في المكتبة بالفعل.|كان {n} خطًا موجودًا في المكتبة بالفعل.|كان {n} خط موجودًا في المكتبة بالفعل.
+@plural	{n} file couldn't be read as a font.|{n} files couldn't be read as fonts.	تعذّرت قراءة {n} ملف كخط.|تعذّرت قراءة {n} ملف كخط.|تعذّرت قراءة ملفين ({n}) كخطين.|تعذّرت قراءة {n} ملفات كخطوط.|تعذّرت قراءة {n} ملفًا كخط.|تعذّرت قراءة {n} ملف كخط.
+@plural	{n} file isn't a font and was left out.|{n} files aren't fonts and were left out.	{n} ملف ليس خطًا وتُرك.|{n} ملف ليس خطًا وتُرك.|ملفان ({n}) ليسا خطين وتُركا.|{n} ملفات ليست خطوطًا وتُركت.|{n} ملفًا ليس خطًا وتُرك.|{n} ملف ليس خطًا وتُرك.
+@plural	{n} font you are importing is already in the library from the same place.|{n} fonts you are importing are already in the library from the same place.	{n} خط تستورده موجود في المكتبة بالفعل من المكان نفسه.|{n} خط تستورده موجود في المكتبة بالفعل من المكان نفسه.|خطان ({n}) تستوردهما موجودان في المكتبة بالفعل من المكان نفسه.|{n} خطوط تستوردها موجودة في المكتبة بالفعل من المكان نفسه.|{n} خطًا تستورده موجود في المكتبة بالفعل من المكان نفسه.|{n} خط تستورده موجود في المكتبة بالفعل من المكان نفسه.
+@plural	Put back {n} file.|Put back {n} files.	إعادة {n} ملف.|إعادة {n} ملف.|إعادة ملفين ({n}).|إعادة {n} ملفات.|إعادة {n} ملفًا.|إعادة {n} ملف.
+@plural	{n} file was not put back:|{n} files were not put back:	لم يُعَد {n} ملف:|لم يُعَد {n} ملف:|لم يُعَد ملفان ({n}):|لم تُعَد {n} ملفات:|لم يُعَد {n} ملفًا:|لم يُعَد {n} ملف:
+@plural	{n} page|{n} pages	{n} صفحة|{n} صفحة|صفحتان ({n})|{n} صفحات|{n} صفحة|{n} صفحة
+@plural	Displaying {shown} of {n} glyph|Displaying {shown} of {n} glyphs	عرض {shown} من {n} شكل حرفي|عرض {shown} من {n} شكل حرفي|عرض {shown} من شكلين حرفيين ({n})|عرض {shown} من {n} أشكال حرفية|عرض {shown} من {n} شكلًا حرفيًا|عرض {shown} من {n} شكل حرفي
+@plural	{n} font source couldn't be loaded|{n} font sources couldn't be loaded	تعذّر تحميل {n} مصدر خطوط|تعذّر تحميل {n} مصدر خطوط|تعذّر تحميل مصدري خطوط ({n})|تعذّر تحميل {n} مصادر خطوط|تعذّر تحميل {n} مصدرًا للخطوط|تعذّر تحميل {n} مصدر خطوط
+@plural	{n} style installed|{n} styles installed	{n} نمط مثبّت|{n} نمط مثبّت|نمطان مثبّتان ({n})|{n} أنماط مثبّتة|{n} نمطًا مثبّتًا|{n} نمط مثبّت

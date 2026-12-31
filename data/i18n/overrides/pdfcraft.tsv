@@ -1,0 +1,124 @@
+# Arabic i18n overrides for upstream craft-i18n/pdfcraft.tsv
+# Format: <ctx>\t<key>\t<clean_ar> (UTF-8, no BOM, no RLI/PDI)
+	Bleed marks	علامات تجاوز الهوامش
+	Bleed	تجاوز الهوامش
+	Show art, trim and bleed boxes	إظهار مربعات العمل الفني والقص وتجاوز الهوامش
+	String length (0 turns it off)	طول السلسلة النصية (0 لإيقافه)
+	A {} annotation has no appearance stream	ليس للتعليق التوضيحي {} تدفق مظهر
+	Tab Order	ترتيب التنقل
+	In tab order	بترتيب التنقل
+	Page {p} has annotations and tabs in {} order, not structure order (S)	تحتوي الصفحة {p} على تعليقات توضيحية وترتيب تنقل بترتيب {}، وليس بترتيب البنية (S)
+	Page {p} has annotations but no tab order (Tabs)	تحتوي الصفحة {p} على تعليقات توضيحية ولكن بدون ترتيب تنقل (Tabs)
+	The signature algorithm and the SignerInfo's digest algorithm name different hashes; the signature was made with the SignerInfo's.	خوارزمية التوقيع وخوارزمية التجزئة في SignerInfo تسمّيان تجزئتين مختلفتين؛ صُنع التوقيع بخوارزمية SignerInfo.
+	This signature uses RIPEMD-160, a legacy 160-bit hash algorithm that is no longer recommended for signatures. It still validates, but it should not be relied on.	يستخدم هذا التوقيع RIPEMD-160، خوارزمية تجزئة قديمة بطول 160 بت لم تعد موصى بها للتواقيع. لا يزال يصح، لكن لا ينبغي الاعتماد عليه.
+	This signature uses SHA-1, a weak hash algorithm: collisions in it have been demonstrated. It still validates because many documents signed years ago use it, but it should not be relied on.	يستخدم هذا التوقيع SHA-1، خوارزمية تجزئة ضعيفة: أُثبتت تصادمات فيها. لا يزال يصح لأن مستندات كثيرة وقّعت قبل سنوات تستخدمه، لكن لا ينبغي الاعتماد عليه.
+	Non-Repudiation	عدم الإنكار
+	The signer's certificate does not allow digital signatures (its key usage has neither digital signature nor non-repudiation).	شهادة الموقّع لا تسمح بالتواقيع الرقمية (استخدام مفتاحها لا يضم توقيعًا رقميًا ولا عدم إنكار).
+	Look	المظهر
+	Crop Image	اقتصاص الصورة
+	Crop image	اقتصاص الصورة
+	Remove Crop	إزالة الاقتصاص
+	Remove crop	إزالة الاقتصاص
+	Crop scanner borders to the paper edge	اقتصاص حواف المسح حتى حافة الورق
+	Only clear paper edges are cropped. Indistinguishable white borders are kept.	يتم اقتصاص حواف الورق الواضحة فقط. تُحفظ الحواف البيضاء التي لا يمكن تمييزها.
+	Trim the picture with its handles; Enter or Done applies	اقتصاص الصورة بمقابضها؛ يطبّق Enter أو تم
+	Review the marks before applying redactions.	راجع العلامات قبل تطبيق الحجب.
+	The redaction does not fit page {page}; no pages were marked.	لا يلائم الحجب الصفحة {page}؛ لم تُعلَّم أي صفحات.
+	The selected redaction is unavailable or invalid.	الحجب المحدد غير متاح أو غير صالح.
+	Markup	علامات المراجعة
+	Comments and markups	التعليقات وعلامات المراجعة
+	Document and markups	المستند وعلامات المراجعة
+	e.g. bigger headings, numbered pages	مثال: عناوين أكبر، أرقام صفحات
+	Full screen mode ({key}); Esc leaves it	وضع ملء الشاشة ({key})؛ اضغط Esc للخروج
+	Set role mapping	ضبط ربط الأدوار
+	The driver may accept a turn and leave the picture as it was.	قد يقبل برنامج التشغيل أمر التدوير ويترك الصورة كما هي.
+	A clean-room, open-source PDF application written in Rust. MIT OR Apache-2.0.	تطبيق PDF مفتوح المصدر مكتوب من الصفر بتصميم مستقل بلغة Rust. بترخيص MIT أو Apache-2.0.
+	A form XObject is a transparency group	كائن Form XObject هو مجموعة شفافية
+	A form XObject refers to a page of another file (reference XObject)	يشير كائن Form XObject إلى صفحة في ملف آخر (reference XObject)
+	A form XObject with marked content (MCIDs) is drawn {n} times	يُرسَم كائن Form XObject ذو المحتوى المعلَّم (MCIDs) {n} مرة
+	Bed	السطح الزجاجي
+	Will use the bed.	سيُستخدم السطح الزجاجي للماسح.
+	Preview is for the bed. Set a region in inches below, or leave it empty for the whole sheet.	المعاينة للسطح الزجاجي. عيّن منطقة بالبوصة أدناه أو اتركها فارغة للورقة كلها.
+	Preview uses the bed. Switch the source to Bed, or scan without a preview.	المعاينة تستخدم السطح الزجاجي. غيّر المصدر إلى السطح الزجاجي أو امسح بلا معاينة.
+	Scan the front, flip the sheet on the bed, then scan the reverse side.	امسح الوجه الأمامي، اقلب الورقة على السطح الزجاجي ثم امسح الخلفي.
+	The bed scans one page at a time. Scan one front, flip it, then scan its reverse side.	يمسح السطح الزجاجي صفحة واحدة كل مرة. امسح وجهًا أماميًا، اقلبه ثم امسح الخلفي.
+	Scan the fronts, flip the stack (last sheet on top), then scan the reverse sides. Pages are interleaved front, back, …	امسح الأوجه الأمامية، اقلب الرزمة (بحيث تكون الورقة الأخيرة في الأعلى)، ثم امسح الوجوه الخلفية. تُدرج الصفحات أمامي، خلفي، …
+	Settings this source offers. Leave a control alone to keep the driver’s value.	إعدادات يعرضها هذا المصدر. اترك أي عنصر تحكم دون تغيير للإبقاء على قيمة برنامج التشغيل.
+	The objects are already aligned.	تمت محاذاة العناصر بالفعل.
+	no summary	بلا ملخص
+	Rev. {rev}: Signed by an unknown signer	المراجعة {rev}: موقَّع من موقِّع مجهول
+	Save the result under a new name: saving rewrites the whole file so no trace of the removed content stays in it, and the original file stays as it is.	احفظ النتيجة باسم جديد: الحفظ يعيد كتابة الملف بالكامل فلا يبقى أي أثر للمحتوى المحذوف فيه، ويبقى الملف الأصلي كما هو.
+	A link or special file, which isn't followed	رابط رمزي أو ملف خاص، لا يُتَّبع
+	Couldn't be read: {reason}	تعذّرت القراءة: {reason}
+	Larger than 512 MiB	أكبر من 512 MiB
+	Listing the folder…	جارٍ سرد محتويات المجلد…
+	Load to edit	تحميل للتحرير
+	Loading {name}…	جارٍ تحميل {name}…
+	Lowering this forgets the oldest files. At 0 there is no list.	خفض هذا الرقم يحذف أقدم الملفات من القائمة. عند 0 لا تُحفظ أي قائمة.
+	Matches: {matches}. Files with matches: {files}. PDFs read to the end: {searched} of {found}.	التطابقات: {matches}. الملفات التي تحتوي على تطابقات: {files}. ملفات PDF المقروءة بالكامل: {searched} من {found}.
+	Not searched: {n}	لم يُبحث فيها: {n}
+	Pages that couldn't be read: {n}	الصفحات التي تعذّرت قراءتها: {n}
+	Reading file {n} of {total}: {name}	جارٍ قراءة الملف {n} من {total}: {name}
+	Recent files to keep	عدد الملفات الأخيرة المحفوظة
+	Search a folder	البحث في مجلد
+	Search a folder…	البحث في مجلد…
+	Searching a folder needs the desktop app	يتطلب البحث في مجلد تطبيق سطح المكتب
+	Secured	مؤمَّن
+	Show the current page number over the document	إظهار رقم الصفحة الحالية فوق المستند
+	Stopped at {limit} matches.	توقف البحث عند {limit} تطابق.
+	Stopped before the end.	توقف البحث قبل النهاية.
+	Stopped: too many files took too long to read.	توقف البحث: استغرقت ملفات كثيرة وقتًا طويلًا جدًا في القراءة.
+	The rest are left out of this list.	استُبعد الباقي من هذه القائمة.
+	The search stopped unexpectedly.	توقف البحث بشكل غير متوقع.
+	This folder is too large or too deep to search all of it.	هذا المجلد كبير جدًا أو متداخل بعمق يتعذر معه البحث فيه بالكامل.
+	This large file is being read from disk to save memory, so it can't be edited, filled in or signed yet.	يُقرأ هذا الملف الكبير من القرص لتوفير الذاكرة، لذا لا يمكن تحريره أو تعبئته أو توقيعه بعد.
+	To print this large file, load all of it first with Load to edit.	لطباعة هذا الملف الكبير، حمّله بالكامل أولًا عبر «تحميل للتحرير».
+	Took too long to read	استغرقت قراءته وقتًا طويلًا جدًا
+	Atelier	المرسم
+	Editorial	تحريري
+	Executive	تنفيذي
+	Heritage	تراثي
+	Sienna	سيينا
+	Security settings must allow assistive technology to read the content ("Enable text access for screen reader devices"). Change the document's security to allow it.	يجب أن تسمح إعدادات الأمان للتقنيات المساعدة بقراءة المحتوى («تفعيل وصول أجهزة قراءة الشاشة إلى النص لضعاف البصر»). غيّر أمان المستند ليسمح بذلك.
+	From Finder: select files, then right-click > Quick Actions > Combine files in PdfCraft. Not listed? Turn it on once under Quick Actions > Customize.	من Finder: حدّد الملفات، ثم انقر بزر الماوس الأيمن > الإجراءات السريعة > «دمج الملفات في PdfCraft». غير موجود؟ فعّله مرة واحدة من الإجراءات السريعة > تخصيص.
+	Sanitize	تطهير المستند
+	Replacement text	نص الاستبدال
+review-suggestion	Replacement text	اقتراح نص الاستبدال
+	Unchecked	غير مؤشَّر عليه
+	Combo	مربع تحرير وسرد
+	Enhance	تعزيز
+	Download historical OCR add-on (13 MB)	تنزيل إضافة OCR للنصوص التاريخية (13 ميغابايت)
+	Force OCR (override skip options)	فرض OCR (تجاوز خيارات التخطي)
+	Historical OCR add-on installed	تم تثبيت إضافة OCR للنصوص التاريخية
+	Historical OCR add-ons require the desktop app.	تتطلب إضافات OCR للنصوص التاريخية تطبيق سطح المكتب.
+	OCR complete — no text recognized on this page.	اكتمل OCR — لم يُتعرف على أي نص في هذه الصفحة.
+	OCR results rejected.	رُفضت نتائج OCR.
+	Preparing OCR add-on…	جارٍ تجهيز إضافة OCR…
+	Re-OCR entire page	إعادة OCR للصفحة بأكملها
+	Re-OCR this region	إعادة OCR لهذه المنطقة
+	Run OCR	تشغيل OCR
+	Scan & OCR	المسح الضوئي وOCR
+	Some pages contain no countable text. Scanned images need OCR first.	لا تحتوي بعض الصفحات على نص قابل للعد. تتطلب الصور الممسوحة ضوئيًا التعرف الضوئي (OCR) أولًا.
+	Optical resolution {x} × {y} dpi.	الدقة البصرية {x} × {y} dpi.
+	({n} at {dpi} dpi, the largest size they can be drawn at)	({n} بدقة {dpi} dpi، أكبر حجم يمكن رسمها به)
+	Delete tag	حذف الوسم
+	New tag	وسم جديد
+	Move tag earlier	نقل الوسم للأعلى
+	Move tag later	نقل الوسم للأسفل
+	Move into previous tag	النقل إلى داخل الوسم السابق
+	Move out of parent tag	النقل إلى خارج الوسم الأم
+	Remove tag, keep its contents	إزالة الوسم مع الإبقاء على محتوياته
+	Mark everything in this tag as an artifact and remove the tag from reading order	وضع علامة كعنصر زخرفي على كل ما في هذا الوسم وإزالته من ترتيب القراءة
+	Find untagged content	العثور على محتوى غير موسوم
+	Found {n} untagged content problems.	تم العثور على {n} مشكلة في محتوى غير موسوم.
+	No untagged content was found.	لم يتم العثور على محتوى غير موسوم.
+	Untagged content	محتوى غير موسوم
+	Zoom in / out (also pinch or {key}-scroll)	تكبير / تصغير (أو بضم الإصبعين وتبعيدهما، أو التمرير مع {key})
+	Zoom in / out (also pinch or ⌘-scroll)	تكبير / تصغير (أو بضم الإصبعين وتبعيدهما، أو التمرير مع ⌘)
+	Producer	المنتِج
+	Document timestamp	طابع زمني للمستند
+	Timestamp	طابع زمني
+	The timestamp authority's certificate was not valid at the time of timestamping.	شهادة سلطة الطابع الزمني لم تكن صالحة وقت وضع الطابع الزمني.
+	; 1 page skipped	؛ تم تخطي صفحة واحدة
+	; corrected {n} pages	؛ تم تصحيح {n} صفحات
+	; {n} pages skipped	؛ تم تخطي {n} صفحات

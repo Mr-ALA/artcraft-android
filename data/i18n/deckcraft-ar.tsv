@@ -45,14 +45,14 @@
 	Action Settings	⁧إعدادات الإجراء⁩
 	Action Settings…	⁧إعدادات الإجراء…⁩
 	Action on click	⁧الإجراء عند النقر⁩
-	Action on mouse over	⁧الإجراء عند تمرير الماوس⁩
+	Action on mouse over	⁧الإجراء عند تمرير الفأرة⁩
 	Add a picture or a text box first	⁧أضف صورة أو مربع نص أولًا⁩
 	Add a title with a picture or some text to get layout ideas.	⁧أضف عنوانًا مع صورة أو بعض النصوص للحصول على أفكار تخطيط.⁩
 	Add Animation	⁧إضافة حركة⁩
 	Add Assistant	⁧إضافة مساعد⁩
 	Add Pictures…	⁧إضافة صور…⁩
 	Add Point	⁧إضافة نقطة⁩
-	Add Section	⁧إضافة مقطع⁩
+	Add Section	⁧إضافة قسم⁩
 	Add Shape	⁧إضافة شكل⁩
 	Add\nAnimation	⁧إضافة⁩\n⁧حركة⁩
 	Address:	⁧العنوان:⁩
@@ -123,7 +123,7 @@
 	Basic Process	⁧عملية أساسية⁩
 	Before text	⁧قبل النص⁩
 	Beginning	⁧البداية⁩
-	Bevel	⁧مشطوفة⁩
+	Bevel	⁧شطف⁩
 	Black Pen	⁧قلم أسود⁩
 	Blank Presentation	⁧عرض تقديمي فارغ⁩
 	Blue Pen	⁧قلم أزرق⁩
@@ -150,7 +150,7 @@
 	Capitalize Each Word	⁧تكبير أول حرف من كل كلمة⁩
 	Capitalize first letter of sentences	⁧تكبير أول حرف في الجمل⁩
 	Capitalize names of days	⁧تكبير أول حرف في أسماء الأيام⁩
-	Caps	⁧الأطراف⁩
+	Caps	⁧نهايات الخط⁩
 	Captions under pictures	⁧تسميات توضيحية أسفل الصور⁩
 	Cartoon	⁧كرتون⁩
 	Cell Margins	⁧هوامش الخلية⁩
@@ -213,7 +213,7 @@
 	Colorful Range - Accent Colors 4 to 5	⁧نطاق ملون - ألوان التمييز 4 إلى 5⁩
 	Colorful Range - Accent Colors 5 to 6	⁧نطاق ملون - ألوان التمييز 5 إلى 6⁩
 	Columns…	⁧أعمدة…⁩
-	Combo	⁧قائمة منسدلة⁩
+	Combo	⁧مخطط مركّب⁩
 	Command Palette	⁧لوحة الأوامر⁩
 	Community Links	⁧روابط المجتمع⁩
 	Compare needs the desktop app for now	⁧تتطلب المقارنة تطبيق سطح المكتب حاليًا⁩
@@ -233,7 +233,7 @@
 	Convert to SmartArt	⁧تحويل إلى SmartArt⁩
 	Convert to Text	⁧تحويل إلى نص⁩
 	Convex	⁧محدب⁩
-	Cool slant	⁧انحدار بارد⁩
+	Cool slant	⁧شطف مائل⁩
 	Copied the path	⁧تم نسخ المسار⁩
 	Copy path	⁧نسخ المسار⁩
 	Correct accidental use of cAPS LOCK key	⁧تصحيح الاستخدام غير المقصود لمفتاح cAPS LOCK⁩
@@ -245,7 +245,7 @@
 	Create Handouts	⁧إنشاء نشرات⁩
 	Create New Theme Colors	⁧إنشاء ألوان نسق جديدة⁩
 	Create New Theme Fonts	⁧إنشاء خطوط نسق جديدة⁩
-	Crop	⁧قص⁩
+	Crop	⁧اقتصاص⁩
 	Crop 10% each side	⁧اقتصاص 10% من كل جانب⁩
 	Crop 20% each side	⁧اقتصاص 20% من كل جانب⁩
 	Crop to Shape	⁧اقتصاص إلى شكل⁩
@@ -283,12 +283,12 @@ dash style	Dash	⁧شرطة⁩
 	Decrease List Level	⁧إنقاص مستوى القائمة⁩
 	Decrease {label}	⁧إنقاص {label}⁩
 	Default tab stops (in):	⁧علامات الجدولة الافتراضية (بوصة):⁩
-	Delay	⁧تأخير الصوت⁩
+	Delay	⁧التأخير⁩
 	Delay:	⁧التأخير:⁩
 	Delete Columns	⁧حذف الأعمدة⁩
 	Delete Comment	⁧حذف التعليق⁩
 	Delete cropped areas of pictures	⁧حذف المساحات المقصوصة من الصور⁩
-	Delete Guide	⁧حذف خط التوجيه⁩
+	Delete Guide	⁧حذف خط الإرشاد⁩
 	Delete Layout	⁧حذف التخطيط⁩
 	Delete Point	⁧حذف النقطة⁩
 	Delete Repeated Word	⁧حذف الكلمة المكررة⁩
@@ -357,11 +357,11 @@ dash style	Dash	⁧شرطة⁩
 	Exit Edit Points	⁧إنهاء تحرير النقاط⁩
 	Export the presentation as:	⁧تصدير العرض التقديمي بصيغة:⁩
 	Exported {name}	⁧تم تصدير {name}⁩
-	Extra Large (1920 px wide)	⁧كبير جدًا (عرض 1920 بكسل)⁩
+	Extra Large (1920 px wide)	⁧كبير جدًا (عرض 1920 px)⁩
 	Fade in (s):	⁧تلاشي للداخل (ث):⁩
 	Fade out (s):	⁧تلاشي للخارج (ث):⁩
 	Filled Radar	⁧راداري معبأ⁩
-	Find what:	Find what:
+	Find what:	⁧البحث عن:⁩
 	Find whole words only	⁧البحث عن الكلمات بالكامل فقط⁩
 	First Column	⁧العمود الأول⁩
 	First Slide	⁧الشريحة الأولى⁩
@@ -431,7 +431,7 @@ dash style	Dash	⁧شرطة⁩
 	Half	⁧نصف⁩
 	Handout Master	⁧الشريحة الرئيسية للنشرات⁩
 	Handout Placeholders	⁧عناصر نائبة للنشرات⁩
-	Handout\nMaster	⁧رئيسية⁩\n⁧النشرات⁩
+	Handout\nMaster	⁧الشريحة الرئيسية⁩\n⁧للنشرات⁩
 	Handouts (1 slide per page)	⁧نشرات (شريحة واحدة في الصفحة)⁩
 	Handouts (2 slides per page)	⁧نشرات (شريحتان في الصفحة)⁩
 	Handouts (3 slides per page)	⁧نشرات (3 شرائح في الصفحة)⁩
@@ -475,7 +475,7 @@ dash style	Dash	⁧شرطة⁩
 	Ink to\nMath	⁧تحويل الحبر⁩\n⁧إلى رياضيات⁩
 	Ink to\nShape	⁧تحويل الحبر⁩\n⁧إلى شكل⁩
 	Ink to\nText	⁧تحويل الحبر⁩\n⁧إلى نص⁩
-	Inner	⁧الداخلية⁩
+	Inner	⁧داخلي⁩
 	Insert Above	⁧إدراج أعلى⁩
 	Insert Below	⁧إدراج أسفل⁩
 	Insert Hyperlink	⁧إدراج ارتباط تشعبي⁩
@@ -498,7 +498,7 @@ dash style	Dash	⁧شرطة⁩
 	Insert\nPlaceholder	⁧إدراج⁩\n⁧عنصر نائب⁩
 	Insert\nRight	⁧إدراج⁩\n⁧لليمين⁩
 	Insert…	⁧إدراج…⁩
-	Inset	⁧أقحم⁩
+	Inset	⁧غائر⁩
 	Intense Effect	⁧تأثير مكثف⁩
 	Interface language:	⁧لغة الواجهة:⁩
 	Interface size	⁧حجم الواجهة⁩
@@ -515,14 +515,14 @@ dash style	Dash	⁧شرطة⁩
 	JPEG image (current slide)	⁧صورة JPEG (الشريحة الحالية)⁩
 	Join our community on Discord	⁧انضم إلى مجتمعنا على Discord⁩
 	Join the ArtCraft community on Discord	⁧انضم إلى مجتمع ArtCraft على Discord⁩
-	Justify low	⁧ضبط منخفض⁩
-	Keep mouse cursor visible	⁧إبقاء مؤشر الماوس مرئيًا⁩
+	Justify low	⁧كشيدة صغرى⁩
+	Keep mouse cursor visible	⁧إبقاء مؤشر الفأرة مرئيًا⁩
 	Keep Source Formatting	⁧الاحتفاظ بتنسيق المصدر⁩
 	Keep Text Only	⁧الاحتفاظ بالنص فقط⁩
 	Keep source formatting	⁧الاحتفاظ بتنسيق المصدر⁩
 	Keeps the layout, fonts and pictures	⁧يحافظ على التخطيط والخطوط والصور⁩
 	Language for All Text	⁧لغة كل النصوص⁩
-	Large (1280 px wide)	⁧كبير (عرض 1280 بكسل)⁩
+	Large (1280 px wide)	⁧كبير (عرض 1280 px)⁩
 	Last Column	⁧العمود الأخير⁩
 	Last Slide	⁧الشريحة الأخيرة⁩
 	Last Slide Viewed	⁧آخر شريحة تم عرضها⁩
@@ -549,24 +549,24 @@ dash style	Dash	⁧شرطة⁩
 	Margins (pt)	⁧الهوامش (نقطة)⁩
 	Mark all text in the presentation as:	⁧تحديد لغة كل النصوص في العرض التقديمي كـ:⁩
 	Mark as decorative	⁧وضع علامة كزخرفي⁩
-	Mark selected text as:	⁧وضع علامة على النص المحدد كـ:⁩
+	Mark selected text as:	⁧تحديد لغة النص المحدد كـ:⁩
 	Masters	⁧الشرائح الرئيسية⁩
-	Match case	Match case
+	Match case	⁧مطابقة حالة الأحرف⁩
 	Match {n} of {total} on slide {slide} (notes).	⁧النتيجة {n} من {total} في الشريحة {slide} (الملاحظات).⁩
 	Match {n} of {total} on slide {slide}.	⁧النتيجة {n} من {total} في الشريحة {slide}.⁩
 	Maximize content (else ensure fit)	⁧تكبير المحتوى (وإلا ضمان الملاءمة)⁩
 	Measurement units	⁧وحدات القياس⁩
 	Measurement units:	⁧وحدات القياس:⁩
-	Media	⁧وسائل الإعلام⁩
+	Media	⁧الوسائط⁩
 	Media position	⁧موضع الوسائط⁩
-	Medium (960 px wide)	⁧متوسط (عرض 960 بكسل)⁩
+	Medium (960 px wide)	⁧متوسط (عرض 960 px)⁩
 	Merge Shapes	⁧دمج الأشكال⁩
 	Merge\nCells	⁧دمج⁩\n⁧الخلايا⁩
 	Merge\nShapes	⁧دمج⁩\n⁧الأشكال⁩
 	Missing alternative text	⁧نص بديل مفقود⁩
 	Missing slide title	⁧عنوان الشريحة مفقود⁩
 	MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors	⁧MIT أو Apache-2.0 · © 2026 فريق ArtCraft ومساهمو DeckCraft⁩
-	Metal	Metal
+	Metal	⁧معدن⁩
 	Mirror type	⁧نوع الانعكاس⁩
 	Month names and AM/PM are listed for English. Other languages list the numeric date and 24-hour time.	⁧تُعرض أسماء الأشهر وAM/PM باللغة الإنجليزية. وتعرض اللغات الأخرى التاريخ الرقمي وتنسيق 24 ساعة.⁩
 	More Brightness	⁧مزيد من السطوع⁩
@@ -577,14 +577,14 @@ dash style	Dash	⁧شرطة⁩
 	More templates	⁧المزيد من القوالب⁩
 	More themes	⁧المزيد من النسق⁩
 	Morning	⁧صباحي⁩
-	Mouse Click	⁧النقر بالماوس⁩
-	Mouse Over	⁧تمرير الماوس⁩
-	Move Guide	⁧تحريك خط التوجيه⁩
+	Mouse Click	⁧النقر بالفأرة⁩
+	Mouse Over	⁧تمرير الفأرة⁩
+	Move Guide	⁧تحريك خط الإرشاد⁩
 	Move Handle	⁧نقل المقبض⁩
 	Move Point	⁧نقل النقطة⁩
-	Move Section	⁧نقل المقطع⁩
-	Move Section Down	⁧نقل المقطع لأسفل⁩
-	Move Section Up	⁧نقل المقطع لأعلى⁩
+	Move Section	⁧نقل القسم⁩
+	Move Section Down	⁧نقل القسم لأسفل⁩
+	Move Section Up	⁧نقل القسم لأعلى⁩
 	Move Slide	⁧نقل الشريحة⁩
 	Multiple	⁧متعدد⁩
 	Mute	⁧كتم الصوت⁩
@@ -627,9 +627,9 @@ dash style	Dash	⁧شرطة⁩
 	Notes Page	⁧صفحة الملاحظات⁩
 	Notes Pages	⁧صفحات الملاحظات⁩
 	Notes Placeholders	⁧عناصر نائبة للملاحظات⁩
-	Notes\nMaster	⁧رئيسية⁩\n⁧الملاحظات⁩
+	Notes\nMaster	⁧الشريحة الرئيسية⁩\n⁧للملاحظات⁩
 	Nothing to print: every slide in the range is hidden.	⁧لا يوجد شيء للطباعة: جميع الشرائح في النطاق مخفية.⁩
-	Nudge	⁧دفع بسيط⁩
+	Nudge	⁧إزاحة دقيقة⁩
 	Number of columns:	⁧عدد الأعمدة:⁩
 	Number of rows:	⁧عدد الصفوف:⁩
 	Number:	⁧الرقم:⁩
@@ -646,7 +646,7 @@ dash style	Dash	⁧شرطة⁩
 	On Click	⁧عند النقر⁩
 	On Click of {name}	⁧عند النقر على {name}⁩
 	On Click of… (none)	⁧عند النقر على… (لا شيء)⁩
-	On Mouse Click	⁧عند النقر بالماوس⁩
+	On Mouse Click	⁧عند النقر بالفأرة⁩
 	Open a presentation from a folder (Ctrl+O)	⁧فتح عرض تقديمي من مجلد (Ctrl+O)⁩
 	Open another window on this presentation	⁧فتح نافذة أخرى لهذا العرض التقديمي⁩
 	Open Dialog	⁧فتح مربع الحوار⁩
@@ -662,7 +662,7 @@ dash style	Dash	⁧شرطة⁩
 	Orthographic front	⁧أمامي متعامد⁩
 	Other Sound…	⁧صوت آخر…⁩
 	Outer	⁧خارجي⁩
-	Outline	⁧مخطط⁩
+	Outline	⁧حد خارجي⁩
 	Outline (*.txt)	⁧مخطط تفصيلي (*.txt)⁩
 	Outline (.txt)	⁧مخطط تفصيلي (.txt)⁩
 	Outline View	⁧عرض المخطط التفصيلي⁩
@@ -701,8 +701,8 @@ dash style	Dash	⁧شرطة⁩
 	Perspective heroic left facing	⁧منظور بارز متجه لليسار⁩
 	Perspective heroic right facing	⁧منظور بارز متجه لليمين⁩
 	Perspective left	⁧منظور أيسر⁩
-	Perspective relaxed	⁧منظور مسترخٍ⁩
-	Perspective relaxed moderately	⁧منظور مسترخٍ باعتدال⁩
+	Perspective relaxed	⁧منظور مائل برفق⁩
+	Perspective relaxed moderately	⁧منظور مائل باعتدال⁩
 	Perspective right	⁧منظور أيمن⁩
 	Photo Album	⁧ألبوم الصور⁩
 	Photo Album options	⁧خيارات ألبوم الصور⁩
@@ -738,7 +738,7 @@ dash style	Dash	⁧شرطة⁩
 	Position and Size	⁧الموضع والحجم⁩
 	Position Objects	⁧موضع الكائنات⁩
 	Post	⁧نشر⁩
-	Poster Frame	⁧إطار الملصق⁩
+	Poster Frame	⁧إطار العرض⁩
 	Powder	⁧مسحوق⁩
 	PowerPoint Presentation (*.pptx)	⁧عرض PowerPoint التقديمي (*.pptx)⁩
 	PowerPoint Presentation (.pptx)	⁧عرض PowerPoint التقديمي (.pptx)⁩
@@ -770,7 +770,7 @@ dash style	Dash	⁧شرطة⁩
 	Reading View	⁧عرض القراءة⁩
 	Reading the file: {seconds} s	⁧جارٍ قراءة الملف: {seconds} ث⁩
 	Recolor	⁧إعادة تلوين⁩
-	Record	⁧سجل⁩
+	Record	⁧تسجيل⁩
 	Recording narration needs audio capture (coming soon)	⁧يتطلب تسجيل السرد الصوتي التقاط الصوت (قريبًا)⁩
 	Recover Unsaved Presentations	⁧استرداد العروض التقديمية غير المحفوظة⁩
 	Red Pen	⁧قلم أحمر⁩
@@ -779,7 +779,7 @@ dash style	Dash	⁧شرطة⁩
 	Rehearse\nTimings	⁧تمرين⁩\n⁧التوقيت⁩
 	Reject	⁧رفض⁩
 	Reject All ({n})	⁧رفض الكل ({n})⁩
-	Relaxed inset	⁧إدخال مريح⁩
+	Relaxed inset	⁧غائر ناعم⁩
 	Remove All Animations	⁧إزالة جميع الحركات⁩
 	Remove All Sections	⁧إزالة جميع الأقسام⁩
 	Remove Animation	⁧إزالة الحركة⁩
@@ -803,14 +803,14 @@ dash style	Dash	⁧شرطة⁩
 	Reorder Animation	⁧إعادة ترتيب الحركة⁩
 	Reorder Objects	⁧إعادة ترتيب الكائنات⁩
 	Repeated word	⁧كلمة مكررة⁩
-	Replace All	Replace All
+	Replace All	⁧استبدال الكل⁩
 	Replace Font	⁧استبدال الخط⁩
 	Replace Fonts	⁧استبدال الخطوط⁩
 	Replace Fonts…	⁧استبدال الخطوط…⁩
 	Replace fractions (1/2) with fraction characters (½)	⁧استبدال الكسور (1/2) بأحرف الكسور (½)⁩
 	Replace straight quotes with smart quotes	⁧استبدال علامات الاقتباس المستقيمة بعلامات ذكية⁩
 	Replace text as you type	⁧استبدال النص أثناء الكتابة⁩
-	Replace with:	Replace with:
+	Replace with:	⁧استبدال بـ:⁩
 	Replaced “{font}” with “{replacement}”.	⁧تم استبدال “{font}” بـ “{replacement}”.⁩
 	Replace…	⁧استبدال…⁩
 	Reply…	⁧رد…⁩
@@ -838,7 +838,7 @@ dash style	Dash	⁧شرطة⁩
 	Ribbon Tab	⁧علامة تبويب الشريط⁩
 	Riblet	⁧ضلع بارز⁩
 	Right Tab	⁧علامة جدولة يمنى⁩
-	Right-click any ribbon button to add it.	⁧انقر بزر الماوس الأيمن على أي زر في الشريط لإضافته.⁩
+	Right-click any ribbon button to add it.	⁧انقر بزر الفأرة الأيمن على أي زر في الشريط لإضافته.⁩
 	Right-to-Left Text Direction	⁧اتجاه النص من اليمين لليسار⁩
 	Rotate Left	⁧تدوير لليسار⁩
 	Rotate Left 90°	⁧تدوير 90° لليسار⁩
@@ -857,9 +857,9 @@ dash style	Dash	⁧شرطة⁩
 	Save to the page	⁧حفظ في الصفحة⁩
 	Saved {name}	⁧تم حفظ {name}⁩
 	Saving a copy needs a file picker, which this window doesn't have.	⁧يتطلب حفظ نسخة منتقي ملفات، وهو غير متوفر في هذه النافذة.⁩
-	Scale Height	⁧ارتفاع المقياس⁩
-	Scale Width	⁧عرض المقياس⁩
-	Scatter	⁧تبعثر⁩
+	Scale Height	⁧مقياس الارتفاع⁩
+	Scale Width	⁧مقياس العرض⁩
+	Scatter	⁧مخطط مبعثر⁩
 	Scheme name	⁧اسم نظام الألوان⁩
 	Screenshot	⁧لقطة شاشة⁩
 	Screenshot (not available yet)	⁧لقطة شاشة (غير متوفرة بعد)⁩
@@ -918,7 +918,7 @@ dash style	Dash	⁧شرطة⁩
 	Size (% of text):	⁧الحجم (% من النص):⁩
 	Size and Position	⁧الحجم والموضع⁩
 	Size and Position…	⁧الحجم والموضع…⁩
-	Slide	⁧انزلاق (Slide)⁩
+	Slide	⁧انزلاق⁩
 	Slide inserted after {slide}	⁧تم إدراج شريحة بعد {slide}⁩
 	Slide Master	⁧الشريحة الرئيسية⁩
 	Slide number	⁧رقم الشريحة⁩
@@ -964,7 +964,7 @@ dash style	Dash	⁧شرطة⁩
 	SmartArt Styles	⁧أنماط SmartArt⁩
 	SmartArt text	⁧نص SmartArt⁩
 	Smooth Corners	⁧زوايا ناعمة⁩
-	Snap	⁧التقاط⁩
+	Snap	⁧محاذاة⁩
 	Snap objects to grid	⁧محاذاة الكائنات مع الشبكة⁩
 	Snap objects to other objects	⁧محاذاة الكائنات مع الكائنات الأخرى⁩
 	Soft Edges	⁧حواف ناعمة⁩
@@ -994,13 +994,13 @@ dash style	Dash	⁧شرطة⁩
 	Standard Colors	⁧الألوان القياسية⁩
 	Start Automatically	⁧البدء تلقائيًا⁩
 	Start time (s):	⁧وقت البدء (ث):⁩
-	Stealth end	⁧نهاية مدببة مخفية⁩
+	Stealth end	⁧نهاية سهمية مدببة⁩
 	Still opening {name}	⁧لا يزال فتح {name} جاريًا⁩
 	Stock	⁧أسهم⁩
 	Stopped opening {name}	⁧توقف فتح {name}⁩
 	Style {n}	⁧النمط {n}⁩
 	Subtle Effect	⁧تأثير خفيف⁩
-	Summary Zoom	⁧ملخص تكبير/تصغير⁩
+	Summary Zoom	⁧تكبير/تصغير الملخص⁩
 	Sunrise	⁧شروق الشمس⁩
 	Sunset	⁧غروب الشمس⁩
 	Surface	⁧السطح⁩
@@ -1045,8 +1045,8 @@ dash style	Dash	⁧شرطة⁩
 	The slide titles and bullet text for word processors	⁧عناوين الشرائح ونص التعداد النقطي لمعالجات النصوص⁩
 	The spelling check is complete. No issues found.	⁧اكتمل التدقيق الإملائي. لم يُعثر على مشكلات.⁩
 	The web build inserts album pictures from data passed to insert.photoAlbum	⁧يقوم إصدار الويب بإدراج صور الألبوم من البيانات الممررة إلى insert.photoAlbum⁩
-	Theme Colors	⁧ألوان السمة⁩
-	Themes	⁧السمات⁩
+	Theme Colors	⁧ألوان النسق⁩
+	Themes	⁧النسق⁩
 	Themes (whole presentation)	⁧النسق (العرض التقديمي بالكامل)⁩
 	There are no slides to export	⁧لا توجد شرائح للتصدير⁩
 	There are no unsaved presentations to recover	⁧لا توجد عروض تقديمية غير محفوظة لاستردادها⁩
@@ -1066,12 +1066,12 @@ dash style	Dash	⁧شرطة⁩
 	Top Left Corner	⁧الزاوية العلوية اليسرى⁩
 	Total Row	⁧صف الإجمالي⁩
 	Transition	⁧انتقال⁩
-	Transitions	⁧التحولات⁩
+	Transitions	⁧الانتقالات⁩
 	Translation needs a language model (not bundled)	⁧تحتاج الترجمة إلى نموذج لغوي (غير مضمّن)⁩
 	Translucent powder	⁧مسحوق شبه شفاف⁩
 	Transparent background	⁧خلفية شفافة⁩
 	Trigger	⁧مشغّل⁩
-	Trim	⁧حدود التشذيب⁩
+	Trim	⁧تشذيب⁩
 	Trim Media	⁧اقتصاص الوسائط⁩
 	Two pt	⁧نقطتان⁩
 	Type an equation in linear form (e.g. a^2+b^2=c^2, x=(-b±√(b^2-4ac))/2a).	⁧اكتب معادلة بصيغة خطية (مثال: a^2+b^2=c^2, x=(-b±√(b^2-4ac))/2a).⁩
@@ -1087,14 +1087,14 @@ dash style	Dash	⁧شرطة⁩
 	Variants	⁧الأشكال المتنوعة⁩
 	Vertical alignment	⁧المحاذاة العمودية⁩
 	Very Loose	⁧متباعد جدًا⁩
-	Very Tight	⁧مشدود جدًا⁩
+	Very Tight	⁧متقارب جدًا⁩
 	Very loose	⁧متباعد جدًا⁩
-	Very tight	⁧مشدود جدًا⁩
+	Very tight	⁧متقارب جدًا⁩
 	Video from File…	⁧فيديو من ملف…⁩
 	Volume	⁧مستوى الصوت⁩
 	Waiting for the audience window…	⁧بانتظار نافذة الجمهور…⁩
 	Warm matte	⁧مطفي دافئ⁩
-	Waterfall	⁧شلال الأحجام⁩
+	Waterfall	⁧مخطط شلالي⁩
 	Wavy	⁧متموج⁩
 	Web (150 ppi): good for web pages and projectors	⁧الويب (150 ppi): جيد لصفحات الويب وأجهزة العرض⁩
 	Web Page or File	⁧صفحة ويب أو ملف⁩

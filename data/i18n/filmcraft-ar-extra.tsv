@@ -7,14 +7,14 @@
 	Media Browser	متصفح الوسائط
 	This bin is empty	هذا المجلد فارغ
 	{n} items	{n} عناصر
-	0 items	0 عناصر
+	0 items	0 عنصر
 	1 item	عنصر واحد
 	EDITING	التحرير
 	COLOR	الألوان
 	EFFECTS	التأثيرات
 	AUDIO	الصوت
 	GRAPHICS	الرسومات
-	CAPTIONS	الترجمات
+	CAPTIONS	الترجمة النصية
 	ASSEMBLY	التجميع
 	LEARNING	التعلّم
 	All Panels	جميع اللوحات
@@ -81,7 +81,7 @@
 	Apple ProRes 4444 with Alpha	Apple ProRes 4444 مع قناة ألفا
 	AAC Audio 48 kHz 320 kbps	صوت AAC (48 kHz، 320 kbps)
 	HDR Graphics White (Nits)	أبيض رسومات HDR (Nits)
-	HDR Specular	الانعكاس الضوئي HDR
+	HDR Specular	الإضاءات الساطعة HDR
 	HDR White	أبيض HDR
 	Input LUT	LUT الإدخال
 	Look LUT	LUT المظهر
@@ -107,5 +107,5 @@
 	Vectorscope Targets	أهداف Vectorscope
 	Video In Point	نقطة بداية الفيديو
 	Source code on GitHub	الكود المصدري على GitHub
-	Join the ArtCraft Discord…	الانضمام إلى Discord ArtCraft…
+	Join the ArtCraft Discord…	الانضمام إلى Discord الخاص بـ ArtCraft…
 	Join us on Discord	انضم إلينا على Discord

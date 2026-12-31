@@ -1,0 +1,35 @@
+# Arabic i18n overrides for upstream craft-i18n/wordcraft.tsv
+# Format: <ctx>\t<key>\t<clean_ar> (UTF-8, no BOM, no RLI/PDI)
+	Product	الجداء
+	Crop on the page works on unturned pictures: set Rotation to 0° first, or use the crop boxes	يعمل الاقتصاص على الصفحة مع الصور غير المدوَّرة: اضبط التدوير على 0° أولًا، أو استخدم مربعات الاقتصاص
+	3. Start enforcement	3. بدء فرض الحماية
+	Floor	دالة الأرضية
+	Hat	علامة القبعة (ˆ)
+	ASAP	في أقرب وقت
+	CONFIDENTIAL	سري
+	DO NOT COPY	ممنوع النسخ
+	DRAFT	مسودة
+	SAMPLE	نموذج
+	URGENT	عاجل
+	MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.	MIT أو Apache-2.0. حقوق النشر © 2026 فريق ArtCraft والمساهمون في WordCraft.
+	Address:	العنوان البريدي:
+	Commas	الفواصل (،)
+	Continuous	مستمر
+	Run-in	مُدمج في السطر
+	Day	يوم
+	Format Painter	ناسخ التنسيق
+	All Markup	كل علامات المراجعة
+	No Markup	بلا علامات مراجعة
+	Show Markup	إظهار علامات المراجعة
+	Print Markup	طباعة علامات المراجعة
+	Tracked changes	التغييرات المتتبَّعة
+	Every change is recorded as a tracked change.	يُسجَّل كل تغيير كتغيير متتبَّع.
+	Comments beside each page and tracked changes in PDFs, prints and images; a comment list at the end of web pages, Markdown and text.	التعليقات بجانب كل صفحة والتغييرات المتتبَّعة في ملفات PDF والطباعة والصور؛ وقائمة تعليقات في نهاية صفحات الويب وMarkdown والنص.
+	Leave out the date and time of comments and tracked changes when saving	حذف تاريخ التعليقات والتغييرات المتتبَّعة ووقتها عند الحفظ
+	New comments and tracked changes are recorded under this name and these initials.	تُسجَّل التعليقات والتغييرات المتتبَّعة الجديدة بهذا الاسم وهذه الأحرف الأولى.
+	The spelling and hyphenation data WordCraft uses, and their licences.	بيانات الإملاء وتقسيم الكلمات التي يستخدمها WordCraft وتراخيصها.
+	Spelling dictionaries and hyphenation for more languages. English is built in.	قواميس الإملاء وتقسيم الكلمات لمزيد من اللغات. الإنجليزية مضمّنة.
+	Add whether it is above or below	إضافة «أعلاه» أو «أدناه»
+	H:	الارتفاع:
+	{n} MB	{n} ميغابايت
+	{n} KB	{n} كيلوبايت

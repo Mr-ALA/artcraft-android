@@ -1,0 +1,167 @@
+# Arabic (ar) audit overrides for upstream craft-i18n vectorcraft.tsv
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> clean Arabic override
+
+	Send to Back	إرسال إلى الخلفية
+	Bleed	هامش التجاوز
+page-box	Bleed	هامش التجاوز
+	Bleed:	هامش التجاوز:
+	Bleeds	هوامش التجاوز
+	Include Bleed	تضمين هامش التجاوز
+	Use document bleed settings	استخدام إعدادات هامش التجاوز في المستند
+@msg	{what} doesn't fit the paper with its bleed and marks	لا يتسع الورق لـ {what} مع هامش التجاوز والعلامات
+	Color Dodge	تفتيح اللون
+@msg	`with` must be a list of at most 10000 spine point indexes	يجب أن تكون قيمة `with` قائمة من 10000 فهرس كحد أقصى لنقاط مسار المزج
+@msg	a spine keeps at least two points	يحتفظ مسار المزج بنقطتين على الأقل
+	Add Spine Point	إضافة نقطة إلى مسار المزج
+	Create Spine	إنشاء مسار مزج
+	Create Spine:	إنشاء مسار مزج:
+	Delete Spine Point	حذف نقطة مسار المزج
+	Move Spine Point	تحريك نقطة مسار المزج
+@msg	no such spine point	لا توجد نقطة مسار مزج كهذه
+@msg	no such spine segment	لا يوجد مقطع مسار مزج كهذا
+	Replace Spine	استبدال مسار المزج
+@msg	Replace Spine: select a blend and a path	استبدال مسار المزج: حدد مزجًا ومسارًا
+	Reshape Spine	إعادة تشكيل مسار المزج
+	Reshape Spine Segment	إعادة تشكيل مقطع مسار المزج
+	Reverse Spine	عكس مسار المزج
+@msg	the blend has no spine	لا يحتوي المزج على مسار مزج
+@msg	the spine has no segments	لا يحتوي مسار المزج على مقاطع
+	Shear…	إمالة…
+	Hairline Slivers…	شرائح رفيعة جدًا…
+@msg	`{name}` is a process colour: tints apply to global and spot colours	`{name}` لون طباعة أساسي: تنطبق الصبغات على الألوان الشاملة والموضعية
+@msg	a process color can't colorize a grayscale image with transparency: use a spot color, black or white	لا يمكن للون الطباعة الأساسي تلوين صورة بتدرج الرمادي تحتوي على شفافية: استخدم لونًا موضعيًا أو الأسود أو الأبيض
+	Convert All Spot Colors to Process	تحويل كل الألوان الموضعية إلى ألوان طباعة أساسية
+	Convert Process to Global	تحويل ألوان الطباعة الأساسية إلى ألوان شاملة
+	Convert {name} to process	تحويل {name} إلى لون طباعة أساسي
+	Global Process Color	لون طباعة أساسي شامل
+	Process Color	لون طباعة أساسي
+@msg	SpotColor.spot must be a Spot; a color read from a global process swatch cannot be assigned yet	يجب أن تكون SpotColor.spot من النوع Spot؛ لا يمكن بعد تعيين لون مقروء من عينة لون طباعة أساسي شامل
+@msg	byColor can't regroup a trace with a live Pathfinder effect: expand without byColor	لا يمكن لـ byColor إعادة تجميع تتبع يحتوي على تأثير دمج المسارات المباشر: وسّع بدون byColor
+@msg	no Pathfinder operation applied yet	لم يتم تطبيق أي عملية من دمج المسارات بعد
+	Pathfinder	دمج المسارات
+@msg	Pathfinder effects are not allowed in returned effects; a piece is one path, with nothing to combine	تأثيرات دمج المسارات غير مسموح بها في التأثيرات المُرجعة؛ القطعة مسار واحد، ولا يوجد ما يمكن دمجه
+	Pathfinder Options	خيارات دمج المسارات
+	Pathfinder Options…	خيارات دمج المسارات…
+	Pathfinders:	عمليات دمج المسارات:
+	Repeat Pathfinder	تكرار دمج المسارات
+@msg	`{_1}` is not a device to simulate: a custom proof setup simulates workingCmyk, cmyk:<profile> or rgb:<profile>	`{_1}` ليس جهازًا يمكن محاكاته: يحاكي إعداد المعاينة الطباعية المخصص workingCmyk أو cmyk:<profile> أو rgb:<profile>
+	Load Proof Setup…	تحميل إعداد المعاينة الطباعية…
+@msg	not a proof setup file: {e}	ليس ملف إعداد معاينة طباعية: {e}
+@msg	not a VectorCraft proof setup file	ليس ملف إعداد معاينة طباعية من VectorCraft
+	Shape Builder Delete	الحذف بأداة منشئ الأشكال
+	Bevel both sides	شَطْب كلا الجانبين
+@msg	bevel custom needs {BEVEL_PROFILE}, the bevel's points	يحتاج bevel custom إلى {BEVEL_PROFILE}، أي نقاط الشَطْب
+	Bevel Inside	شَطْب للداخل
+@msg	bevel: give a shape id, or {{custom: name}} for a bevel of the bevels file (threeD.bevels.list)	bevel: أدخل معرّف شكل، أو {{custom: name}} لشَطْب من ملف الحواف المشطوبة (threeD.bevels.list)
+	Bevels	الحواف المشطوبة
+	Extrude & Bevel (Classic)…	بثق وشَطْب (كلاسيكي)…
+	Extrude & Bevel…	بثق وشَطْب…
+@msg	its path has too many anchors for a bevel	يحتوي مساره على عدد من نقاط الإرساء أكبر من أن يناسب الشَطْب
+@msg	its path is too detailed for a bevel	مساره مفصل أكثر من أن يناسب الشَطْب
+	Map Art	إسقاط العمل الفني
+@msg	Map Art maps symbols onto Extrude & Bevel (Classic) and Revolve (Classic)	يسقط «إسقاط العمل الفني» الرموز على البثق والشَطْب (كلاسيكي) والدوران (كلاسيكي)
+	Map Art surface	سطح إسقاط العمل الفني
+	Map Art…	إسقاط العمل الفني…
+@msg	no custom bevel {name} (see threeD.bevels.list)	لا يوجد شَطْب مخصص {name} (انظر threeD.bevels.list)
+@msg	object {_1}: a hollow Extrude & Bevel has no caps: turn on Cap to map a graphic	الكائن {_1}: البثق والشَطْب المجوّف ليس له أغطية: شغّل الغطاء لإسقاط رسم عليه
+@msg	the object has no 3D effect (Extrude & Bevel, Revolve, Inflate or Rotate)	ليس للكائن تأثير ثلاثي الأبعاد (بثق وشَطْب أو دوران أو نفخ أو تدوير)
+	Nudge	إزاحة طفيفة
+	Nudge in Perspective	إزاحة طفيفة في المنظور
+	Blob Brush	فرشاة التكتيل
+	Blob Brush Tool	أداة فرشاة التكتيل
+@msg	a discontinuous width point keeps its place	تحتفظ نقطة سُمك الحد غير المتصلة بمكانها
+	Adjust Adjoining Width Points	ضبط نقاط سُمك الحد المجاورة
+	Copy Width Point	نسخ نقطة سُمك الحد
+	Delete Width Point	حذف نقطة سُمك الحد
+	The document was reverted. Reopen Width Point Edit.	استُعيد المستند. أعد فتح «تحرير نقطة سُمك الحد».
+	Width Point	نقطة سُمك الحد
+	Width Point Edit	تحرير نقطة سُمك الحد
+	Width Point Edit…	تحرير نقطة سُمك الحد…
+	Width Tool	أداة سُمك الحد
+	Dash	شَرْطة
+	Dash:	شَرْطة:
+@msg	each dash length must be a number from 0 to {MAX_DASH_LENGTH}	يجب أن يكون طول كل شَرْطة رقمًا من 0 إلى {MAX_DASH_LENGTH}
+@msg	each dash length must be from 0 to 1000000 points	يجب أن يكون طول كل شَرْطة من 0 إلى 1000000 نقطة
+	Release All Containers	فك كل الحاويات
+@msg	Release All Containers: too many objects to release at once	فك كل الحاويات: عدد الكائنات المراد فكها دفعة واحدة كبير جدًا
+	Release All Containers…	فك كل الحاويات…
+	Release Blend	فك المزج
+	Release Clipping Mask	فك قناع الاقتطاع
+	Release Compound Path	فك المسار المركب
+	Release Compound Shape	فك الشكل المركب
+	Release Envelope	فك الظرف
+	Release Guides	فك خطوط الإرشاد
+@msg	Release Guides: no guides	فك خطوط الإرشاد: لا توجد خطوط إرشاد
+	Release Image Trace	فك تتبع الصورة
+	Release In:	الفك في:
+	Release Intertwine	فك التشابك
+	Release Live Paint	فك التلوين الحي
+	Release Opacity Mask	فك قناع العتامة
+	Release Repeat	فك التكرار
+	Release Selection	إلغاء التحديد
+	Release Shaper Group	فك مجموعة التشكيل
+	Release Slice	فك الشريحة
+	Release Text Wrap	فك التفاف النص
+	Release Threaded Text	فك النص المترابط
+	Release to Layers (Build)	فك إلى طبقات (بناء)
+	Release to Layers (Sequence)	فك إلى طبقات (تسلسل)
+	Release Type on a Path	فك الكتابة على مسار
+	Release Type on a Path…	فك الكتابة على مسار…
+	Release with Perspective	الفك مع المنظور
+	Rasterize…	تحويل إلى نقطي…
+	Clip	اقتطاع
+	Luminosity	النصوع
+	Subscript	نص منخفض
+	Blend	مزج
+	Expand Shaper Group	توسيع مجموعة التشكيل
+@msg	group must be the id of a Shaper Group	يجب أن تكون قيمة group معرّف مجموعة التشكيل
+@msg	overlapping Shaper paths must be in the same layer or group	يجب أن تكون مسارات التشكيل المتداخلة في الطبقة أو المجموعة نفسها
+@msg	select a Shaper group	حدد مجموعة تشكيل
+	Select Shaper Face	تحديد وجه التشكيل
+	Shaper	التشكيل
+@msg	Shaper needs 1–64 source paths	تحتاج أداة التشكيل إلى 1–64 من المسارات المصدر
+	Shaper Tool	أداة التشكيل
+@msg	source must be the id of a Shaper Group's original shape	يجب أن تكون قيمة source معرّف الشكل الأصلي لمجموعة التشكيل
+@msg	source paths are too large for Shaper	المسارات المصدر كبيرة جدًا على أداة التشكيل
+@msg	the shape is not an editable original shape of that Shaper Group	الشكل ليس شكلًا أصليًا قابلًا للتحرير في مجموعة التشكيل تلك
+@msg	these paths are too degenerate for Shaper	هذه المسارات متدهورة جدًا بالنسبة إلى أداة التشكيل
+@msg	too many overlapping paths for Shaper	عدد كبير جدًا من المسارات المتداخلة بالنسبة إلى أداة التشكيل
+@msg	too many Shaper edits	عدد كبير جدًا من تعديلات التشكيل
+@msg	{_1} is a Shaper group, whose contents are made from its source art	{_1} مجموعة تشكيل، ومحتوياتها مصنوعة من العمل الفني المصدر الخاص بها
+@msg	{key} must be 0–{MAX_ADD_AROUND} pt	يجب أن يكون {key} بين 0 و{MAX_ADD_AROUND} pt
+	{width} × {height} px	{width} × {height} px
+	Artboard Tool	أداة لوح التصميم
+	Artboards	ألواح التصميم
+@msg	Convert to Artboards: selection has no area	تحويل إلى ألواح التصميم: التحديد ليس له مساحة
+	Delete Artboards	حذف ألواح التصميم
+	Delete Empty Artboards	حذف ألواح التصميم الفارغة
+	Fit Artboard in Window	ملاءمة لوح التصميم مع النافذة
+	Paste on All Artboards	لصق على كافة ألواح التصميم
+	Read the objects it is given, and the document's settings, artboards, layers and swatches	قراءة الكائنات المُعطاة له، وإعدادات المستند وألواح التصميم والطبقات وعينات الألوان
+	Rearrange All Artboards	إعادة ترتيب كافة ألواح التصميم
+	Rearrange All Artboards…	إعادة ترتيب كافة ألواح التصميم…
+	Rearrange Artboards	إعادة ترتيب ألواح التصميم
+	Rearrange Artboards can only change the document where it was opened.	لا يمكن لإعادة ترتيب ألواح التصميم تغيير سوى المستند الذي فُتحت فيه.
+	Add Anchor Point Tool	أداة إضافة نقطة إرساء
+	Delete Anchor Point Tool	أداة حذف نقطة إرساء
+	Dither Amount:	مقدار الترقيش:
+	Dither:	الترقيش:
+@msg	a clipping path does not go into a compound path; release the clipping mask first	لا يدخل مسار الاقتطاع في مسار مركب؛ فك قناع الاقتطاع أولًا
+@msg	cannot delete a clipping path while its group or layer keeps other objects; release the clipping mask first: {list}	لا يمكن حذف مسار اقتطاع ما دامت مجموعته أو طبقته تحتوي على كائنات أخرى؛ فك قناع الاقتطاع أولًا: {list}
+	Clipping Mask	قناع الاقتطاع
+	Make Clipping Mask	إنشاء قناع اقتطاع
+	Make/Release Clipping Mask	إنشاء/فك قناع الاقتطاع
+@msg	the clipping path stays at the bottom of its clip group; release the clipping mask first	يبقى مسار الاقتطاع في أسفل مجموعة الاقتطاع الخاصة به؛ فك قناع الاقتطاع أولًا
+@msg	the destination layer holds a clipping mask	تحتوي الطبقة الوجهة على قناع اقتطاع
+@msg	the image is on a layer with a clipping mask, which would hide the results	الصورة على طبقة بها قناع اقتطاع، وهو ما سيخفي النتائج
+	The layer holds a clipping mask.	تضم الطبقة قناع اقتطاع.
+@msg	the top object must be a path, compound path or text object to use as a clipping mask	يجب أن يكون الكائن العلوي مسارًا أو مسارًا مركبًا أو كائنًا نصيًا لاستخدامه كقناع اقتطاع
+@msg	`gid` must be a glyph id, not {v}	يجب أن يكون `gid` معرّف محرف، وليس {v}
+	Break Text into Glyphs	تقسيم النص إلى محارف
+breakText	Glyphs	محارف
+	Insert Glyph	إدراج محرف
+@msg	missing `gid` (a glyph id, or null for the default glyph)	`gid` مفقود (معرّف محرف، أو null للمحرف الافتراضي)
+@msg	textFont: the font has no glyph for {kept} {noun} font because Missing Glyph Protection is on	textFont: لا يحتوي الخط على محارف لـ {kept} {noun}، فبقي الخط السابق لأن «حماية المحارف المفقودة» مفعّلة
+	Highlight Kerning	تمييز تقنين الأحرف
+	Kerning	تقنين الأحرف
+	Reset Tracking and Kerning	إعادة ضبط تباعد الأحرف وتقنينها

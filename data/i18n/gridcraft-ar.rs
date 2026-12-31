@@ -59,7 +59,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Format Cells…" => "\u{2067}تنسيق الخلايا…\u{2069}",
         "Format Cell Alignment…" => "\u{2067}تنسيق محاذاة الخلايا…\u{2069}",
         "Format\nPane" => "\u{2067}جزء\u{2069}\n\u{2067}التنسيق\u{2069}",
-        "Format" => "\u{2067}الصيغة\u{2069}",
+        "Format" => "\u{2067}تنسيق\u{2069}",
         "Insert" => "\u{2067}إدراج\u{2069}",
         "Header Menu|Insert" => "\u{2067}إدراج\u{2069}",
         "Insert Cells…" => "\u{2067}إدراج خلايا…\u{2069}",
@@ -112,7 +112,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show/Hide Note" => "\u{2067}إظهار/إخفاء الملاحظة\u{2069}",
         "Header &\nFooter" => "\u{2067}الرأس\u{2069}\n\u{2067}والتذييل\u{2069}",
         "Text to\nColumns" => "\u{2067}النص إلى\u{2069}\n\u{2067}أعمدة\u{2069}",
-        "Link" => "\u{2067}رابط\u{2069}",
+        "Link" => "\u{2067}ارتباط\u{2069}",
         "Symbol" => "\u{2067}رمز\u{2069}",
         "Equation" => "\u{2067}معادلة\u{2069}",
         "Insert New Equation..." => "\u{2067}إدراج معادلة جديدة...\u{2069}",
@@ -251,12 +251,12 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Sheet\nName" => "\u{2067}اسم\u{2069}\n\u{2067}الورقة\u{2069}",
         "Animations" => "\u{2067}الحركات\u{2069}",
         "Glide the selection outline to the cell you move to instead of jumping there" => {
-            "Den Auswahlrahmen zur angesteuerten Zelle gleiten lassen, statt zu springen"
+            "\u{2067}تمرير إطار التحديد بسلاسة إلى الخلية التي تنتقل إليها بدلًا من القفز إليها\u{2069}"
         }
         "Insert Copied Cells" => "\u{2067}إدراج الخلايا المنسوخة\u{2069}",
         "Insert Copied Cells…" => "\u{2067}إدراج الخلايا المنسوخة…\u{2069}",
         "Insert Cut Cells" => "\u{2067}إدراج الخلايا المقصوصة\u{2069}",
-        "Insert Paste" => "\u{2067}إدراج اللصق\u{2069}",
+        "Insert Paste" => "\u{2067}إدراج باللصق\u{2069}",
         "Previous" => "\u{2067}السابق\u{2069}",
         "Next" => "\u{2067}التالي\u{2069}",
         "Previous Comment" => "\u{2067}التعليق السابق\u{2069}",
@@ -270,10 +270,10 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Spin Button" => "\u{2067}زر زيادة ونقصان\u{2069}",
         "Draw a button that runs a macro or a command" => "\u{2067}ارسم زرًا لتشغيل ماكرو أو أمر\u{2069}",
         "Draw a slider that sets a whole number in a linked cell" => {
-            "Einen Schieberegler zeichnen, der eine ganze Zahl in einer verknüpften Zelle festlegt"
+            "\u{2067}ارسم شريط تمرير يضبط عددًا صحيحًا في خلية مرتبطة\u{2069}"
         }
         "Draw a spin button that steps a whole number in a linked cell" => {
-            "Ein Drehfeld zeichnen, das eine ganze Zahl in einer verknüpften Zelle schrittweise ändert"
+            "\u{2067}ارسم زر زيادة ونقصان يغيّر عددًا صحيحًا تدريجيًا في خلية مرتبطة\u{2069}"
         }
         "Edit Text" => "\u{2067}تحرير النص\u{2069}",
         "Assign Action…" => "\u{2067}تعيين إجراء…\u{2069}",
@@ -330,10 +330,10 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Sheets" => "\u{2067}الأوراق\u{2069}",
         "Protect Workbook" => "\u{2067}حماية المصنف\u{2069}",
         "Sheet structure is locked: sheets can't be added, moved, renamed or deleted." => {
-            "Die Blattstruktur ist gesperrt: Blätter können nicht hinzugefügt, verschoben, umbenannt oder gelöscht werden."
+            "\u{2067}بنية الأوراق مقفلة: لا يمكن إضافة الأوراق أو نقلها أو إعادة تسميتها أو حذفها.\u{2069}"
         }
         "Lock the sheet structure so sheets can't be added, moved, renamed or deleted." => {
-            "Sperrt die Blattstruktur, sodass Blätter nicht hinzugefügt, verschoben, umbenannt oder gelöscht werden können."
+            "\u{2067}قفل بنية الأوراق بحيث لا يمكن إضافة الأوراق أو نقلها أو إعادة تسميتها أو حذفها.\u{2069}"
         }
         "Properties" => "\u{2067}خصائص\u{2069}",
         "Title" => "\u{2067}العنوان\u{2069}",
@@ -350,10 +350,10 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "PDF (*.pdf)" => "PDF (*.pdf)",
         "Download" => "\u{2067}تنزيل\u{2069}",
         "A CSV file, web page or PDF is a copy: the workbook keeps its own file." => {
-            "Eine CSV-Datei, Webseite oder PDF ist eine Kopie: Die Arbeitsmappe behält ihre eigene Datei."
+            "\u{2067}ملف CSV أو صفحة الويب أو PDF هو نسخة فقط: يحتفظ المصنف بملفه الخاص.\u{2069}"
         }
         "Save the workbook under another name or in another folder." => {
-            "Speichert die Arbeitsmappe unter einem anderen Namen oder in einem anderen Ordner."
+            "\u{2067}حفظ المصنف باسم آخر أو في مجلد آخر.\u{2069}"
         }
         "Print Active Sheets" => "\u{2067}طباعة الأوراق النشطة\u{2069}",
         "Print Entire Workbook" => "\u{2067}طباعة المصنف بأكمله\u{2069}",
@@ -419,7 +419,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Legend: Top" => "\u{2067}وسيلة الإيضاح: أعلى\u{2069}",
         "Legend: Right" => "\u{2067}وسيلة الإيضاح: يمين\u{2069}",
         "First slice angle" => "\u{2067}زاوية الشريحة الأولى\u{2069}",
-        "Doughnut hole size" => "\u{2067}حجم الثقب الدائري\u{2069}",
+        "Doughnut hole size" => "\u{2067}حجم تجويف المخطط الدائري\u{2069}",
         "Gridlines: None" => "\u{2067}خطوط الشبكة: بلا\u{2069}",
         "Gridlines: Show" => "\u{2067}خطوط الشبكة: إظهار\u{2069}",
         "Chart\nTitle" => "\u{2067}عنوان\u{2069}\n\u{2067}المخطط\u{2069}",
@@ -469,7 +469,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Scientific" => "\u{2067}علمي\u{2069}",
         "Text" => "\u{2067}نص\u{2069}",
         "Special" => "\u{2067}خاص\u{2069}",
-        "Custom" => "Custom",
+        "Custom" => "\u{2067}مخصص\u{2069}",
         "Short Date" => "\u{2067}تاريخ مختصر\u{2069}",
         "Long Date" => "\u{2067}تاريخ طويل\u{2069}",
         "More Number Formats…" => "\u{2067}المزيد من تنسيقات الأرقام…\u{2069}",
@@ -496,7 +496,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Filter by Selected Cell's Value" => "\u{2067}تصفية حسب قيمة الخلية المحددة\u{2069}",
         "New Comment" => "\u{2067}تعليق جديد\u{2069}",
         "Pick From Drop-down List…" => "\u{2067}انتقاء من القائمة المنسدلة…\u{2069}",
-        "Define Name…" => "\u{2067}تحديد اسم…\u{2069}",
+        "Define Name…" => "\u{2067}تعريف اسم…\u{2069}",
         "Link…" => "\u{2067}ارتباط…\u{2069}",
         "Hide" => "\u{2067}إخفاء\u{2069}",
         "Unhide" => "\u{2067}إظهار\u{2069}",
@@ -510,7 +510,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Select All Sheets" => "\u{2067}تحديد كافة الأوراق\u{2069}",
         "AutoSave" => "\u{2067}الحفظ التلقائي\u{2069}",
         "AutoSave: save after every change (workbooks saved to a file)" => {
-            "AutoSpeichern: nach jeder Änderung speichern (Arbeitsmappen, die in einer Datei gespeichert sind)"
+            "\u{2067}الحفظ التلقائي: الحفظ بعد كل تغيير (للمصنفات المحفوظة في ملف)\u{2069}"
         }
         "Previous sheet" => "\u{2067}الورقة السابقة\u{2069}",
         "Next sheet" => "\u{2067}الورقة التالية\u{2069}",
@@ -530,7 +530,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Collapse dialog" => "\u{2067}طي مربع الحوار\u{2069}",
         "Expand dialog" => "\u{2067}توسيع مربع الحوار\u{2069}",
         "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridCraft reads, so Excel's Refresh turns it into a plain count." => {
-            "Diese Arbeitsmappe enthält eine PivotTable mit einem Wertfeld „Distinkte Anzahl“. In der .xlsx-Datei wird sie als normale Anzahl mit einer Markierung gespeichert, die nur GridCraft liest; Aktualisieren in Excel macht daraus eine normale Anzahl."
+            "\u{2067}يحتوي هذا المصنف على جدول محوري بحقل قيمة «عدد القيم المميزة». يُحفظ في ملف .xlsx كعدّ عادي مع علامة يقرؤها GridCraft فقط، لذا يؤدي التحديث في Excel إلى تحويله إلى عدّ عادي.\u{2069}"
         }
         "Distinct Count" => "\u{2067}عدد القيم المميزة\u{2069}",
         "Summarize by Distinct Count" => "\u{2067}تلخيص حسب عدد القيم المميزة\u{2069}",
@@ -547,19 +547,19 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Copy Level" => "\u{2067}نسخ مستوى\u{2069}",
         "Move Up" => "\u{2067}نقل لأعلى\u{2069}",
         "Move Down" => "\u{2067}نقل لأسفل\u{2069}",
-        "Order" => "\u{2067}النظام\u{2069}",
+        "Order" => "\u{2067}الترتيب\u{2069}",
         "Sort On" => "\u{2067}الفرز حسب\u{2069}",
         "Sort|Column" => "\u{2067}العمود\u{2069}",
         "Column {letters}" => "\u{2067}العمود {letters}\u{2069}",
         "Smallest to Largest" => "\u{2067}من الأصغر إلى الأكبر\u{2069}",
         "Largest to Smallest" => "\u{2067}من الأكبر إلى الأصغر\u{2069}",
         "Close the Sort dialog before switching or changing worksheets." => {
-            "Schließen Sie das Dialogfeld „Sortieren“, bevor Sie das Blatt wechseln oder Blätter ändern."
+            "\u{2067}أغلق مربع حوار الفرز قبل التبديل بين أوراق العمل أو تعديلها.\u{2069}"
         }
         "Return to the original worksheet to sort, or cancel." => "\u{2067}ارجع إلى ورقة العمل الأصلية للفرز، أو قم بالإلغاء.\u{2069}",
         "Numerical Count" => "\u{2067}العد الرقمي\u{2069}",
         "Minimum" => "\u{2067}الأدنى\u{2069}",
-        "Maximum" => "\u{2067}القصوى\u{2069}",
+        "Maximum" => "\u{2067}الأقصى\u{2069}",
         "Circular References: {cell}" => "\u{2067}مراجع دائرية: {cell}\u{2069}",
         "Width: {chars} ({pixels} pixels)" => "\u{2067}العرض: {chars} ({pixels} بكسل)\u{2069}",
         "Height: {points} ({pixels} pixels)" => "\u{2067}الارتفاع: {points} ({pixels} بكسل)\u{2069}",
@@ -572,14 +572,14 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Equations can nest at most 32 levels deep." => "\u{2067}يمكن أن تتداخل المعادلات بعمق 32 مستوى كحد أقصى.\u{2069}",
         "An equation can be at most 4096 bytes long." => "\u{2067}يمكن أن يصل طول المعادلة إلى 4096 بايت كحد أقصى.\u{2069}",
         "An equation can have at most 2500 matrix cells (rows times the widest row)." => {
-            "Eine Formel darf höchstens 2500 Matrixzellen haben (Zeilen mal breiteste Zeile)."
+            "\u{2067}يمكن أن تحتوي المعادلة على 2500 خلية مصفوفة كحد أقصى (عدد الصفوف مضروبًا في أعرض صف).\u{2069}"
         }
         "This equation is too large to draw." => "\u{2067}هذه المعادلة كبيرة جدًا بحيث يتعذر رسمها.\u{2069}",
         "This equation could not be laid out." => "\u{2067}تعذر تخطيط هذه المعادلة.\u{2069}",
         "Saved macro “{name}” ({steps} step)" => "\u{2067}تم حفظ الماكرو “{name}” ({steps} خطوة)\u{2069}",
         "Saved macro “{name}” ({steps} steps)" => "\u{2067}تم حفظ الماكرو “{name}” ({steps} خطوات)\u{2069}",
         "without {key}: another macro took it while recording" => {
-            "ohne {key}: ein anderes Makro hat die Tastenkombination während der Aufzeichnung übernommen"
+            "\u{2067}بدون {key}: استحوذ ماكرو آخر على الاختصار أثناء التسجيل\u{2069}"
         }
         "Recording stopped" => "\u{2067}توقف التسجيل\u{2069}",
         "Macro “{name}” stopped: {message}" => "\u{2067}توقف الماكرو “{name}”: {message}\u{2069}",
@@ -620,11 +620,11 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Invalid column alignment for subarray" => "\u{2067}محاذاة عمود غير صالحة لـ subarray\u{2069}",
         "{subarray} can contain only one column" => "\u{2067}يمكن أن يحتوي {subarray} على عمود واحد فقط\u{2069}",
         "prooftree has a \\LeftLabel or \\RightLabel without a following inference command" => {
-            "prooftree enthält \\LeftLabel oder \\RightLabel ohne folgenden Schlussbefehl"
+            "\u{2067}يحتوي prooftree على \\LeftLabel أو \\RightLabel دون أمر استدلال يتبعه\u{2069}"
         }
         "Recursion limit exceeded" => "\u{2067}تم تجاوز حد العودية\u{2069}",
         "Too many expansions: infinite loop or need to increase maxExpand setting" => {
-            "Zu viele Makroexpansionen: Endlosschleife oder maxExpand-Einstellung zu niedrig"
+            "\u{2067}توسيعات كثيرة جدًا: حلقة لا نهائية أو يلزم زيادة إعداد maxExpand\u{2069}"
         }
         "Expected raw style for \\htmlStyle" => "\u{2067}يُتوقع نمط خام لـ \\htmlStyle\u{2069}",
         "\\verb assertion failed" => "\u{2067}فشل التحقق من \\verb\u{2069}",
@@ -656,10 +656,10 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Unknown CD directive: @{directive}" => "\u{2067}توجيه CD غير معروف: @{directive}\u{2069}",
         "Expected argument for {command}" => "\u{2067}يُتوقع وسيطة لـ {command}\u{2069}",
         "{command} needs {count} premise(s), but only {available} available" => {
-            "{command} braucht {count} Prämisse(n), aber nur {available} vorhanden"
+            "\u{2067}يتطلب {command} عدد {count} من المقدمات، لكن المتاح {available} فقط\u{2069}"
         }
         "{command} valid only as a supported bussproofs command within prooftree" => {
-            "{command} ist in prooftree nur als unterstützter bussproofs-Befehl gültig"
+            "\u{2067}{command} صالح فقط كأمر bussproofs مدعوم داخل prooftree\u{2069}"
         }
         "prooftree ended with {count} proof stack item(s), expected 1" => "\u{2067}انتهى prooftree بـ {count} عنصر (عناصر) في مكدس البرهان، بينما يُتوقع 1\u{2069}",
         "\\@char has non-numeric argument {argument}" => "\u{2067}يحتوي \\@char على وسيطة غير رقمية {argument}\u{2069}",
@@ -695,7 +695,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Midpoint" => "\u{2067}نقطة منتصف\u{2069}",
         "Lowest value" => "\u{2067}أدنى قيمة\u{2069}",
         "Highest value" => "\u{2067}أعلى قيمة\u{2069}",
-        "Percent" => "\u{2067}مئوية\u{2069}",
+        "Percent" => "\u{2067}نسبة مئوية\u{2069}",
         "Percentile" => "\u{2067}المئين\u{2069}",
         "Formula" => "\u{2067}صيغة\u{2069}",
         "Format values where this formula is true:" => "\u{2067}تنسيق القيم حيث تكون هذه الصيغة صحيحة:\u{2069}",

@@ -1,0 +1,47 @@
+# Arabic (ar) audit overrides for upstream craft-i18n common.tsv
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> clean Arabic override
+
+	Hyphenation	الواصلة
+	Spherize	تكوير
+	Distortion	تشويه
+	Point	نقطة
+	Cross	تقاطع
+	Bicubic	ثنائي التكعيب
+	Hue	درجة اللون
+	Hue Shift	إزاحة درجة اللون
+	Matte	قناع الفصل
+	Pin Light	ضوء نقطي
+	Tracking	تباعد الأحرف
+	Stylize	تأثيرات فنية
+	Chamfer	شَطْب
+	Batch	معالجة دفعية
+	Batch…	معالجة دفعية…
+@plural	{n} byte|{n} bytes	{n} بايت|بايت واحد ({n})|بايتان ({n})|{n} بايتات|{n} بايتًا|{n} بايت
+@plural	{n} commit|{n} commits	{n} إيداع|إيداع واحد ({n})|إيداعان ({n})|{n} إيداعات|{n} إيداعًا|{n} إيداع
+@plural	{n} item|{n} items	{n} عنصر|عنصر واحد ({n})|عنصران ({n})|{n} عناصر|{n} عنصرًا|{n} عنصر
+@plural	{n} Layer|{n} Layers	{n} طبقة|طبقة واحدة ({n})|طبقتان ({n})|{n} طبقات|{n} طبقةً|{n} طبقة
+@plural	{n} step|{n} steps	{n} خطوة|خطوة واحدة ({n})|خطوتان ({n})|{n} خطوات|{n} خطوةً|{n} خطوة
+	−Bin	−مجلد
+	Studio	استوديو
+	Crop	اقتصاص
+	Mesh	شبكة عقدية
+	Show Mesh	إظهار الشبكة العقدية
+	Pointillize	تنقيط فني
+	Rasterize	تحويل إلى نقطي
+	Lightness	الإشراق
+	Luminosity	النصوع
+	Glyphs	المحارف
+	Gaussian Blur…	تمويه غاوسي…
+	Radial Blur…	تمويه شعاعي…
+	Smart Blur…	تمويه ذكي…
+	Clipping Mask	قناع اقتطاع
+	Drop Shadow	ظل مسقط
+	Install Plug-in	تثبيت مكوّن إضافي
+	Install Plug-in…	تثبيت مكوّن إضافي…
+	Reset…	إعادة ضبط…
+	High Pass	تمرير عالٍ (High Pass)
+	Stroke:	الحد:
+unit	{n} GiB	{n} GiB
+unit	{n} KiB	{n} KiB
+unit	{n} MiB	{n} MiB
+unit	{n} TiB	{n} TiB

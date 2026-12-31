@@ -8,7 +8,7 @@
 //! Licence: MIT OR Apache-2.0, the same terms as the SoundCraft code. The catalog is bundled only
 //! in the SoundCraft UI; the English source strings in the code stay the canonical text.
 //!
-//! Review status: AI-assisted and not yet read by a native German speaker. Wording may need
+//! Review status: AI-assisted and not yet read by a native Arabic speaker. Wording may need
 //! correction, and the catalog is meant to move to storytold/craft-i18n once SoundCraft cuts over.
 
 /// Returns the Arabic translation for a source-language UI string.
@@ -55,7 +55,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "7th Order Ambisonics" => "\u{2067}Ambisonics من الرتبة السابعة\u{2069}",
         "<factory default>" => "\u{2067}<الافتراضي من المصنع>\u{2069}",
         "@{}: {} PRs, {} commits, +{} / −{} lines (Δ {}), +{} / −{} binary assets, {} – {}" => {
-            "@{}: {} PRs, {} Commits, +{} / −{} Zeilen (Δ {}), +{} / −{} Binärdateien, {} – {}"
+            "\u{2067}@{}: {} طلب سحب، {} إيداع، +{} / −{} سطر (Δ {})، +{} / −{} ملفات ثنائية، {} – {}\u{2069}"
         }
         "A bounce is already running" => "\u{2067}توجد عملية تصيير قيد التشغيل بالفعل\u{2069}",
         "AFL (After Fader Listen)" => "\u{2067}AFL (الاستماع بعد الخافت)\u{2069}",
@@ -90,7 +90,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Analyze" => "\u{2067}تحليل\u{2069}",
         "Appearance" => "\u{2067}المظهر\u{2069}",
         "Applies across the edit selection (constant: at the insertion point; scale: factor = end / start; stretch: factor = start / end)." => {
-            "Gilt für die Edit-Auswahl (konstant: an der Einfügemarke; skalieren: Faktor = Ende / Anfang; strecken: Faktor = Anfang / Ende)."
+            "\u{2067}يُطبَّق على تحديد التحرير (ثابت: عند نقطة الإدراج؛ تحجيم: المعامل = النهاية / البداية؛ تمديد: المعامل = البداية / النهاية).\u{2069}"
         }
         "Applies to the selected MIDI clips (or those under the selection)." => "\u{2067}ينطبق على مقاطع MIDI المحددة (أو تلك الواقعة ضمن التحديد).\u{2069}",
         "Apply" => "\u{2067}تطبيق\u{2069}",
@@ -139,7 +139,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Binary assets removed" => "\u{2067}الأصول الثنائية المُزالة\u{2069}",
         "Bit Depth" => "\u{2067}عمق البت\u{2069}",
         "Bit depth" => "\u{2067}عمق البت\u{2069}",
-        "Bounce" => "\u{2067}ترتد\u{2069}",
+        "Bounce" => "\u{2067}تصيير (Bounce)\u{2069}",
         "Bounce Mix" => "\u{2067}تصيير المزيج\u{2069}",
         "Bounce Mix..." => "\u{2067}تصيير المزيج...\u{2069}",
         "Bounce Mix…" => "\u{2067}تصيير المزيج…\u{2069}",
@@ -149,7 +149,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Bounced {name} (peak {peak} dBFS, {lufs} LUFS)" => "\u{2067}تم تصيير {name} (الذروة {peak} dBFS، {lufs} LUFS)\u{2069}",
         "Bounced {} (peak {:.1} dBFS, {:.1} LUFS)" => "\u{2067}تم تصيير {} (الذروة {:.1} dBFS، {:.1} LUFS)\u{2069}",
         "Bounces the edit selection, or the whole session when nothing is selected." => {
-            "Bounct die Edit-Auswahl oder, wenn nichts ausgewählt ist, die ganze Session."
+            "\u{2067}يُصيِّر تحديد التحرير، أو الجلسة بأكملها عند عدم تحديد شيء.\u{2069}"
         }
         "Bouncing {name}" => "\u{2067}جارٍ تصيير {name}\u{2069}",
         "Bouncing {path} ({percent}%)" => "\u{2067}جارٍ تصيير {path} ({percent}%)\u{2069}",
@@ -190,11 +190,11 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Check for Updates" => "\u{2067}البحث عن تحديثات\u{2069}",
         "Check for Updates…" => "\u{2067}التحقق من وجود تحديثات…\u{2069}",
         "Check the audio device, then use Reconnect audio device in Setup › Playback Engine." => {
-            "Prüfe das Audiogerät und nutze dann „Audiogerät neu verbinden“ unter Setup › Wiedergabe-Engine."
+            "\u{2067}تحقق من جهاز الصوت، ثم استخدم «إعادة توصيل جهاز الصوت» في الإعداد › محرك التشغيل.\u{2069}"
         }
         "Check the disk, then record again." => "\u{2067}تحقق من القرص، ثم سجّل مرة أخرى.\u{2069}",
         "Checks loaded media only, not files on disk, signal levels, plugins or routing." => {
-            "Prüft nur geladene Medien, nicht Dateien auf dem Laufwerk, Signalpegel, Plug-ins oder Routing."
+            "\u{2067}يفحص الوسائط المحمّلة فقط، وليس الملفات على القرص أو مستويات الإشارة أو الإضافات أو التوجيه.\u{2069}"
         }
         "Chord Symbols" => "\u{2067}رموز التآلفات\u{2069}",
         "Chords" => "\u{2067}التآلفات\u{2069}",
@@ -211,10 +211,10 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Clear…" => "\u{2067}مسح…\u{2069}",
         "Click" => "\u{2067}نقر\u{2069}",
         "Click a take (or the selection) to promote it to the main playlist" => {
-            "Klicke auf einen Take (oder die Auswahl), um ihn in die Haupt-Playlist zu übernehmen"
+            "\u{2067}انقر على لقطة (أو التحديد) لترقيتها إلى قائمة التشغيل الرئيسية\u{2069}"
         }
         "Click keys to step-enter notes into the selected MIDI clip at the insertion point." => {
-            "Klicke auf Tasten, um Noten schrittweise an der Einfügemarke in den ausgewählten MIDI-Clip einzugeben."
+            "\u{2067}انقر على المفاتيح لإدخال النوتات خطوة بخطوة في مقطع MIDI المحدد عند نقطة الإدراج.\u{2069}"
         }
         "Click to add a MIDI clip to {name} at the insertion point." => "\u{2067}انقر لإضافة مقطع MIDI إلى {name} عند نقطة الإدراج.\u{2069}",
         "Click/Countoff..." => "\u{2067}النقر/العد التمهيدي...\u{2069}",
@@ -292,7 +292,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Cut" => "\u{2067}قص\u{2069}",
         "Cut Special" => "\u{2067}قص خاص\u{2069}",
         "Cut Time..." => "\u{2067}قص الزمن...\u{2069}",
-        "Cutoff" => "\u{2067}قطع\u{2069}",
+        "Cutoff" => "\u{2067}تردد القطع (Cutoff)\u{2069}",
         "Cymbal Decay" => "\u{2067}تلاشي الصنج\u{2069}",
         "D-Verb" => "D-Verb",
         "DC Offset Removal" => "\u{2067}إزالة إزاحة DC\u{2069}",
@@ -316,7 +316,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Depth" => "\u{2067}العمق\u{2069}",
         "Deselect All" => "\u{2067}إلغاء تحديد الكل\u{2069}",
         "Designate as Target Playlist" => "\u{2067}تعيين كقائمة تشغيل مستهدفة\u{2069}",
-        "Destructive Record" => "\u{2067}تسجيل هدام (Destructive)\u{2069}",
+        "Destructive Record" => "\u{2067}تسجيل إتلافي (Destructive)\u{2069}",
         "DestructivePunch" => "DestructivePunch",
         "Device default" => "\u{2067}افتراضي الجهاز\u{2069}",
         "Diffusion" => "\u{2067}الانتشار\u{2069}",
@@ -328,17 +328,17 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Disk Usage" => "\u{2067}استخدام القرص\u{2069}",
         "Display name" => "\u{2067}الاسم المعروض\u{2069}",
         "Display on All Channels" => "\u{2067}عرض على جميع القنوات\u{2069}",
-        "Dither" => "\u{2067}ترقيش\u{2069}",
+        "Dither" => "\u{2067}تشتيت الضوضاء (Dither)\u{2069}",
         "Divergence (0 = point source)" => "\u{2067}التباعد (0 = مصدر نقطي)\u{2069}",
         "Don't Save" => "\u{2067}عدم الحفظ\u{2069}",
         "Double Edit" => "\u{2067}مضاعفة نطاق التحرير\u{2069}",
         "Double-click to import audio/MIDI at the insertion point or open a session." => {
-            "Doppelklick importiert Audio/MIDI an der Einfügemarke oder öffnet eine Session."
+            "\u{2067}انقر نقرًا مزدوجًا لاستيراد صوت/MIDI عند نقطة الإدراج أو لفتح جلسة.\u{2069}"
         }
         "Drag to change the tempo (Shift: fine steps), or click to type it" => {
-            "Ziehen ändert das Tempo (Umschalt: feine Schritte), Klicken zum Eintippen"
+            "\u{2067}اسحب لتغيير الإيقاع (Shift: خطوات دقيقة)، أو انقر لكتابته\u{2069}"
         }
-        "Drive" => "\u{2067}قيادة\u{2069}",
+        "Drive" => "\u{2067}التشبع (Drive)\u{2069}",
         "Drop an audio file here" => "\u{2067}أفلت ملفاً صوتياً هنا\u{2069}",
         "Drop an audio file on this window" => "\u{2067}أفلت ملفاً صوتياً في هذه النافذة\u{2069}",
         "Dropped Video Frame Indicator" => "\u{2067}مؤشر إطارات الفيديو المفقودة\u{2069}",
@@ -357,7 +357,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Dyn3 Expander/Gate" => "Dyn3 Expander/Gate",
         "Dynamic Transport" => "\u{2067}النقل الديناميكي (Dynamic Transport)\u{2069}",
         "Dynamics" => "\u{2067}الديناميكيات\u{2069}",
-        "EQ" => "\u{2067}معادل\u{2069}",
+        "EQ" => "\u{2067}معادل الترددات (EQ)\u{2069}",
         "EQ Curve" => "\u{2067}منحنى EQ\u{2069}",
         "EQ3 1-Band" => "EQ3 1-Band",
         "EQ3 7-Band" => "EQ3 7-Band",
@@ -401,9 +401,9 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Extract MIDI to New Track" => "\u{2067}استخراج MIDI إلى مسار جديد\u{2069}",
         "Fade to End" => "\u{2067}تلاشي إلى النهاية\u{2069}",
         "Fade to Start" => "\u{2067}تلاشي من البداية\u{2069}",
-        "Fades" => "\u{2067}يتلاشى\u{2069}",
+        "Fades" => "\u{2067}التلاشي\u{2069}",
         "Fast Forward" => "\u{2067}تقديم سريع\u{2069}",
-        "Feedback" => "\u{2067}ردود الفعل\u{2069}",
+        "Feedback" => "\u{2067}التغذية الراجعة (Feedback)\u{2069}",
         "Feet+Frames" => "\u{2067}أقدام+إطارات\u{2069}",
         "File" => "\u{2067}ملف\u{2069}",
         "Fill Window With Session" => "\u{2067}ملء النافذة بالجلسة\u{2069}",
@@ -451,7 +451,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Grid" => "\u{2067}شبكة\u{2069}",
         "Grid Value" => "\u{2067}قيمة الشبكة\u{2069}",
         "Grid mode ({fkey}; again for Relative); Shift-click: Snap to Grid in the other modes" => {
-            "Grid-Modus ({fkey}; erneut für Relativ); Umschalt-Klick: Am Raster einrasten in den anderen Modi"
+            "\u{2067}وضع الشبكة ({fkey}؛ مرة أخرى للنسبي)؛ النقر مع Shift: الالتصاق بالشبكة في الأوضاع الأخرى\u{2069}"
         }
         "Group" => "\u{2067}تجميع\u{2069}",
         "Group..." => "\u{2067}تجميع...\u{2069}",
@@ -502,7 +502,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Importing {name}{more}" => "\u{2067}جارٍ استيراد {name}{more}\u{2069}",
         "In {}" => "\u{2067}في {}\u{2069}",
         "Includes alternate takes and muted clips. Refresh after editing." => {
-            "Enthält alternative Takes und stummgeschaltete Clips. Nach dem Bearbeiten aktualisieren."
+            "\u{2067}يتضمن اللقطات البديلة والمقاطع المكتومة. حدّث بعد التحرير.\u{2069}"
         }
         "Increase Track Height" => "\u{2067}زيادة ارتفاع المسار\u{2069}",
         "Input" => "\u{2067}الإدخال\u{2069}",
@@ -552,7 +552,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Language" => "\u{2067}اللغة\u{2069}",
         "Last" => "\u{2067}الأخير\u{2069}",
         "Last commit" => "\u{2067}آخر إيداع\u{2069}",
-        "Latch" => "\u{2067}مزلاج\u{2069}",
+        "Latch" => "\u{2067}تثبيت (Latch)\u{2069}",
         "Layered Editing" => "\u{2067}التحرير متعدد الطبقات\u{2069}",
         "Learn" => "\u{2067}تعلّم\u{2069}",
         "Legato" => "\u{2067}متصل (Legato)\u{2069}",
@@ -560,7 +560,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Length ratio" => "\u{2067}نسبة الطول\u{2069}",
         "Level" => "\u{2067}المستوى\u{2069}",
         "Light" => "\u{2067}فاتح\u{2069}",
-        "Limit" => "\u{2067}النهاية\u{2069}",
+        "Limit" => "\u{2067}تحديد (Limit)\u{2069}",
         "Line delta" => "\u{2067}فرق الأسطر\u{2069}",
         "Linear" => "\u{2067}خطي\u{2069}",
         "Linear..." => "\u{2067}خطي...\u{2069}",
@@ -597,9 +597,9 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Low Freq" => "\u{2067}التردد المنخفض\u{2069}",
         "Low Gain" => "\u{2067}الكسب المنخفض\u{2069}",
         "Low Latency Monitoring" => "\u{2067}مراقبة بزمن تأخير منخفض\u{2069}",
-        "Lower Dock" => "\u{2067}الرصيف السفلي\u{2069}",
-        "Lower Gain" => "\u{2067}خفض الكسب\u{2069}",
-        "Lower Solo" => "\u{2067}خفض الانفراد\u{2069}",
+        "Lower Dock" => "\u{2067}منطقة الإرساء السفلية\u{2069}",
+        "Lower Gain" => "\u{2067}كسب النطاق السفلي\u{2069}",
+        "Lower Solo" => "\u{2067}عزل النطاق السفلي (Solo)\u{2069}",
         "Lowest Key" => "\u{2067}أدنى مفتاح\u{2069}",
         "Lowest Velocity" => "\u{2067}أدنى شدة نقر\u{2069}",
         "MEMORY LOCATIONS" => "\u{2067}مواضع الذاكرة\u{2069}",
@@ -638,7 +638,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Main output: {format}" => "\u{2067}الخرج الرئيسي: {format}\u{2069}",
         "Main output: {}" => "\u{2067}الخرج الرئيسي: {}\u{2069}",
         "Make Inactive" => "\u{2067}جعل غير نشط\u{2069}",
-        "Makeup" => "\u{2067}مكياج\u{2069}",
+        "Makeup" => "\u{2067}تعويض الكسب (Makeup)\u{2069}",
         "Manual" => "\u{2067}يدوي\u{2069}",
         "Manual Trigger" => "\u{2067}تشغيل يدوي\u{2069}",
         "Marker Controls" => "\u{2067}عناصر تحكم العلامات\u{2069}",
@@ -683,7 +683,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Models" => "\u{2067}النماذج\u{2069}",
         "Modify Group" => "\u{2067}تعديل المجموعة\u{2069}",
         "Modify Group…" => "\u{2067}تعديل المجموعة…\u{2069}",
-        "Modulation" => "\u{2067}التعديل\u{2069}",
+        "Modulation" => "\u{2067}التضمين (Modulation)\u{2069}",
         "Momentary" => "\u{2067}لحظي\u{2069}",
         "Mono" => "\u{2067}أحادي\u{2069}",
         "Move Clips" => "\u{2067}نقل المقاطع\u{2069}",
@@ -705,7 +705,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Name" => "\u{2067}الاسم\u{2069}",
         "Name (A–Z)" => "\u{2067}الاسم (أ–ي)\u{2069}",
         "Name:" => "\u{2067}الاسم:\u{2069}",
-        "Narrow Mix" => "\u{2067}مزج ضيق\u{2069}",
+        "Narrow Mix" => "\u{2067}عرض المزج الضيق\u{2069}",
         "New Bus" => "\u{2067}ناقل جديد\u{2069}",
         "New Configuration" => "\u{2067}تكوين جديد\u{2069}",
         "New Configuration..." => "\u{2067}تكوين جديد...\u{2069}",
@@ -735,29 +735,29 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "No matches" => "\u{2067}لا توجد تطابقات\u{2069}",
         "No model credits were built into this copy." => "\u{2067}لم يُضمَّن ذكر النماذج في هذه النسخة.\u{2069}",
         "No object tracks. Use the Object view in the Mix window to route tracks as objects." => {
-            "Keine Objektspuren. Nutze die Objekt-Ansicht im Mix-Fenster, um Spuren als Objekte zu routen."
+            "\u{2067}لا توجد مسارات كائنات. استخدم عرض الكائنات (Object) في نافذة المزج لتوجيه المسارات ككائنات.\u{2069}"
         }
         "No parameters." => "\u{2067}لا توجد معاملات.\u{2069}",
         "No sample" => "\u{2067}لا توجد عينة\u{2069}",
         "No track is record-enabled: click the R button on the track to record." => {
-            "Keine Spur ist aufnahmebereit: Klicke auf die R-Taste der Spur, um aufzunehmen."
+            "\u{2067}لا يوجد مسار مفعّل للتسجيل: انقر على زر R في المسار للتسجيل.\u{2069}"
         }
         "Noise" => "\u{2067}ضوضاء\u{2069}",
         "Noise Shaping" => "\u{2067}تشكيل الضوضاء\u{2069}",
         "Non-destructive, applied at playback to the selected MIDI tracks." => {
-            "Nicht destruktiv, wird bei der Wiedergabe auf die ausgewählten MIDI-Spuren angewendet."
+            "\u{2067}غير إتلافي، يُطبَّق عند التشغيل على مسارات MIDI المحددة.\u{2069}"
         }
         "None" => "\u{2067}لا شيء\u{2069}",
         "Normalize" => "\u{2067}تطبيع\u{2069}",
         "Normalize to -0.1 dBFS" => "\u{2067}تطبيع إلى -0.1 dBFS\u{2069}",
         "Notation view of the MIDI clip; edit notes in the MIDI Editor or Event List." => {
-            "Notenansicht des MIDI-Clips; Noten im MIDI-Editor oder in der Event-Liste bearbeiten."
+            "\u{2067}عرض التدوين الموسيقي لمقطع MIDI؛ حرّر النوتات في محرر MIDI أو قائمة الأحداث.\u{2069}"
         }
-        "Note" => "\u{2067}ملاحظة\u{2069}",
+        "Note" => "\u{2067}نوتة\u{2069}",
         "Nothing to record on yet: add a track with Track › New…, then click its R button." => {
-            "Noch nichts zum Aufnehmen da: Füge über Spur › Neu… eine Spur hinzu und klicke dann auf ihre R-Taste."
+            "\u{2067}لا يوجد مسار للتسجيل بعد: أضف مسارًا عبر المسار › جديد…، ثم انقر على زر R الخاص به.\u{2069}"
         }
-        "Nudge" => "\u{2067}دفع بسيط\u{2069}",
+        "Nudge" => "\u{2067}إزاحة دقيقة (Nudge)\u{2069}",
         "Nudge Clip Gain Down" => "\u{2067}خفض كسب المقطع تدريجياً\u{2069}",
         "Nudge Clip Gain Up" => "\u{2067}رفع كسب المقطع تدريجياً\u{2069}",
         "Nudge Value" => "\u{2067}قيمة الإزاحة التدريجية\u{2069}",
@@ -783,7 +783,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Other" => "\u{2067}أخرى\u{2069}",
         "Other Displays" => "\u{2067}عروض أخرى\u{2069}",
         "Outlines" => "\u{2067}المخططات التفصيلية\u{2069}",
-        "Output" => "\u{2067}الناتج\u{2069}",
+        "Output" => "\u{2067}الخرج\u{2069}",
         "Output Meters" => "\u{2067}مقاييس الإخراج\u{2069}",
         "Output device" => "\u{2067}جهاز الإخراج\u{2069}",
         "Outputs" => "\u{2067}المخرجات\u{2069}",
@@ -794,7 +794,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "PREAMP" => "PREAMP",
         "PRs" => "\u{2067}طلبات السحب\u{2069}",
         "Page" => "\u{2067}صفحة\u{2069}",
-        "Pan" => "\u{2067}إزاحة\u{2069}",
+        "Pan" => "\u{2067}التوزيع الصوتي (Pan)\u{2069}",
         "Pan Automation" => "\u{2067}أتمتة التوزيع (Pan)\u{2069}",
         "Panel layout could not be restored: {error}" => "\u{2067}تعذرت استعادة تخطيط اللوحات: {error}\u{2069}",
         "Panel move was not applied: {error}" => "\u{2067}لم يُطبَّق نقل اللوحة: {error}\u{2069}",
@@ -824,14 +824,14 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Play" => "\u{2067}تشغيل\u{2069}",
         "Play (Space)" => "\u{2067}تشغيل (Space)\u{2069}",
         "Play Edit" => "\u{2067}تشغيل التحرير\u{2069}",
-        "Play Timeline" => "\u{2067}تشغيل الجدول الزمني\u{2069}",
+        "Play Timeline" => "\u{2067}تشغيل الخط الزمني\u{2069}",
         "Play/Stop" => "\u{2067}تشغيل/إيقاف\u{2069}",
         "Playback Engine" => "\u{2067}محرك التشغيل\u{2069}",
         "Playback Engine..." => "\u{2067}محرك التشغيل...\u{2069}",
         "Playback stopped: {cause}. {then}" => "\u{2067}توقف التشغيل: {cause}. {then}\u{2069}",
         "Playlists" => "\u{2067}قوائم التشغيل\u{2069}",
         "Plug it back in, then use Reconnect audio device in Setup › Playback Engine." => {
-            "Schließe es wieder an und nutze dann „Audiogerät neu verbinden“ unter Setup › Wiedergabe-Engine."
+            "\u{2067}أعد توصيله، ثم استخدم «إعادة توصيل جهاز الصوت» في الإعداد › محرك التشغيل.\u{2069}"
         }
         "Plugin Automation" => "\u{2067}أتمتة الإضافة\u{2069}",
         "Post-Roll Amount" => "\u{2067}مقدار ما بعد التشغيل\u{2069}",
@@ -853,12 +853,12 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Pro Tools Search" => "\u{2067}بحث Pro Tools\u{2069}",
         "Processes selected clips offline" => "\u{2067}يعالج المقاطع المحددة دون اتصال\u{2069}",
         "Processes the selected clips and replaces them with rendered audio." => {
-            "Bearbeitet die ausgewählten Clips und ersetzt sie durch das gerenderte Audio."
+            "\u{2067}يعالج المقاطع المحددة ويستبدلها بالصوت المُصيَّر.\u{2069}"
         }
         "Processing State" => "\u{2067}حالة المعالجة\u{2069}",
         "Project..." => "\u{2067}مشروع...\u{2069}",
         "Promote to Main Playlist" => "\u{2067}ترقية إلى قائمة التشغيل الرئيسية\u{2069}",
-        "Q" => "\u{2067}س\u{2069}",
+        "Q" => "Q",
         "Quad" => "\u{2067}رباعي (Quad)\u{2069}",
         "Quantize" => "\u{2067}تكميم (Quantize)\u{2069}",
         "Quantize strength" => "\u{2067}قوة التكميم\u{2069}",
@@ -879,24 +879,24 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Recall Memory Location" => "\u{2067}استدعاء موقع الذاكرة\u{2069}",
         "Reconnect audio device" => "\u{2067}إعادة توصيل جهاز الصوت\u{2069}",
         "Reconnect it, then use Reconnect audio device in Setup › Playback Engine." => {
-            "Verbinde es erneut und nutze dann „Audiogerät neu verbinden“ unter Setup › Wiedergabe-Engine."
+            "\u{2067}أعد توصيله، ثم استخدم «إعادة توصيل جهاز الصوت» في الإعداد › محرك التشغيل.\u{2069}"
         }
-        "Record" => "\u{2067}سجل\u{2069}",
+        "Record" => "\u{2067}تسجيل\u{2069}",
         "Record (F12 or Cmd+Space)" => "\u{2067}تسجيل (F12 أو Cmd+Space)\u{2069}",
         "Record Enable" => "\u{2067}تمكين التسجيل\u{2069}",
         "Record enable" => "\u{2067}تمكين التسجيل\u{2069}",
         "Recorded {} clip(s)" => "\u{2067}تم تسجيل {} مقطع (مقاطع)\u{2069}",
         "Recording at 24-bit uses {per_min:.1} MB per mono track-minute" => {
-            "Eine Aufnahme mit 24 Bit belegt {per_min:.1} MB pro Mono-Spur und Minute"
+            "\u{2067}التسجيل بدقة 24-bit يستهلك {per_min:.1} MB لكل دقيقة من المسار الأحادي\u{2069}"
         }
         "Recording at 24-bit uses {size} MB per mono track-minute" => "\u{2067}التسجيل بدقة 24-bit يستهلك {size} MB لكل دقيقة من المسار الأحادي\u{2069}",
         "Recording stopped: {cause}. The take is kept up to there. {then}" => {
-            "Aufnahme gestoppt: {cause}. Der Take bleibt bis dahin erhalten. {then}"
+            "\u{2067}توقف التسجيل: {cause}. تم الاحتفاظ باللقطة حتى تلك النقطة. {then}\u{2069}"
         }
         "Recover" => "\u{2067}استعادة\u{2069}",
         "Recover Unsaved Work" => "\u{2067}استرداد العمل غير المحفوظ\u{2069}",
         "Recovered “{name}”, but {n} audio file(s) are missing. Save it to keep the changes." => {
-            "„{name}“ wiederhergestellt, aber {n} Audiodatei(en) fehlen. Speichere, um die Änderungen zu behalten."
+            "\u{2067}تم استرداد «{name}»، لكن {n} من ملفات الصوت مفقودة. احفظه للاحتفاظ بالتغييرات.\u{2069}"
         }
         "Recovered “{name}”. Save it to keep the changes." => "\u{2067}تم استرداد “{name}”. احفظه للاحتفاظ بالتغييرات.\u{2069}",
         "Recti-Fi" => "Recti-Fi",
@@ -908,7 +908,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Refresh Report" => "\u{2067}تحديث التقرير\u{2069}",
         "Refresh devices" => "\u{2067}تحديث الأجهزة\u{2069}",
         "Regroup" => "\u{2067}إعادة التجميع\u{2069}",
-        "Release" => "\u{2067}الافراج\u{2069}",
+        "Release" => "\u{2067}التحرير (Release)\u{2069}",
         "Remove" => "\u{2067}إزالة\u{2069}",
         "Remove Duplicate Notes" => "\u{2067}إزالة النوتات المكررة\u{2069}",
         "Remove Edit from Bottom" => "\u{2067}إزالة التحرير من الأسفل\u{2069}",
@@ -931,14 +931,14 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Render Clip Gain" => "\u{2067}تصيير كسب المقطع\u{2069}",
         "Renderer" => "\u{2067}المُصيِّر\u{2069}",
         "Renders and AudioSuite processes run to completion before returning." => {
-            "Renderings und AudioSuite-Prozesse laufen vollständig durch, bevor es weitergeht."
+            "\u{2067}تكتمل عمليات التصيير ومعالجات AudioSuite بالكامل قبل المتابعة.\u{2069}"
         }
         "Renumber Bars..." => "\u{2067}إعادة ترقيم الموازير...\u{2069}",
         "Reopen the audio devices with these settings" => "\u{2067}إعادة فتح أجهزة الصوت بهذه الإعدادات\u{2069}",
         "Repeat" => "\u{2067}تكرار\u{2069}",
         "Repeat to Fill Selection" => "\u{2067}تكرار لملء التحديد\u{2069}",
         "Repeat..." => "\u{2067}تكرار...\u{2069}",
-        "Replace" => "Replace",
+        "Replace" => "\u{2067}استبدال\u{2069}",
         "Reset" => "\u{2067}إعادة ضبط\u{2069}",
         "Reset Edit Settings" => "\u{2067}إعادة تعيين إعدادات التحرير\u{2069}",
         "Reset Panel Layout" => "\u{2067}إعادة تعيين تخطيط اللوحات\u{2069}",
@@ -948,7 +948,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Retrospective Record" => "\u{2067}التسجيل الاسترجاعي\u{2069}",
         "Return to Zero" => "\u{2067}العودة إلى الصفر\u{2069}",
         "Return to Zero (Home)" => "\u{2067}العودة إلى الصفر (Home)\u{2069}",
-        "Reverb" => "\u{2067}صدى الصوت\u{2069}",
+        "Reverb" => "\u{2067}الارتداد الصوتي (Reverb)\u{2069}",
         "Reverse" => "\u{2067}عكس\u{2069}",
         "Reverse the order" => "\u{2067}عكس الترتيب\u{2069}",
         "Revert" => "\u{2067}استرجاع\u{2069}",
@@ -997,7 +997,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Score Setup" => "\u{2067}إعداد النوتة الموسيقية\u{2069}",
         "Score Setup..." => "\u{2067}إعداد النوتة الموسيقية...\u{2069}",
         "Scroll Into View" => "\u{2067}تمرير إلى نطاق الرؤية\u{2069}",
-        "Scroll Timeline" => "\u{2067}تمرير الجدول الزمني\u{2069}",
+        "Scroll Timeline" => "\u{2067}تمرير الخط الزمني\u{2069}",
         "Scroll to Track..." => "\u{2067}تمرير إلى المسار...\u{2069}",
         "Scrubber" => "\u{2067}أداة الفحص الصوتي\u{2069}",
         "Search" => "\u{2067}بحث\u{2069}",
@@ -1037,7 +1037,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Send {slot} level" => "\u{2067}مستوى الإرسال {slot}\u{2069}",
         "Send {which}" => "\u{2067}إرسال {which}\u{2069}",
         "Send {which} to {name}: {db} dB\nClick for the send fader · drag vertically to adjust · Shift-drag for fine control · Alt-click for 0 dB · right-click for options" => {
-            "Send {which} zu {name}: {db} dB\nKlick öffnet den Send-Fader · senkrecht ziehen zum Einstellen · Umschalt-Ziehen für Feineinstellung · Alt-Klick für 0 dB · Rechtsklick für Optionen"
+            "\u{2067}إرسال {which} إلى {name}: {db} dB\nانقر لفتح خافت الإرسال · اسحب عموديًا للضبط · Shift+سحب للضبط الدقيق · Alt+نقر لـ 0 dB · نقر أيمن للخيارات\u{2069}"
         }
         "Send {which} · Choose destination" => "\u{2067}إرسال {which} · اختر الوجهة\u{2069}",
         "Send {which} · {name}" => "\u{2067}إرسال {which} · {name}\u{2069}",
@@ -1102,21 +1102,21 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Smart Tool" => "\u{2067}الأداة الذكية\u{2069}",
         "Smart Tool (F6+F7 / F7+F8)" => "\u{2067}الأداة الذكية (F6+F7 / F7+F8)\u{2069}",
         "Snap to" => "\u{2067}التصاق بـ\u{2069}",
-        "Snap to Grid" => "\u{2067}الالتقاط بالشبكة\u{2069}",
+        "Snap to Grid" => "\u{2067}الالتصاق بالشبكة\u{2069}",
         "Snare Decay" => "\u{2067}اضمحلال السنيير\u{2069}",
         "Snare Snappy" => "\u{2067}حدة السنيير\u{2069}",
         "Snare Tune" => "\u{2067}ضبط نغمة السنيير\u{2069}",
-        "Solo" => "\u{2067}مفرد\u{2069}",
+        "Solo" => "\u{2067}انفراد (Solo)\u{2069}",
         "Solo Mode" => "\u{2067}وضع العزل (Solo)\u{2069}",
         "Solo Safe" => "\u{2067}حماية من الكتم (Solo Safe)\u{2069}",
         "Sort" => "\u{2067}فرز\u{2069}",
         "SoundCraft" => "SoundCraft",
         "SoundCraft Session" => "\u{2067}جلسة SoundCraft\u{2069}",
         "SoundCraft hit an internal error (see the log). Restart SoundCraft to be safe." => {
-            "In SoundCraft ist ein interner Fehler aufgetreten (siehe Protokoll). Starte SoundCraft sicherheitshalber neu."
+            "\u{2067}واجه SoundCraft خطأً داخليًا (راجع السجل). أعد تشغيل SoundCraft للأمان.\u{2069}"
         }
         "SoundCraft hit an internal error (see the log). Your changes were autosaved: save them, then restart SoundCraft." => {
-            "In SoundCraft ist ein interner Fehler aufgetreten (siehe Protokoll). Deine Änderungen wurden automatisch gesichert: Speichere sie und starte SoundCraft dann neu."
+            "\u{2067}واجه SoundCraft خطأً داخليًا (راجع السجل). تم حفظ تغييراتك تلقائيًا: احفظها ثم أعد تشغيل SoundCraft.\u{2069}"
         }
         "SoundFlow" => "SoundFlow",
         "Soundbase" => "Soundbase",
@@ -1124,7 +1124,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Speed" => "\u{2067}السرعة\u{2069}",
         "Splice" => "\u{2067}وصل\u{2069}",
         "Split into Mono" => "\u{2067}تقسيم إلى أحادي (Mono)\u{2069}",
-        "Spot" => "\u{2067}نقطة\u{2069}",
+        "Spot" => "\u{2067}تحديد موضعي (Spot)\u{2069}",
         "Spot mode ({fkey}); Shift-click adds Snap to Grid" => "\u{2067}وضع Spot ({fkey})؛ النقر مع Shift يضيف الالتصاق بالشبكة\u{2069}",
         "Spot to where it was recorded" => "\u{2067}تحديد الموضع حيث تم تسجيله\u{2069}",
         "Spread" => "\u{2067}انتشار\u{2069}",
@@ -1150,7 +1150,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Sub Counter" => "\u{2067}العداد الفرعي\u{2069}",
         "Suffix" => "\u{2067}اللاحقة\u{2069}",
         "Surround pan: drag the puck · double-click: front centre · Alt-drag: divergence" => {
-            "Surround-Pan: Puck ziehen · Doppelklick: vorne Mitte · Alt-Ziehen: Divergenz"
+            "\u{2067}التوزيع المحيطي: اسحب القرص · نقر مزدوج: المنتصف الأمامي · Alt+سحب: التباعد\u{2069}"
         }
         "Sustain" => "\u{2067}الاستدامة\u{2069}",
         "Swing %" => "\u{2067}التأرجح (Swing) %\u{2069}",
@@ -1158,7 +1158,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Synchronization" => "\u{2067}المزامنة\u{2069}",
         "System" => "\u{2067}النظام\u{2069}",
         "System Usage" => "\u{2067}استخدام النظام\u{2069}",
-        "TCE Edit to Timeline Selection" => "\u{2067}تحرير TCE إلى تحديد الجدول الزمني\u{2069}",
+        "TCE Edit to Timeline Selection" => "\u{2067}تحرير TCE إلى تحديد الخط الزمني\u{2069}",
         "TRACKS" => "\u{2067}المسارات\u{2069}",
         "Tab" => "Tab",
         "Tab to Transient" => "\u{2067}الانتقال إلى العابر (Transient)\u{2069}",
@@ -1172,13 +1172,13 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Tempo Operations" => "\u{2067}عمليات الإيقاع\u{2069}",
         "Tempo Operations Window" => "\u{2067}نافذة عمليات الإيقاع\u{2069}",
         "The disk is too slow: this take has lost {lost} ms of input so far." => {
-            "Das Laufwerk ist zu langsam: Diesem Take fehlen bisher {lost} ms der Eingangsaufnahme."
+            "\u{2067}القرص بطيء جدًا: فقدت هذه اللقطة {lost} ms من الإدخال حتى الآن.\u{2069}"
         }
         "The mix runs in 512-sample blocks; the buffer size sets the device's own latency." => {
-            "Der Mix läuft in Blöcken zu 512 Samples; die Puffergröße bestimmt die Latenz des Geräts selbst."
+            "\u{2067}يعمل المزيج بكتل من 512 عينة؛ ويحدد حجم المخزن المؤقت زمن الكمون الخاص بالجهاز.\u{2069}"
         }
         "Theme" => "\u{2067}السمة\u{2069}",
-        "Thin" => "\u{2067}رفيع\u{2069}",
+        "Thin" => "\u{2067}تخفيف\u{2069}",
         "Thin All" => "\u{2067}تخفيف الكل\u{2069}",
         "This plugin has no editor of its own, or it is not loaded" => "\u{2067}لا تحتوي هذه الإضافة على محرر خاص بها، أو أنها غير محملة\u{2069}",
         "Threshold" => "\u{2067}العتبة\u{2069}",
@@ -1214,7 +1214,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Tom Decay" => "\u{2067}اضمحلال التوم\u{2069}",
         "Tom Tune" => "\u{2067}ضبط نغمة التوم\u{2069}",
         "Tone" => "\u{2067}نغمة\u{2069}",
-        "Track" => "\u{2067}تتبع\u{2069}",
+        "Track" => "\u{2067}مسار\u{2069}",
         "Track Color" => "\u{2067}لون المسار\u{2069}",
         "Track Comments" => "\u{2067}تعليقات المسار\u{2069}",
         "Track Height" => "\u{2067}ارتفاع المسار\u{2069}",
@@ -1226,7 +1226,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Track Output" => "\u{2067}إخراج المسار\u{2069}",
         "Track Presets" => "\u{2067}الإعدادات المسبقة للمسار\u{2069}",
         "Track Timebase" => "\u{2067}القاعدة الزمنية للمسار\u{2069}",
-        "Track Transcription Lane" => "\u{2067}حارة نسخ المسار النصي\u{2069}",
+        "Track Transcription Lane" => "\u{2067}حارة التفريغ النصي للمسار\u{2069}",
         "Track View" => "\u{2067}عرض المسار\u{2069}",
         "Track options" => "\u{2067}خيارات المسار\u{2069}",
         "Track tint in the Edit window" => "\u{2067}تظليل المسار في نافذة التحرير\u{2069}",
@@ -1236,18 +1236,18 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Tracks: {n}" => "\u{2067}المسارات: {n}\u{2069}",
         "Tracks: {}" => "\u{2067}المسارات: {}\u{2069}",
         "Transcript" => "\u{2067}النص المنطوق\u{2069}",
-        "Transcription Settings..." => "\u{2067}إعدادات النسخ النصي...\u{2069}",
+        "Transcription Settings..." => "\u{2067}إعدادات التفريغ النصي...\u{2069}",
         "Transparency" => "\u{2067}شفافية\u{2069}",
         "Transport" => "\u{2067}النقل\u{2069}",
         "Transport Online" => "\u{2067}النقل متصل\u{2069}",
         "Transport Status" => "\u{2067}حالة النقل\u{2069}",
-        "Transpose" => "\u{2067}تبديل الصفوف والأعمدة\u{2069}",
+        "Transpose" => "\u{2067}نقل الطبقة الموسيقية\u{2069}",
         "Transpose..." => "\u{2067}نقل الطبقة الموسيقية...\u{2069}",
-        "Trim" => "\u{2067}حدود التشذيب\u{2069}",
+        "Trim" => "\u{2067}تشذيب (Trim)\u{2069}",
         "Trim Clip" => "\u{2067}تشذيب المقطع\u{2069}",
         "Trim Playlist" => "\u{2067}تشذيب قائمة التشغيل\u{2069}",
         "Trim and Downmix" => "\u{2067}تشذيب ودمج القنوات\u{2069}",
-        "Trim to All Enabled" => "\u{2067}تشذيب إلى الكل الممكن\u{2069}",
+        "Trim to All Enabled" => "\u{2067}ضبط نسبي لجميع المعاملات المفعّلة\u{2069}",
         "Trim to Current" => "\u{2067}تشذيب إلى الحالي\u{2069}",
         "Type" => "\u{2067}النوع\u{2069}",
         "UI Customization" => "\u{2067}تخصيص UI\u{2069}",
@@ -1273,7 +1273,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Upper Solo" => "\u{2067}العزل العلوي (Solo)\u{2069}",
         "Use" => "\u{2067}استخدام\u{2069}",
         "Use Reconnect audio device in Setup › Playback Engine, or restart SoundCraft." => {
-            "Nutze „Audiogerät neu verbinden“ unter Setup › Wiedergabe-Engine oder starte SoundCraft neu."
+            "\u{2067}استخدم «إعادة توصيل جهاز الصوت» في الإعداد › محرك التشغيل، أو أعد تشغيل SoundCraft.\u{2069}"
         }
         "Use Reconnect audio device in Setup › Playback Engine." => "\u{2067}استخدم إعادة توصيل جهاز الصوت في الإعداد › محرك التشغيل.\u{2069}",
         "User Time Stamp" => "\u{2067}الطابع الزمني للمستخدم\u{2069}",
@@ -1284,11 +1284,11 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "VENUE Channel Names as Track Names" => "\u{2067}أسماء قنوات VENUE كأسماء للمسارات\u{2069}",
         "VST3" => "VST3",
         "Vari-Fi" => "Vari-Fi",
-        "Vel +10" => "\u{2067}السرعة +10\u{2069}",
-        "Vel −10" => "\u{2067}السرعة −10\u{2069}",
-        "Velocity" => "\u{2067}السرعة\u{2069}",
-        "Velocity +" => "\u{2067}السرعة +\u{2069}",
-        "Velocity Sens" => "\u{2067}حساسية السرعة\u{2069}",
+        "Vel +10" => "\u{2067}شدة النقر +10\u{2069}",
+        "Vel −10" => "\u{2067}شدة النقر −10\u{2069}",
+        "Velocity" => "\u{2067}شدة النقر (Velocity)\u{2069}",
+        "Velocity +" => "\u{2067}شدة النقر +\u{2069}",
+        "Velocity Sens" => "\u{2067}حساسية شدة النقر\u{2069}",
         "Version" => "\u{2067}الإصدار\u{2069}",
         "Version {version}" => "\u{2067}الإصدار {version}\u{2069}",
         "Version {}" => "\u{2067}الإصدار {}\u{2069}",
@@ -1303,11 +1303,11 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "View Flags" => "\u{2067}علامات العرض\u{2069}",
         "Views" => "\u{2067}طرق العرض\u{2069}",
         "Voice: dyn plays the track, off makes it inactive" => "\u{2067}الصوت: الوضع dyn يشغل المسار، وoff يجعله غير نشط\u{2069}",
-        "Waveform" => "\u{2067}الموجي\u{2069}",
+        "Waveform" => "\u{2067}الشكل الموجي\u{2069}",
         "Waveform Zoom" => "\u{2067}تكبير الشكل الموجي\u{2069}",
         "Waveform zoom in (Cmd+Alt+])" => "\u{2067}تكبير الشكل الموجي (Cmd+Alt+])\u{2069}",
         "Waveforms" => "\u{2067}الأشكال الموجية\u{2069}",
-        "Wet Solo" => "\u{2067}عزل الرطب (Wet Solo)\u{2069}",
+        "Wet Solo" => "\u{2067}عزل الإشارة المعالَجة (Wet Solo)\u{2069}",
         "Width" => "\u{2067}العرض\u{2069}",
         "Window" => "\u{2067}نافذة\u{2069}",
         "Window Configuration List" => "\u{2067}قائمة تكوينات النوافذ\u{2069}",
@@ -1317,13 +1317,13 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Workspace" => "\u{2067}مساحة العمل\u{2069}",
         "Workspaces" => "\u{2067}مساحات العمل\u{2069}",
         "Workspaces to Front" => "\u{2067}إحضار مساحات العمل إلى المقدمة\u{2069}",
-        "Write Automation" => "\u{2067}أتمتة الكتابة\u{2069}",
+        "Write Automation" => "\u{2067}كتابة الأتمتة\u{2069}",
         "Write MIDI Real-Time Properties" => "\u{2067}كتابة خصائص MIDI في الوقت الفعلي\u{2069}",
         "Write Trim Automation" => "\u{2067}كتابة أتمتة الضبط النسبي\u{2069}",
         "Write automation for the selected tracks:" => "\u{2067}كتابة الأتمتة للمسارات المحددة:\u{2069}",
         "Write to All Enabled" => "\u{2067}الكتابة إلى جميع المفعّلة\u{2069}",
         "Write to Current" => "\u{2067}الكتابة إلى الموضع الحالي\u{2069}",
-        "Write to Notes" => "\u{2067}الكتابة إلى الملاحظات\u{2069}",
+        "Write to Notes" => "\u{2067}الكتابة إلى النوتات\u{2069}",
         "X-OR (Cancels Previous Solo)" => "\u{2067}X-OR (يلغي الانفراد السابق)\u{2069}",
         "Zoom By" => "\u{2067}التكبير بمقدار\u{2069}",
         "Zoom In" => "\u{2067}تكبير\u{2069}",
@@ -1341,7 +1341,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "audio on" => "\u{2067}الصوت مفعّل\u{2069}",
         "auto {mode}" => "\u{2067}تلقائي {mode}\u{2069}",
         "auto {}" => "\u{2067}تلقائي {}\u{2069}",
-        "aux" => "\u{2067}مساعد\u{2069}",
+        "aux" => "Aux",
         "bar(s)" => "\u{2067}مازورة (موازير)\u{2069}",
         "blocks" => "\u{2067}كتل\u{2069}",
         "bpm" => "bpm",
@@ -1408,7 +1408,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "s-curve" => "\u{2067}منحنى S\u{2069}",
         "samples" => "\u{2067}عيّنات\u{2069}",
         "saved" => "\u{2067}تم الحفظ\u{2069}",
-        "scale" => "\u{2067}سُلّم\u{2069}",
+        "scale" => "\u{2067}تحجيم\u{2069}",
         "selection" => "\u{2067}التحديد\u{2069}",
         "semitones" => "\u{2067}أنصاف نغمات\u{2069}",
         "send level" => "\u{2067}مستوى الإرسال\u{2069}",
@@ -1494,7 +1494,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Add a row below" => "\u{2067}إضافة صف أدناه\u{2069}",
         "Additional Empty Bars in the Score Editor" => "\u{2067}موازير فارغة إضافية في محرر النوتة\u{2069}",
         "Adds ±1 LSB triangular dither when writing 16- or 24-bit files. Leave it off when the master chain already dithers." => {
-            "Fügt beim Schreiben von 16- oder 24-Bit-Dateien ±1 LSB dreieckförmiges Dither hinzu. Ausgeschaltet lassen, wenn die Master-Kette schon dithert."
+            "\u{2067}يضيف تشتيت ضوضاء مثلثي (Dither) بمقدار ±1 LSB عند كتابة ملفات 16 أو 24 بت. اتركه معطّلًا إذا كانت سلسلة الماستر تطبّق Dither بالفعل.\u{2069}"
         }
         "Adjusting Pinned Area Resizes Tracks" => "\u{2067}ضبط المنطقة المثبتة يغيّر حجم المسارات\u{2069}",
         "Advanced Meter Type Settings" => "\u{2067}إعدادات نوع المقياس المتقدمة\u{2069}",
@@ -1511,7 +1511,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Allow Latch Prime in Stop" => "\u{2067}السماح بتهيئة وضع التثبيت أثناء التوقف\u{2069}",
         "Allow Sends to Persist During Low-Latency Monitoring" => "\u{2067}السماح باستمرار الإرسالات أثناء المراقبة منخفضة الكمون\u{2069}",
         "Always" => "\u{2067}دائماً\u{2069}",
-        "Always Fill Channel Strips when Banking" => "\u{2067}ملء شرائط القنوات دائمًا عند التنقل بين البنوك\u{2069}",
+        "Always Fill Channel Strips when Banking" => "\u{2067}ملء شرائط القنوات دائمًا عند التنقل بين مجموعات القنوات (Banking)\u{2069}",
         "Always On" => "\u{2067}قيد التشغيل دائمًا\u{2069}",
         "Always Show Assignable Knob Highlight" => "\u{2067}إظهار تمييز المقبض القابل للتعيين دائمًا\u{2069}",
         "Always Use 32-bit" => "\u{2067}استخدام 32-bit دائمًا\u{2069}",
@@ -1554,16 +1554,16 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Blocks" => "\u{2067}كتل\u{2069}",
         "Blue" => "\u{2067}أزرق\u{2069}",
         "Browse… isn't available on this page yet: type the folder's path." => {
-            "Durchsuchen … gibt es auf dieser Seite noch nicht: Tippe den Pfad des Ordners ein."
+            "\u{2067}زر «استعراض…» غير متاح في هذه الصفحة بعد: اكتب مسار المجلد يدويًا.\u{2069}"
         }
         "Bus name: {name}" => "\u{2067}اسم الناقل: {name}\u{2069}",
         "Calibration Reference Level" => "\u{2067}مستوى المرجع للمعايرة\u{2069}",
         "Cannot import: {}" => "\u{2067}تعذّر الاستيراد: {}\u{2069}",
         "Cannot record: no MIDI input device is connected (Setup > Playback Engine lists them)" => {
-            "Aufnahme nicht möglich: Kein MIDI-Eingabegerät angeschlossen (Setup > Wiedergabe-Engine listet sie auf)"
+            "\u{2067}تعذر التسجيل: لا يوجد جهاز إدخال MIDI متصل (يعرضها الإعداد › محرك التشغيل)\u{2069}"
         }
         "Cannot record: the audio engine has not finished the previous record pass yet (is the audio device running?)" => {
-            "Aufnahme nicht möglich: Die Audio-Engine hat den vorigen Aufnahmedurchgang noch nicht abgeschlossen (läuft das Audiogerät?)"
+            "\u{2067}تعذر التسجيل: لم يُنهِ محرك الصوت جولة التسجيل السابقة بعد (هل جهاز الصوت قيد التشغيل؟)\u{2069}"
         }
         "Category & Manufacturer" => "\u{2067}الفئة والشركة المصنّعة\u{2069}",
         "Change" => "\u{2067}تغيير\u{2069}",
@@ -1576,7 +1576,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Clear Room Tone" => "\u{2067}مسح نغمة الغرفة\u{2069}",
         "Clip Auto Fade In/Out Length" => "\u{2067}طول التلاشي التلقائي للداخل/الخارج للمقطع\u{2069}",
         "Clip Gain Nudge Value" => "\u{2067}قيمة إزاحة كسب المقطع\u{2069}",
-        "Clip Indication" => "\u{2067}مؤشر التقطيع (Clip)\u{2069}",
+        "Clip Indication" => "\u{2067}مؤشر قص الإشارة (Clip)\u{2069}",
         "Clip List Selection Follows Edit Selection" => "\u{2067}تحديد قائمة المقاطع يتبع تحديد التحرير\u{2069}",
         "Clip Looping" => "\u{2067}تكرار المقطع\u{2069}",
         "Clips retain all available audio before and after each edit." => "\u{2067}تحتفظ المقاطع بجميع البيانات الصوتية المتاحة قبل كل تعديل وبعده.\u{2069}",
@@ -1635,7 +1635,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Delay before Locking to Longitudinal Timecode" => "\u{2067}التأخير قبل القفل على الرمز الزمني الطولي\u{2069}",
         "Delay before Locking to Serial Timecode" => "\u{2067}التأخير قبل القفل على الرمز الزمني التسلسلي\u{2069}",
         "Delete marker" => "\u{2067}حذف العلامة\u{2069}",
-        "Delete note" => "\u{2067}حذف الملاحظة\u{2069}",
+        "Delete note" => "\u{2067}حذف النوتة\u{2069}",
         "Desktop Drag-and-Drop Conforms to Session Tempo" => "\u{2067}السحب والإفلات من سطح المكتب يطابق إيقاع الجلسة\u{2069}",
         "Destructive Punch File Length" => "\u{2067}طول ملف التسجيل التداخلي الاستبدالي\u{2069}",
         "Detailed Tool Tips" => "\u{2067}تلميحات الأدوات المفصّلة\u{2069}",
@@ -1662,10 +1662,10 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "EQ 1-Band" => "\u{2067}EQ أحادي النطاق\u{2069}",
         "EQ 7-Band" => "\u{2067}EQ سباعي النطاقات\u{2069}",
         "EQ and Dynamics Cycling Starts at Insert" => "\u{2067}تبديل EQ والديناميكيات يبدأ عند الإدراج\u{2069}",
-        "Edit Insertion Follows Scrub and Shuttle" => "\u{2067}موضع التحرير يتبع الفرك والتمرير\u{2069}",
+        "Edit Insertion Follows Scrub and Shuttle" => "\u{2067}موضع الإدراج يتبع الفحص الصوتي (Scrub) والتمرير السريع\u{2069}",
         "Edit Selection Follows Clip List Selection" => "\u{2067}تحديد التحرير يتبع تحديد قائمة المقاطع\u{2069}",
         "Edit Window Default Length" => "\u{2067}الطول الافتراضي لنافذة التحرير\u{2069}",
-        "Edit Window Follows Banking" => "\u{2067}نافذة التحرير تتبع التنقل بين البنوك\u{2069}",
+        "Edit Window Follows Banking" => "\u{2067}نافذة التحرير تتبع التنقل بين مجموعات القنوات (Banking)\u{2069}",
         "Edit Window Follows Selection" => "\u{2067}نافذة التحرير تتبع التحديد\u{2069}",
         "Editing" => "\u{2067}التحرير\u{2069}",
         "Enable Analog Console Processing in New Sessions" => "\u{2067}تفعيل معالجة وحدة التحكم التناظرية في الجلسات الجديدة\u{2069}",
@@ -1692,7 +1692,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "File path" => "\u{2067}مسار الملف\u{2069}",
         "File — Print Score" => "\u{2067}ملف — طباعة النوتة\u{2069}",
         "File — Save As Template" => "\u{2067}ملف — حفظ كقالب\u{2069}",
-        "Fill Gaps with Room Tone" => "\u{2067}ملء الفجوات بنغمة الغرفة\u{2069}",
+        "Fill Gaps with Room Tone" => "\u{2067}ملء الفجوات بضجيج الغرفة الطبيعي (Room Tone)\u{2069}",
         "First Invite Shares All Tracks" => "\u{2067}الدعوة الأولى تشارك جميع المسارات\u{2069}",
         "Fit To" => "\u{2067}ملاءمة مع\u{2069}",
         "Fit to Window" => "\u{2067}ملاءمة للنافذة\u{2069}",
@@ -1766,12 +1766,12 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "MIDI Timecode" => "\u{2067}الرمز الزمني MIDI\u{2069}",
         "MIDI input" => "\u{2067}دخل MIDI\u{2069}",
         "MIDI input was dropped during the take: it is incomplete, and notes held at that point end there" => {
-            "MIDI-Eingaben gingen während der Aufnahme verloren: Sie ist unvollständig, und dort gehaltene Noten enden an dieser Stelle"
+            "\u{2067}فُقدت بيانات إدخال MIDI أثناء اللقطة: اللقطة غير مكتملة، والنوتات المستمرة عند تلك النقطة تنتهي هناك\u{2069}"
         }
         "Machine Chases Memory Location" => "\u{2067}الآلة تتبع موضع الذاكرة\u{2069}",
         "Machine Control" => "\u{2067}التحكم بالآلة\u{2069}",
         "Machine Cues Intelligently" => "\u{2067}الآلة تتموضع بذكاء\u{2069}",
-        "Machine Follows Edit Insertion and Scrub" => "\u{2067}الآلة تتبع موضع التحرير والفرك\u{2069}",
+        "Machine Follows Edit Insertion and Scrub" => "\u{2067}الآلة تتبع موضع الإدراج والفحص الصوتي (Scrub)\u{2069}",
         "Manually" => "\u{2067}يدويًا\u{2069}",
         "Marker" => "\u{2067}علامة\u{2069}",
         "Marker Colors" => "\u{2067}ألوان العلامات\u{2069}",
@@ -1784,12 +1784,12 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Middle C" => "\u{2067}C الوسطى\u{2069}",
         "Minimum Sync Delay" => "\u{2067}الحد الأدنى لتأخير المزامنة\u{2069}",
         "Miscellaneous" => "\u{2067}متنوع\u{2069}",
-        "Mix Window Follows Banking" => "\u{2067}نافذة المزج تتبع التنقل بين البنوك\u{2069}",
+        "Mix Window Follows Banking" => "\u{2067}نافذة المزج تتبع التنقل بين مجموعات القنوات (Banking)\u{2069}",
         "Mix Window Follows Selection" => "\u{2067}نافذة المزج تتبع التحديد\u{2069}",
         "Mixing" => "\u{2067}المزج\u{2069}",
-        "Mod Delay" => "\u{2067}تأخير تعديلي\u{2069}",
+        "Mod Delay" => "\u{2067}تأخير مُضمَّن (Mod Delay)\u{2069}",
         "Modern" => "\u{2067}حديث\u{2069}",
-        "Mouse Wheel Scrolling Snaps to Track" => "\u{2067}تمرير عجلة الفأرة يلتقط إلى المسار\u{2069}",
+        "Mouse Wheel Scrolling Snaps to Track" => "\u{2067}تمرير عجلة الفأرة يلتصق بالمسار\u{2069}",
         "Multichannel" => "\u{2067}متعدد القنوات\u{2069}",
         "MusicXML..." => "MusicXML...",
         "Mute Record-Armed Tracks While Stopped" => "\u{2067}كتم المسارات المفعّلة للتسجيل أثناء التوقف\u{2069}",
@@ -1817,7 +1817,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Note velocity" => "\u{2067}شدة النغمة\u{2069}",
         "Notes" => "\u{2067}ملاحظات\u{2069}",
         "Nothing was recorded: the record-enabled tracks received no input" => {
-            "Nichts aufgenommen: Die aufnahmebereiten Spuren haben kein Signal bekommen"
+            "\u{2067}لم يُسجَّل شيء: لم تتلقَّ المسارات المفعّلة للتسجيل أي إشارة دخل\u{2069}"
         }
         "Number" => "\u{2067}رقم\u{2069}",
         "Number Keys 1–5 Control" => "\u{2067}مفاتيح الأرقام 1–5 تتحكم في\u{2069}",
@@ -1845,14 +1845,14 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Output window" => "\u{2067}نافذة الخرج\u{2069}",
         "Pan {n}" => "\u{2067}توزيع {n}\u{2069}",
         "Parallel Task Optimization" => "\u{2067}تحسين المهام المتوازية\u{2069}",
-        "Peak / Clip" => "\u{2067}ذروة / تقطيع (Clip)\u{2069}",
+        "Peak / Clip" => "\u{2067}ذروة / قص الإشارة (Clip)\u{2069}",
         "Peak Hold" => "\u{2067}تثبيت الذروة\u{2069}",
         "Pencil Resolution for Controller Data" => "\u{2067}دقة القلم لبيانات وحدات التحكم\u{2069}",
         "Personalize the Experience" => "\u{2067}تخصيص التجربة\u{2069}",
         "Pink" => "\u{2067}وردي\u{2069}",
         "Pitch" => "\u{2067}الطبقة الصوتية\u{2069}",
         "Pitch Shifter" => "\u{2067}مغير طبقة الصوت\u{2069}",
-        "Plate Reverb" => "\u{2067}صدى لوحي (Plate Reverb)\u{2069}",
+        "Plate Reverb" => "\u{2067}ارتداد لوحي (Plate Reverb)\u{2069}",
         "Play Start Follows Timeline Selection" => "\u{2067}بداية التشغيل تتبع تحديد الخط الزمني\u{2069}",
         "Play Start Latency" => "\u{2067}كمون بدء التشغيل\u{2069}",
         "Playback stopped: {cause} {then}" => "\u{2067}توقف التشغيل: {cause} {then}\u{2069}",
@@ -1861,7 +1861,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Polyphonic" => "\u{2067}متعدد الأصوات\u{2069}",
         "Portuguese (Brazil)" => "\u{2067}البرتغالية (البرازيل)\u{2069}",
         "Preserve Fades when Editing" => "\u{2067}الحفاظ على التلاشي عند التحرير\u{2069}",
-        "Preset name" => "\u{2067}اسم محدد مسبقًا\u{2069}",
+        "Preset name" => "\u{2067}اسم الإعداد المسبق\u{2069}",
         "Presets ▾" => "\u{2067}الإعدادات المسبقة ▾\u{2069}",
         "Prevent Others from Overwriting an Open Session" => "\u{2067}منع الآخرين من الكتابة فوق جلسة مفتوحة\u{2069}",
         "Prevent Tearing" => "\u{2067}منع التمزق البصري\u{2069}",
@@ -1875,7 +1875,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Punch Recording Crossfade Length" => "\u{2067}طول التلاشي المتقاطع للتسجيل الموضعي\u{2069}",
         "Purple" => "\u{2067}بنفسجي\u{2069}",
         "Randomize Marker Color Upon Creation" => "\u{2067}تعيين لون عشوائي للعلامة عند الإنشاء\u{2069}",
-        "Read" => "\u{2067}اقرأ\u{2069}",
+        "Read" => "\u{2067}قراءة (Read)\u{2069}",
         "Readout" => "\u{2067}شاشة القراءة\u{2069}",
         "Recall Memory Location at Original Track" => "\u{2067}استدعاء موقع الذاكرة على المسار الأصلي\u{2069}",
         "Receive Play Selections" => "\u{2067}استقبال تحديدات التشغيل\u{2069}",
@@ -1884,10 +1884,10 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Record Enable Buttons" => "\u{2067}أزرار تفعيل التسجيل\u{2069}",
         "Record enable for {}" => "\u{2067}تفعيل التسجيل لـ {}\u{2069}",
         "Recording stopped: {cause} The take is kept up to there. {then}" => {
-            "Aufnahme gestoppt: {cause} Die Aufnahme bleibt bis dorthin erhalten. {then}"
+            "\u{2067}توقف التسجيل: {cause} تم الاحتفاظ باللقطة حتى تلك النقطة. {then}\u{2069}"
         }
         "Recording stopped: {what} The take is kept up to there. {then}" => {
-            "Aufnahme gestoppt: {what} Die Aufnahme bleibt bis dorthin erhalten. {then}"
+            "\u{2067}توقف التسجيل: {what} تم الاحتفاظ باللقطة حتى تلك النقطة. {then}\u{2069}"
         }
         "Rectifier" => "\u{2067}مُقوِّم الموجة\u{2069}",
         "Rectify" => "\u{2067}تقويم\u{2069}",
@@ -1900,7 +1900,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Remove Range Selection after Zooming In" => "\u{2067}إزالة تحديد النطاق بعد التكبير\u{2069}",
         "Remove configuration" => "\u{2067}إزالة التكوين\u{2069}",
         "Remove deletes the loop iterations and keeps the source clip. Flatten keeps each loop iteration as its own clip." => {
-            "Entfernen löscht die Loop-Wiederholungen und behält den Quell-Clip. Auflösen behält jede Loop-Wiederholung als eigenen Clip."
+            "\u{2067}«إزالة» تحذف تكرارات الحلقة وتُبقي المقطع المصدر. «تسطيح» يُبقي كل تكرار كمقطع مستقل.\u{2069}"
         }
         "Remove this row" => "\u{2067}إزالة هذا الصف\u{2069}",
         "Rename Selected Clips" => "\u{2067}إعادة تسمية المقاطع المحددة\u{2069}",
@@ -1913,12 +1913,12 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Reset Preferences" => "\u{2067}إعادة تعيين التفضيلات\u{2069}",
         "Reset “Don’t Show This Again” Settings" => "\u{2067}إعادة تعيين إعدادات «عدم الإظهار مجددًا»\u{2069}",
         "Revert “{name}” to its last saved version? Your changes will be lost." => {
-            "„{name}“ auf den zuletzt gespeicherten Stand zurücksetzen? Deine Änderungen gehen verloren."
+            "\u{2067}هل تريد إرجاع «{name}» إلى آخر نسخة محفوظة؟ ستفقد تغييراتك.\u{2069}"
         }
-        "Ring Modulator" => "\u{2067}مُعدِّل حلقي\u{2069}",
+        "Ring Modulator" => "\u{2067}مُضمِّن حلقي (Ring Modulator)\u{2069}",
         "Room" => "\u{2067}الغرفة\u{2069}",
-        "Room Reverb" => "\u{2067}صدى الغرفة\u{2069}",
-        "Room Tone" => "\u{2067}نغمة الغرفة\u{2069}",
+        "Room Reverb" => "\u{2067}ارتداد الغرفة (Room Reverb)\u{2069}",
+        "Room Tone" => "\u{2067}ضجيج الغرفة الطبيعي (Room Tone)\u{2069}",
         "Routing Coefficients" => "\u{2067}معاملات التوجيه\u{2069}",
         "Ruler" => "\u{2067}المسطرة\u{2069}",
         "Sample Peak" => "\u{2067}ذروة العينة\u{2069}",
@@ -1941,7 +1941,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Send {which} level for {name}" => "\u{2067}مستوى الإرسال {which} لـ {name}\u{2069}",
         "Send {which} level for {track}" => "\u{2067}مستوى الإرسال {which} لـ {track}\u{2069}",
         "Send {which} to {name}: {db} dB\nClick for the send fader · drag vertically to adjust · {fine_drag} or Shift-drag for fine control · Alt-click for 0 dB · right-click for options" => {
-            "Send {which} an {name}: {db} dB\nKlick für den Send-Fader · senkrecht ziehen zum Einstellen · {fine_drag} oder Umschalt-Ziehen für Feineinstellung · Alt-Klick für 0 dB · Rechtsklick für Optionen"
+            "\u{2067}إرسال {which} إلى {name}: {db} dB\nانقر لفتح خافت الإرسال · اسحب عموديًا للضبط · {fine_drag} أو Shift+سحب للضبط الدقيق · Alt+نقر لـ 0 dB · نقر أيمن للخيارات\u{2069}"
         }
         "Send {} for {}" => "\u{2067}إرسال {} لـ {}\u{2069}",
         "Sends Default to" => "\u{2067}تعيين الإرسالات افتراضيًا إلى\u{2069}",
@@ -1979,7 +1979,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Start tempo (BPM)" => "\u{2067}إيقاع البداية (BPM)\u{2069}",
         "Starting Number" => "\u{2067}رقم البداية\u{2069}",
         "Static clip gain and transition lengths are transferred. See the import warnings for effects and approximations." => {
-            "Statischer Clip-Gain und Übergangslängen werden übernommen. Effekte und Näherungen stehen in den Import-Warnungen."
+            "\u{2067}يُنقَل كسب المقطع الثابت وأطوال الانتقالات. راجع تحذيرات الاستيراد للاطلاع على المؤثرات والتقريبات.\u{2069}"
         }
         "Steep Breakpoint Smoothing Time" => "\u{2067}زمن تنعيم نقاط التحكم الحادة\u{2069}",
         "Stop at Shuttle Speed Zero" => "\u{2067}التوقف عند سرعة التمرير السريع صفر\u{2069}",
@@ -1993,33 +1993,33 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Tempo (BPM)" => "\u{2067}الإيقاع (BPM)\u{2069}",
         "Tempo Sync" => "\u{2067}مزامنة الإيقاع\u{2069}",
         "Text for naming the clips that editing makes from the selected clips:" => {
-            "Text für die Namen der Clips, die beim Bearbeiten aus den ausgewählten Clips entstehen:"
+            "\u{2067}نص لتسمية المقاطع التي ينشئها التحرير من المقاطع المحددة:\u{2069}"
         }
         "The audio engine did not answer when the pass ended: the last MIDI notes played may be missing from the take" => {
-            "Die Audio-Engine hat am Ende des Durchgangs nicht geantwortet: Die zuletzt gespielten MIDI-Noten fehlen eventuell in der Aufnahme"
+            "\u{2067}لم يستجب محرك الصوت عند انتهاء الجولة: قد تكون آخر نوتات MIDI المعزوفة مفقودة من اللقطة\u{2069}"
         }
         "The audio settings were changed outside this window; your unapplied changes were replaced." => {
-            "Die Audioeinstellungen wurden außerhalb dieses Fensters geändert; deine nicht übernommenen Änderungen wurden ersetzt."
+            "\u{2067}تم تغيير إعدادات الصوت خارج هذه النافذة؛ فاستُبدلت تغييراتك غير المطبّقة.\u{2069}"
         }
         "The device allows {}–{} samples; it runs at its default buffer, {} samples." => {
-            "Das Gerät erlaubt {}–{} Samples; es läuft mit seinem Standardpuffer von {} Samples."
+            "\u{2067}يسمح الجهاز بـ {}–{} عينة؛ ويعمل بمخزنه المؤقت الافتراضي ({} عينة).\u{2069}"
         }
         "The device allows {}–{} samples; it runs at its default buffer." => "\u{2067}يسمح الجهاز بـ {}–{} عينة؛ ويعمل بالمخزن المؤقت الافتراضي.\u{2069}",
         "The device did not take {} samples; it runs at its default buffer, {} samples." => {
-            "Das Gerät hat {} Samples nicht angenommen; es läuft mit seinem Standardpuffer von {} Samples."
+            "\u{2067}لم يقبل الجهاز {} عينة؛ ويعمل بمخزنه المؤقت الافتراضي ({} عينة).\u{2069}"
         }
         "The device did not take {} samples; it runs at its default buffer." => {
-            "Das Gerät hat {} Samples nicht angenommen; es läuft mit seinem Standardpuffer."
+            "\u{2067}لم يقبل الجهاز {} عينة؛ ويعمل بمخزنه المؤقت الافتراضي.\u{2069}"
         }
-        "The device runs at {} samples, not {}." => "\u{2067}يعمل الجهاز بمعدل {} عينة، وليس {}.\u{2069}",
-        "The device runs only at {} samples." => "\u{2067}يعمل الجهاز بمعدل {} عينة فقط.\u{2069}",
+        "The device runs at {} samples, not {}." => "\u{2067}يعمل الجهاز بحجم {} عينة، وليس {}.\u{2069}",
+        "The device runs only at {} samples." => "\u{2067}يعمل الجهاز بحجم {} عينة فقط.\u{2069}",
         "The end is before the start." => "\u{2067}النهاية قبل البداية.\u{2069}",
         "The end is not a position." => "\u{2067}النهاية ليست موضعًا صالحًا.\u{2069}",
         "The file stays on disk." => "\u{2067}يبقى الملف على القرص.\u{2069}",
         "The files stay on disk." => "\u{2067}تبقى الملفات على القرص.\u{2069}",
         "The start is not a position." => "\u{2067}البداية ليست موضعًا صالحًا.\u{2069}",
         "These settings are saved as you change them; Cancel doesn't undo them." => {
-            "Diese Einstellungen werden beim Ändern gespeichert; Abbrechen macht sie nicht rückgängig."
+            "\u{2067}تُحفَظ هذه الإعدادات فور تغييرها؛ زر «إلغاء» لا يتراجع عنها.\u{2069}"
         }
         "They are used by {users}" => "\u{2067}إنها مستخدمة بواسطة {users}\u{2069}",
         "This preference is not available yet." => "\u{2067}هذا التفضيل غير متاح بعد.\u{2069}",
@@ -2029,7 +2029,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Time Stretch" => "\u{2067}تمديد الزمن\u{2069}",
         "Timebase" => "\u{2067}القاعدة الزمنية\u{2069}",
         "Timeline Insertion and Play Start Follow Playback" => "\u{2067}مؤشر الإدراج في الخط الزمني وبداية التشغيل يتبعان التشغيل\u{2069}",
-        "Touch" => "\u{2067}المس\u{2069}",
+        "Touch" => "\u{2067}لمس (Touch)\u{2069}",
         "Touch Timeout" => "\u{2067}مهلة اللمس\u{2069}",
         "Touch/Latch" => "\u{2067}لمس/تثبيت (Touch/Latch)\u{2069}",
         "Track Collaboration" => "\u{2067}التعاون على المسار\u{2069}",
@@ -2066,38 +2066,38 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Warnings & Dialogs" => "\u{2067}التحذيرات ومربعات الحوار\u{2069}",
         "Whole File" => "\u{2067}الملف بالكامل\u{2069}",
         "Whole note" => "\u{2067}نوتة كاملة\u{2069}",
-        "Write" => "\u{2067}اكتب\u{2069}",
+        "Write" => "\u{2067}كتابة (Write)\u{2069}",
         "Yellow" => "\u{2067}أصفر\u{2069}",
         "Zeros" => "\u{2067}الأصفار\u{2069}",
         "Zoom Presets" => "\u{2067}الإعدادات المسبقة للتكبير\u{2069}",
         "Zoom Toggle Follows Edit Selection" => "\u{2067}تبديل التكبير يتبع تحديد التحرير\u{2069}",
         "\"{name}\" is used by {users}" => "\u{2067}«{name}» مستخدم بواسطة {users}\u{2069}",
         "automation filesystem access is not granted: read authority is absent: {shown_path}" => {
-            "Dateizugriff für die Automation nicht erlaubt: keine Leseberechtigung: {shown_path}"
+            "\u{2067}لم يُمنح الوصول إلى نظام الملفات للأتمتة: صلاحية القراءة غائبة: {shown_path}\u{2069}"
         }
         "automation filesystem access is not granted: write authority is absent: {shown_path}" => {
-            "Dateizugriff für die Automation nicht erlaubt: keine Schreibberechtigung: {shown_path}"
+            "\u{2067}لم يُمنح الوصول إلى نظام الملفات للأتمتة: صلاحية الكتابة غائبة: {shown_path}\u{2069}"
         }
         "automation path rejected: a link that leads nowhere: {}" => "\u{2067}رُفض مسار الأتمتة: رابط لا يؤدي إلى أي مكان: {}\u{2069}",
         "automation path rejected: cannot resolve {}: {e}" => "\u{2067}رُفض مسار الأتمتة: تعذر تحليل {}: {e}\u{2069}",
         "automation path rejected: outside the read root {root}: {shown_path}" => {
-            "Automationspfad abgelehnt: außerhalb des Lese-Stammordners {root}: {shown_path}"
+            "\u{2067}رُفض مسار الأتمتة: خارج جذر القراءة {root}: {shown_path}\u{2069}"
         }
         "automation path rejected: outside the read roots {}: {shown_path}" => {
-            "Automationspfad abgelehnt: außerhalb der Lese-Stammordner {}: {shown_path}"
+            "\u{2067}رُفض مسار الأتمتة: خارج جذور القراءة {}: {shown_path}\u{2069}"
         }
         "automation path rejected: outside the write root {root}: {shown_path}" => {
-            "Automationspfad abgelehnt: außerhalb des Schreib-Stammordners {root}: {shown_path}"
+            "\u{2067}رُفض مسار الأتمتة: خارج جذر الكتابة {root}: {shown_path}\u{2069}"
         }
         "automation path rejected: outside the write roots {}: {shown_path}" => {
-            "Automationspfad abgelehnt: außerhalb der Schreib-Stammordner {}: {shown_path}"
+            "\u{2067}رُفض مسار الأتمتة: خارج جذور الكتابة {}: {shown_path}\u{2069}"
         }
         "automation path rejected: parent traversal below a folder that doesn't exist: {}" => {
-            "Automationspfad abgelehnt: Übergeordneter Pfad unter einem Ordner, der nicht existiert: {}"
+            "\u{2067}رُفض مسار الأتمتة: انتقال إلى المجلد الأصل أسفل مجلد غير موجود: {}\u{2069}"
         }
         "automation path rejected: path is empty" => "\u{2067}رُفض مسار الأتمتة: المسار فارغ\u{2069}",
         "automation path rejected: reserved device names are not allowed: {}" => {
-            "Automationspfad abgelehnt: Reservierte Gerätenamen sind nicht erlaubt: {}"
+            "\u{2067}رُفض مسار الأتمتة: أسماء الأجهزة المحجوزة غير مسموح بها: {}\u{2069}"
         }
         "custom" => "\u{2067}مخصص\u{2069}",
         "day" => "\u{2067}يوم\u{2069}",
@@ -2141,11 +2141,11 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "{name} (not connected)" => "\u{2067}{name} (غير متصل)\u{2069}",
         "{name} clip preview" => "\u{2067}معاينة مقطع {name}\u{2069}",
         "{name} on {track} put out invalid audio, so it is bypassed until playback stops or starts again." => {
-            "{name} auf {track} hat ungültiges Audio ausgegeben und wird umgangen, bis die Wiedergabe stoppt oder neu startet."
+            "\u{2067}أخرجت الإضافة {name} على المسار {track} صوتًا غير صالح، لذا تم تجاوزها حتى يتوقف التشغيل أو يُعاد بدؤه.\u{2069}"
         }
         "{name} send level" => "\u{2067}مستوى إرسال {name}\u{2069}",
         "{name} · {notes} notes · {selected} selected · Pencil: add · drag: move/select · drag an end: resize · arrows: move · Delete: remove" => {
-            "{name} · {notes} Noten · {selected} ausgewählt · Stift: hinzufügen · ziehen: verschieben/auswählen · Ende ziehen: Länge ändern · Pfeiltasten: verschieben · Entf: entfernen"
+            "\u{2067}{name} · {notes} نوتة · {selected} محدد · القلم: إضافة · السحب: نقل/تحديد · سحب الطرف: تغيير الطول · الأسهم: نقل · Delete: حذف\u{2069}"
         }
         "{note} dotted" => "\u{2067}{note} منقوطة\u{2069}",
         "{note} dotted triplet" => "\u{2067}{note} ثلاثية منقوطة\u{2069}",
@@ -2179,7 +2179,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "{} · {} Hz · {} ch · {}" => "\u{2067}{} · {} Hz · {} قناة · {}\u{2069}",
         "{}: missing" => "\u{2067}{}: مفقود\u{2069}",
         "“{name}” has {what} from an earlier run, autosaved {age}." => {
-            "„{name}“ hat {what} aus einem früheren Lauf, automatisch gesichert {age}."
+            "\u{2067}يحتوي «{name}» على {what} من تشغيل سابق، محفوظة تلقائيًا {age}.\u{2069}"
         }
         _ => return error_translation(source),
     })
@@ -2202,7 +2202,7 @@ macro_rules! error_templates {
 
 error_templates! {
     "Clips/Markers is available only for Grid" => "\u{2067}المقاطع/العلامات متاحة للشبكة فقط\u{2069}",
-    "Grid mode always snaps" => "\u{2067}وضع الشبكة يلتقط دائمًا\u{2069}",
+    "Grid mode always snaps" => "\u{2067}وضع الشبكة يلتصق دائمًا\u{2069}",
     "MIDI file exceeds a limit of {events} events, {tracks} tracks, or {bytes} bytes of SysEx payload" => "\u{2067}يتجاوز ملف MIDI حد {events} حدثًا أو {tracks} مسارًا أو {bytes} بايت من حمولة SysEx\u{2069}",
     "MIDI file: more than {n} meter changes" => "\u{2067}ملف MIDI: أكثر من {n} تغييرًا في الميزان\u{2069}",
     "MIDI file: more than {n} tempo changes" => "\u{2067}ملف MIDI: أكثر من {n} تغييرًا في الإيقاع\u{2069}",

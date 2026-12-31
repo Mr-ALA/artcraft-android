@@ -58,6 +58,61 @@ embed_craft_assets() {
             cp -f "$ROOT/data/i18n/anicraft-ar.tsv" "$craft_i18n_dir/locales/ar/anicraft.tsv"
             echo "  -> staged AniCraft Arabic catalog (anicraft.tsv)"
         fi
+        # Merge ArtCraft Android Arabic override TSVs (data/i18n/overrides/*.tsv) onto upstream craft-i18n catalogs.
+        if [[ -d "$ROOT/data/i18n/overrides" ]]; then
+            python3 - "$craft_i18n_dir/locales/ar" "$ROOT/data/i18n/overrides" <<'PY'
+import pathlib, sys
+
+ar_dir = pathlib.Path(sys.argv[1])
+ov_dir = pathlib.Path(sys.argv[2])
+total_applied = 0
+files_patched = 0
+for ov_file in sorted(ov_dir.glob("*.tsv")):
+    target = ar_dir / ov_file.name
+    overrides = {}
+    for line in ov_file.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) < 3:
+            continue
+        overrides[(parts[0], parts[1])] = "\t".join(parts[2:])
+    if not overrides:
+        continue
+    if not target.is_file():
+        target.write_text(ov_file.read_text(encoding="utf-8"), encoding="utf-8")
+        files_patched += 1
+        total_applied += len(overrides)
+        continue
+    out_lines = []
+    seen = set()
+    applied = 0
+    for line in target.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            out_lines.append(line)
+            continue
+        parts = line.split("\t")
+        if len(parts) < 3:
+            out_lines.append(line)
+            continue
+        k = (parts[0], parts[1])
+        if k in overrides:
+            out_lines.append(f"{parts[0]}\t{parts[1]}\t{overrides[k]}")
+            seen.add(k)
+            applied += 1
+        else:
+            out_lines.append(line)
+    for k, val in overrides.items():
+        if k not in seen:
+            out_lines.append(f"{k[0]}\t{k[1]}\t{val}")
+            applied += 1
+    target.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
+    files_patched += 1
+    total_applied += applied
+if files_patched:
+    print(f"  -> applied {total_applied} Arabic catalog override(s) across {files_patched} file(s)")
+PY
+        fi
     fi
     # Wrap Arabic catalog values in Unicode RLI..PDI (U+2067..U+2069) so Arabic sentences,
     # punctuation, and mixed Arabic+English runs render with RTL paragraph direction inside

@@ -1,0 +1,115 @@
+# Arabic i18n overrides for upstream craft-i18n/cadcraft.tsv
+# Format: <ctx>\t<key>\t<clean_ar> (UTF-8, no BOM, no RLI/PDI)
+	My	الخاص بي
+	Volume	الحجم
+	Sweep	سحب على مسار (Sweep)
+	Loft	تشكيل بالمقاطع (Loft)
+	Clip	اقتطاع
+	Fix	تثبيت
+	Wipeout	قناع إخفاء (Wipeout)
+	Specify first point on circle: _tan to	حدد النقطة الأولى على الدائرة: _tan إلى
+	Specify second point on circle: _tan to	حدد النقطة الثانية على الدائرة: _tan إلى
+	Specify third point on circle: _tan to	حدد النقطة الثالثة على الدائرة: _tan إلى
+	Box	صندوق
+	Multiline	خط متعدد
+	Trim	تشذيب
+	Select object to trim or shift-select to extend	حدد كائنًا لتشذيبه أو حدد مع Shift للتمديد
+	Solid	مصمت
+	Specify leader landing location	حدد موضع الكتف الأفقي لخط الإشارة
+	Specify first chamfer distance	حدد مسافة الشطف الأولى
+	Specify first chamfer distance for rectangles	حدد مسافة الشطف الأولى للمستطيلات
+	Specify second chamfer distance for rectangles	حدد مسافة الشطف الثانية للمستطيلات
+	Screening	كثافة الحبر (Screening)
+	Inspection	فحص
+	ID Point	إحداثيات نقطة (ID)
+	Fillet	تقويس (Fillet)
+	Specify the elevation for rectangles	حدد المنسوب للمستطيلات
+	Select a curve as the path.	حدد منحنى ليكون المسار.
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	تصميم وصياغة بمساعدة الحاسوب: تطبيق CAD مفتوح المصدر مكتوب من الصفر بتصميم مستقل بلغة Rust خالصة.
+	Custom	مخصص
+	Find All	بحث عن الكل
+	Find what:	البحث عن:
+	Ltscale	مقياس نوع الخط (Ltscale)
+	Match case	مطابقة حالة الأحرف
+	Nothing found	لم يُعثر على شيء
+	Replace	استبدال
+	Replace All	استبدال الكل
+	Replace with:	الاستبدال بـ:
+	Replacement text	نص الاستبدال
+	Results	النتائج
+	Searches the current space.	يبحث في الحيز الحالي.
+	Text to find	النص المراد البحث عنه
+	Whole words	كلمات كاملة
+	Your changes will be lost if you don't save them.	ستفقد تغييراتك إذا لم تحفظها.
+menu	Dimension	الأبعاد
+	Delete Dimension Style	حذف نمط الأبعاد
+	Dim style	نمط الأبعاد
+	Dimension Break	فصل البُعد
+	Dimension Edit	تحرير البُعد
+	Dimension Objects Only	كائنات الأبعاد فقط
+	Dimension Space	تباعد الأبعاد
+	Dimension style	نمط الأبعاد
+	Dimension Style Override	تجاوز نمط الأبعاد
+	Dimension Style...	نمط الأبعاد...
+	Dimension Text Edit	تحرير نص البُعد
+	Disassociate Dimensions	فصل ارتباط الأبعاد
+	Dynamic Dimensions	أبعاد ديناميكية
+	Enter dimension text	أدخل نص البُعد
+	Enter dimension text (<> = measurement)	أدخل نص البُعد (<> = القياس)
+	Enter dimension value or [name=expression]	أدخل قيمة البُعد أو [name=expression]
+	Enter dimension variable name to override	أدخل اسم متغير البُعد للتجاوز
+	Hide All Dynamic Dimensions	إخفاء كل الأبعاد الديناميكية
+	List Dimension Styles	سرد أنماط الأبعاد
+	Quick Dimension	أبعاد سريعة
+	Reassociate Dimensions	إعادة ارتباط الأبعاد
+	Rename Dimension Style	إعادة تسمية نمط الأبعاد
+	Select a dimension constraint type	حدد نوع قيد البُعد
+	Select a text, mtext, attribute definition or dimension.	حدد نصًا أو نصًا متعدد الأسطر أو تعريف سمة أو بُعدًا.
+	Select object to dimension	حدد كائنًا لوضع بُعد له
+	Set Current Dimension Style	تعيين نمط الأبعاد الحالي
+	Show All Dynamic Dimensions	إظهار كل الأبعاد الديناميكية
+	Specify angle of dimension line	حدد زاوية خط البُعد
+	Specify angle of dimension text	حدد زاوية نص البُعد
+	Specify arc length dimension location	حدد موضع بُعد طول القوس
+	Specify dimension arc line location	حدد موضع قوس خط البُعد
+	Specify dimension line location	حدد موضع خط البُعد
+	Clip Viewport	اقتطاع منفذ العرض
+	Freeze/Thaw in the current viewport	تجميد/إذابة في منفذ العرض الحالي
+	Layer Properties Manager — current viewport	مدير خصائص الطبقات — منفذ العرض الحالي
+	Lock viewport	تأمين منفذ العرض
+	Model Space (in viewport)	حيز النموذج (في منفذ العرض)
+	Remove the viewport override	إزالة تجاوز منفذ العرض
+	Set Current Viewport	تعيين منفذ العرض الحالي
+	Specify corner of viewport	حدد زاوية منفذ العرض
+	Switch between model space in a viewport and paper space	التبديل بين حيز النموذج في منفذ العرض وحيز الورقة
+	Unlock viewport	إلغاء تأمين منفذ العرض
+	Viewport is locked	منفذ العرض مؤمَّن
+	Viewport Layer Freeze	تجميد طبقة منفذ العرض
+	Viewport Properties	خصائص منفذ العرض
+	Viewport scale	مقياس منفذ العرض
+	Viewport {id}	منفذ العرض {id}
+	Viewports	منافذ العرض
+	VP Color	لون منفذ العرض
+	VP Freeze	تجميد منفذ العرض
+	An array that would create more objects than this is refused.	تُرفض المصفوفة التي تنشئ كائنات أكثر من هذا.
+	Array	مصفوفة
+	Path Array	مصفوفة مسار
+	Polar Array	مصفوفة قطبية
+	Rectangular Array	مصفوفة مستطيلة
+	Paper Space	حيز الورقة
+	Change Space	تغيير الحيز
+	Revolve	تشكيل بالدوران (Revolve)
+	Torus	طارة
+	Break	فصل
+	Specify helix height or	حدد ارتفاع الحلزون أو
+	Region/Mass Properties	خصائص المنطقة/الكتلة
+	Select closed objects (regions, closed polylines, circles).	حدد كائنات مغلقة (مناطق أو متعددات خطوط مغلقة أو دوائر).
+	Standard	قياسي
+	Style: Standard	النمط: قياسي
+	Imperial (inches)	إمبراطوري (بوصة)
+	Purge	تطهير
+	Open Xref	فتح مرجع خارجي
+	Reset keeps the interface language.	تُبقي إعادة التعيين على لغة الواجهة.
+	Concentric	متحد المركز
+	Parallel	توازٍ
+	Perpendicular	تعامد

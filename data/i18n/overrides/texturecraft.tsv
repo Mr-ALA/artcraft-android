@@ -1,0 +1,62 @@
+# Arabic i18n overrides for upstream craft-i18n/texturecraft.tsv
+# Format: <ctx>\t<key>\t<clean_ar> (UTF-8, no BOM, no RLI/PDI)
+	Orthographic	متعامد (Orthographic)
+	Project Mesh (LP)	مجسم المشروع (LP)
+	Luminosity	النصوع (Luminosity)
+	sheen	بريق مخملي
+	Sheen color	لون البريق المخملي
+	sheen color	لون البريق المخملي
+	Sheen color × weight	لون البريق المخملي × الوزن
+	sheen rough	خشونة البريق المخملي
+	Sheen roughness	خشونة البريق المخملي
+	Sheen weight	وزن البريق المخملي
+	spec	انعكاس مرآوي
+	Specular	انعكاس مرآوي (Specular)
+	specular	انعكاس مرآوي
+	Specular level	مستوى الانعكاس المرآوي
+	Optional channels add a clear coat (Coat weight, Coat roughness, Coat normal), sheen (Sheen weight, color, roughness), anisotropy (Anisotropy level, angle), subsurface scattering (Scattering weight) and transmission (Transmission).	تضيف القنوات الاختيارية طبقة طلاء شفافة (وزن الطلاء، خشونة الطلاء، ناظم الطلاء)، وبريقًا مخمليًا (وزن البريق المخملي، لونه، خشونته)، وتباين الخواص (مستوى تباين الخواص، زاويته)، وتشتتًا تحت السطح (وزن التشتت)، ونفاذية (النفاذية).
+	Base color is the diffuse color, Specular the F0 color and Glossiness 1 - roughness (add these channels in the texture set settings).	اللون الأساسي هو اللون المنتشر، والانعكاس المرآوي هو لون F0، والصقل هو 1 - الخشونة (أضف هذه القنوات في إعدادات مجموعة الخامات).
+	gloss	صقل
+	Glossiness	الصقل (Glossiness)
+	Glossiness from roughness	الصقل من الخشونة
+	Roughness from glossiness	الخشونة من الصقل
+	TextureCraft PBR - Specular Glossiness	TextureCraft PBR - الانعكاس المرآوي والصقل
+	Hard light	ضوء حاد (Hard Light)
+	Vivid light	ضوء زاهٍ (Vivid Light)
+	History	سجل التعديلات
+	Log	سجل الأحداث
+	The image's alpha cuts the decal's shape; faces turned away and surfaces beyond its depth stay clear.	تقطع ألفا الصورة شكل الملصق؛ وتبقى الوجوه المتجهة بعيدًا والأسطح التي تتجاوز عمقها خالية (غير متأثرة).
+	Ambient	الضوء المحيطي
+	aniso	تباين الخواص
+	aniso angle	زاوية تباين الخواص
+	Screen	تفتيح ضوئي (Screen)
+	Hit-test	اختبار التقاطع
+	Mesh Map Bakers	أدوات خبز خرائط المجسم
+	The bake worker stopped	توقفت عملية الخبز
+	The eraser removes paint from the enabled channels.	تزيل الممحاة الطلاء من القنوات المفعَّلة.
+	Face Normals Based	استنادًا إلى نواظم الأوجه
+	Generate from Normal Map	إنشاء من خريطة النواظم
+	Mesh Normals Based	استنادًا إلى نواظم المجسم
+	Bake an ID map (F8) to pick colors from the mesh.	اخبز خريطة المعرّفات ID (F8) لالتقاط الألوان من المجسم.
+	Enable Seams	تفعيل الفواصل
+	Seams Intensity	شدة الفواصل
+	Works in texture space, like the blur: it does not cross UV seams.	يعمل في فضاء الخامات، مثل التمويه: لا يعبر فواصل UV.
+	Normalization	تطبيع (Normalization)
+	Normalization Scale	مقياس التطبيع
+	Import material...	استيراد مادة...
+	MaterialCraft material	مادة MaterialCraft
+	What the 3D view shows while the bake runs: the newest finished map, one finished map, or the material. Maps not baked yet show a neutral value.	ما يعرضه العرض ثلاثي الأبعاد أثناء الخبز: أحدث خريطة مكتملة، أو أي خريطة مكتملة تختارها، أو المادة. الخرائط التي لم تُخبز بعد تعرض قيمة محايدة.
+	Remove Skew Correction	إزالة تصحيح الميل
+	Remove skew correction	إزالة تصحيح الميل
+	Skew Correction	تصحيح الميل
+	Skew Correction Method	طريقة تصحيح الميل
+	Relative to the bounding box diagonal.	نسبة إلى قطر صندوق الإحاطة.
+	High Poly Mesh Suffix	لاحقة المجسم عالي التفاصيل
+	High poly: {name}	عالي التفاصيل: {name}
+	Low Poly Mesh Suffix	لاحقة المجسم منخفض التفاصيل
+	Use Low Poly Mesh as High Poly Mesh	استخدام المجسم منخفض التفاصيل كمجسم عالي التفاصيل
+	Saving uses the other cores and at most this share of the free RAM. At least one core always works.	يستخدم الحفظ الأنوية الأخرى وحدًا أقصى بهذه النسبة من الذاكرة الحرة. تعمل نواة واحدة على الأقل دائمًا.
+	Textures packaged; for USD tools and AR Quick Look	الخامات مضمّنة في الحزمة؛ لأدوات USD وميزة المعاينة السريعة للواقع المعزز
+	Subsampling 2x2	أخذ عينات فرعية 2×2
+	Subsampling 4x4	أخذ عينات فرعية 4×4
+	Subsampling 8x8	أخذ عينات فرعية 8×8

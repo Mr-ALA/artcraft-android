@@ -1,0 +1,84 @@
+# Arabic (ar) audit overrides for upstream craft-i18n effectcraft.tsv
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> clean Arabic override
+
+	Ball Grid	شبكة الكرات
+	Bubbles	فقاعات
+	Channel Offset	إزاحة القنوات
+	Color Neutralizer	معادل الألوان
+	Convolution Kernel	نواة الالتفاف
+	Directional Smear	تلطيخ اتجاهي
+	Dual Split Warp	التواء انقسامي مزدوج
+	Flexible Bend	ثني مرن
+	Lens Distortion	تشوه العدسة
+	Liquid Particles	جزيئات سائلة
+	Multi-Tone Tint	تلوين متعدد الدرجات
+	Organic Displacement	إزاحة عضوية
+	Particle Emitter 3D	باعث الجزيئات ثلاثي الأبعاد
+	Pixel Scatter	تبعثر البكسلات
+	Pixel Shatter	تحطيم البكسلات
+	Pulsed Ripple	تموج نابض
+	Rainfall	هطول المطر
+	Scaled Tiles	بلاطات محجّمة
+	Slant	إمالة
+	Snowfall	هطول الثلج
+	Split Warp	التواء انقسامي
+	Starfield	حقل النجوم
+	Surface Fibers	ألياف السطح
+	Tile Grid	شبكة البلاطات
+	Two-Point Bend	ثني بنقطتين
+	Water Ripples	تموجات الماء
+	Light Sweep	مسح ضوئي
+	Remove Color Matting	إزالة هالة اللون
+	Twirl (Legacy)	برم (قديم)
+	VR Rotate Sphere	تدوير الكرة VR
+	Block Dissolve	تلاشي بالكتل
+	Stop {} at {}°	نقطة التوقف {} عند {}°
+	Adjust Exposure (stops)	ضبط التعريض (وقفات ضوئية)
+	Parent pick whip: drag onto a layer	أداة ربط التبعية: اسحب إلى طبقة
+	Expression pick whip: drag onto a property	أداة ربط التعبير: اسحب إلى خاصية
+	Property pick whip: drag onto a property	أداة ربط الخصائص: اسحب إلى خاصية
+	Undocked Panels	اللوحات غير المُرساة
+	Keyframe Interpolation...	استيفاء الإطار المفتاحي...
+	Mask Interpolation	استيفاء الأقنعة
+	Spatial Interpolation:	الاستيفاء المكاني:
+	Temporal Interpolation:	الاستيفاء الزمني:
+	4-Color Gradient	تدرج رباعي الألوان
+	Color Grading	تدريج الألوان
+	Matte with Layer Above	تقنيع بالطبقة الأعلى
+	Matte with Layer Below	تقنيع بالطبقة الأدنى
+	Waveform	شكل الموجة
+	Write-on	الكتابة التدريجية
+	Basic 3D	ثلاثي الأبعاد الأساسي
+	Warp Stabilizer	مثبت التشوه
+	Seconds	ثوانٍ
+	Vignette	تظليل الحواف
+	Easy Ease	تخفيف سلس
+	Footage	مادة مصورة
+	Snapshot	لقطة معاينة
+	Switches	مفاتيح التبديل
+	Line Sweep	مسح بالخطوط
+	Smoother	مُنعّم الحركة
+	Create Nulls From Paths	إنشاء كائنات فارغة من المسارات
+	Create Orbit Null	إنشاء كائن مداري فارغ
+	Null Controllers for Path Points	متحكمات فارغة لنقاط المسار
+	Null Controllers for Positional Points	متحكمات فارغة لنقاط الموضع
+	Null Object	كائن فارغ
+	Null Tracing Along Path	كائن فارغ يتتبع المسار
+	Nulls Following Path Points	كائنات فارغة تتبع نقاط المسار
+	Color Key	تفريغ اللون
+	Linear Color Key	تفريغ اللون الخطي
+	Key Cleaner	منظف تفريغ اللون
+	Luma Key	تفريغ النصوع
+	Screen Key	تفريغ الشاشة
+	Render	تصيير
+	Channel Blur	تمويه القناة
+	Compound Blur	تمويه مركب
+	Directional Blur	تمويه الاتجاه
+	{} hours ago	قبل {} ساعات
+	{} minutes ago	قبل {} دقائق
+	Click to show the active composition here	انقر لإظهار التركيب النشط هنا
+	Click, then click in the Composition panel	انقر، ثم انقر في لوحة التركيب
+	Eyedropper: click, then click in the Composition panel	القطارة: انقر، ثم انقر في لوحة التركيب
+	Reveal Composition in Project	إظهار التركيب في المشروع
+	Use the sRGB curve (ignore Gamma)	استخدام منحنى sRGB (تجاهل غاما)
+	Working gamma	غاما العمل

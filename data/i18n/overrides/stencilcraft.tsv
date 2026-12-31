@@ -1,0 +1,25 @@
+# Arabic i18n overrides for upstream craft-i18n/stencilcraft.tsv
+# Format: <ctx>\t<key>\t<clean_ar> (UTF-8, no BOM, no RLI/PDI)
+	Release	فك
+	Release Compound Path	فك المسار المركب
+	Release Guides	فك خطوط الإرشاد
+	Outline Stroke	تحويل الحد إلى مسار
+	Create Outlines	تحويل إلى مسارات (Outlines)
+	Reset with Warp…	إعادة تعيين مع التشويه (Warp)…
+	Shear…	إمالة…
+	Concentric	متحد المركز
+	Registration Marks	علامات التطابق اللوني
+	Bevel	شطف
+	Guides	خطوط الإرشاد
+	Snap to Grid	التقاط إلى الشبكة
+	Crop Image	اقتصاص الصورة
+	Make with Mesh…	إنشاء بشبكة تشويه (Mesh)…
+	Contour	الخط الكنتوري
+	Flag	عَلَم
+	Same	المتشابهة
+	Minus Back	طرح الشكل الخلفي
+	Minus Front	طرح الشكل الأمامي
+	Stray Points	نقاط منفردة
+	Title Case	حالة أحرف العنوان
+	Sentence case	حالة أحرف الجملة
+	Bleed	تجاوز الهوامش (Bleed)

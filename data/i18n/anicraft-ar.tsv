@@ -77,8 +77,8 @@
 	All visible layers	⁧جميع الطبقات المرئية⁩
 	An image under the drawing, locked and faded, shown for the whole shot	⁧صورة تحت الرسم، مقفلة وباهتة، تظهر طوال اللقطة⁩
 	and	⁧و⁩
-	Angle jitter	⁧اضطراب الزاوية⁩
-	Animated GIF	⁧GIF المتحركة⁩
+	Angle jitter	⁧تذبذب الزاوية⁩
+	Animated GIF	⁧GIF متحرك⁩
 	Animated GIF…	⁧GIF متحرك…⁩
 	Animated PNG	⁧PNG متحرك⁩
 	Animated PNG…	⁧PNG متحرك…⁩
@@ -117,7 +117,7 @@
 	Brush duplicated	⁧تم تكرار الفرشاة⁩
 	Brush files	⁧ملفات الفرش⁩
 	Brush imported	⁧تم استيراد الفرشاة⁩
-	Brush opacity	⁧تعتيم الفرشاة⁩
+	Brush opacity	⁧عتامة الفرشاة⁩
 	Brush pen	⁧قلم فرشاة⁩
 	Brush preset	⁧إعداد مسبق للفرشاة⁩
 	Brush preset: {name}	⁧إعداد مسبق للفرشاة: {name}⁩
@@ -133,8 +133,8 @@
 	By frames	⁧حسب الإطارات⁩
 	Camera	⁧كاميرا⁩
 	Cancel Distort	⁧إلغاء التشويه⁩
-	Canvas Size	⁧حجم اللوحة⁩
-	Canvas Size…	⁧حجم مساحة الرسم…⁩
+	Canvas Size	⁧حجم لوحة الرسم⁩
+	Canvas Size…	⁧حجم لوحة الرسم…⁩
 	Canvas weave	⁧نسيج لوحة الرسم⁩
 	Canvas zoom	⁧تكبير لوحة الرسم⁩
 	Canvas: {layer}, frame {frame}	⁧لوحة الرسم: {layer}، الإطار {frame}⁩
@@ -169,11 +169,11 @@
 	Click the canvas to place text; Enter places it at the keyboard pen	⁧انقر على لوحة الرسم لوضع النص؛ Enter يضعه عند قلم لوحة المفاتيح⁩
 	Click to place points; Enter or double-click finishes	⁧انقر لوضع النقاط؛ Enter أو النقر المزدوج للإنهاء⁩
 	Click to zoom in, Alt+click to zoom out, drag left or right to zoom smoothly	⁧انقر للتكبير، وAlt+نقر للتصغير، واسحب يسارًا أو يمينًا للتكبير بسلاسة⁩
-	Clip to Layer Below	⁧اقتصاص بالطبقة السفلية⁩
+	Clip to Layer Below	⁧قص بالطبقة السفلية⁩
 	Clip to the layer below	⁧اقتصاص بالطبقة السفلية⁩
 	Clip volume here	⁧مستوى صوت المقطع هنا⁩
 	Clip {n}: {name}	⁧المقطع {n}: {name}⁩
-	clipped	⁧مقصوص⁩
+	clipped	⁧مقصوص بالطبقة⁩
 	Close gaps	⁧إغلاق الفجوات⁩
 	Close gaps by default	⁧إغلاق الفجوات افتراضيًا⁩
 	Close gaps up to about {n} px	⁧إغلاق الفجوات حتى نحو {n} px⁩
@@ -189,7 +189,7 @@
 	Colour of the drawings after this one	⁧لون الرسومات التالية لهذا الرسم⁩
 	Colour of the drawings before this one	⁧لون الرسومات السابقة لهذا الرسم⁩
 	Colour of {layer}	⁧لون {layer}⁩
-	Colour opacity	⁧تعتيم اللون⁩
+	Colour opacity	⁧عتامة اللون⁩
 	Colour Picker	⁧منتقي الألوان⁩
 	Colour picker	⁧منتقي الألوان⁩
 	Colour pickup	⁧التقاط اللون⁩
@@ -205,7 +205,7 @@
 	Copy / cut / paste frames	⁧نسخ / قص / لصق الإطارات⁩
 	Copy Frames	⁧نسخ الإطارات⁩
 	Copy look from	⁧نسخ المظهر من⁩
-	Copy opacity, blend mode, label colour, folder, peg, depth and effects to this layer	⁧نسخ التعتيم ووضع المزج ولون التسمية والمجلد والوتد والعمق والتأثيرات إلى هذه الطبقة⁩
+	Copy opacity, blend mode, label colour, folder, peg, depth and effects to this layer	⁧نسخ العتامة ووضع المزج ولون التسمية والمجلد والوتد والعمق والتأثيرات إلى هذه الطبقة⁩
 	Copy Pixels	⁧نسخ البكسلات⁩
 	Copy the layer with its drawings, just above it	⁧نسخ الطبقة مع رسوماتها فوقها مباشرة⁩
 	Could not keep the workspace: {error}	⁧تعذّر حفظ مساحة العمل: {error}⁩
@@ -288,7 +288,7 @@
 	Duration	⁧المدة⁩
 	Dynamics	⁧الديناميكيات⁩
 	Dynamics for {target}	⁧ديناميكيات {target}⁩
-	Each drawing on {n}s	⁧كل رسمة على {n}⁩
+	Each drawing on {n}s	⁧كل رسمة لمدة {n} إطارات⁩
 	Ease curve	⁧منحنى الانسيابية⁩
 	Ease for {n} chosen keys	⁧انسيابية لـ {n} مفاتيح مختارة⁩
 	Ease handles: {a}, {b} and {c}, {d}	⁧مقابض الانسيابية: {a}، {b} و{c}، {d}⁩
@@ -307,7 +307,7 @@
 	Empty	⁧فارغ⁩
 	Empty Only	⁧الفارغة فقط⁩
 	Erase Selection	⁧محو التحديد⁩
-	Erasers	⁧الممحاوات⁩
+	Erasers	⁧المماحي⁩
 	Every drawing of the layer	⁧كل رسمة في الطبقة⁩
 	Every panel back in its first place	⁧إعادة كل لوحة إلى موضعها الأول⁩
 	Every unlocked layer: paint in the old colour takes the new one	⁧كل طبقة غير مقفلة: الطلاء باللون القديم يأخذ اللون الجديد⁩
@@ -367,7 +367,7 @@
 	Flip vertically	⁧قلب عمودي⁩
 	Float	⁧تعويم⁩
 	Flow	⁧التدفق⁩
-	Flow jitter	⁧اضطراب التدفق⁩
+	Flow jitter	⁧تذبذب التدفق⁩
 	Focus Exposure Sheet	⁧التركيز على ورقة التعريض⁩
 	Fold {name}	⁧طي {name}⁩
 	Folder for the exposure sheet and drawings	⁧مجلد ورقة التعريض والرسومات⁩
@@ -421,7 +421,7 @@
 	Grain size	⁧حجم التحبّب⁩
 	Grain strength	⁧شدة التحبّب⁩
 	Grain texture	⁧ملمس التحبّب⁩
-	Grow	⁧تنمو⁩
+	Grow	⁧توسيع⁩
 	Grow Selection	⁧توسيع التحديد⁩
 	Guides on a layer above	⁧أدلة إرشادية على طبقة أعلى⁩
 	Half size	⁧نصف الحجم⁩
@@ -434,7 +434,7 @@
 	Hangs from	⁧يتفرع من⁩
 	Hard edges	⁧حواف حادة⁩
 	Hard eraser	⁧ممحاة صلبة⁩
-	Hard light	⁧ضوء ساطع (Hard Light)⁩
+	Hard light	⁧ضوء حاد⁩
 	Hard mix	⁧مزج حاد⁩
 	Hard pencil	⁧قلم رصاص صلب⁩
 	Hard smudge	⁧تلطيخ حاد⁩
@@ -447,7 +447,7 @@
 	Hex	Hex
 	Hide Layer	⁧إخفاء الطبقة⁩
 	Hide the previous step	⁧إخفاء الخطوة السابقة⁩
-	Hold	⁧تثبيت (Hold)⁩
+	Hold	⁧تثبيت⁩
 	hold	⁧تثبيت⁩
 	Hold each for	⁧تثبيت كل منها لمدة⁩
 	Hold each mouth at least	⁧تثبيت كل حركة فم على الأقل⁩
@@ -481,10 +481,10 @@
 	In-between	⁧إطار بيني⁩
 	Inbetween	⁧إطار بيني⁩
 	Inbetweens	⁧الإطارات البينية⁩
-	Include in Onion Skin	⁧تضمين في قشرة البصل⁩
-	Include in onion skin	⁧تضمين في قشرة البصل⁩
+	Include in Onion Skin	⁧تضمين في شفافية الإطارات⁩
+	Include in onion skin	⁧تضمين في شفافية الإطارات⁩
 	Include the paper	⁧تضمين الورقة⁩
-	Include {layer} in onion skin	⁧تضمين {layer} في قشرة البصل⁩
+	Include {layer} in onion skin	⁧تضمين {layer} في شفافية الإطارات⁩
 	Ink & Paint	⁧التحبير والتلوين⁩
 	Ink and paint: the canvas, colour and layers, a short timeline	⁧التحبير والتلوين: لوحة الرسم والألوان والطبقات وخط زمني قصير⁩
 	Ink pen	⁧قلم حبر⁩
@@ -499,7 +499,7 @@
 	Insert Item Linked	⁧إدراج عنصر مرتبط⁩
 	Into	⁧إلى⁩
 	Invert selection	⁧عكس التحديد⁩
-	Jitter	⁧ارتجاف⁩
+	Jitter	⁧تذبذب⁩
 	JPEG Sequence	⁧تسلسل JPEG⁩
 	JPEG Sequence…	⁧تسلسل JPEG…⁩
 	Keep in place	⁧الإبقاء في المكان⁩
@@ -521,10 +521,10 @@
 	Key	⁧مفتاح⁩
 	Key at frame {n}	⁧مفتاح عند الإطار {n}⁩
 	Key clip {n} volume here	⁧تعيين مفتاح لمستوى صوت المقطع {n} هنا⁩
-	Key colour	⁧اللون الأساسي⁩
+	Key colour	⁧لون المفتاح اللوني⁩
 	Key drawings only	⁧الرسومات المفتاحية فقط⁩
 	Key Here	⁧تعيين مفتاح هنا⁩
-	Key opacity here	⁧تعيين مفتاح التعتيم هنا⁩
+	Key opacity here	⁧تعيين مفتاح العتامة هنا⁩
 	Key {name} here	⁧تعيين مفتاح {name} هنا⁩
 	Keyboard pen: move, put down / lift	⁧قلم لوحة المفاتيح: تحريك، وضع / رفع⁩
 	Keyboard shortcuts	⁧اختصارات لوحة المفاتيح⁩
@@ -564,7 +564,7 @@
 	Light or dark theme	⁧سمة فاتحة أو داكنة⁩
 	Light Table	⁧طاولة الإضاءة⁩
 	Light table	⁧طاولة الإضاءة⁩
-	Light table opacity	⁧تعتيم طاولة الإضاءة⁩
+	Light table opacity	⁧عتامة طاولة الإضاءة⁩
 	Light table pins changed	⁧تم تغيير دبابيس طاولة الإضاءة⁩
 	Light wrap	⁧التفاف الإضاءة⁩
 	Linear burn	⁧حرق خطي (Linear Burn)⁩
@@ -592,7 +592,7 @@
 	Marker at frame {n}: {text}	⁧علامة عند الإطار {n}: {text}⁩
 	Marker removed from frame {n}	⁧تمت إزالة العلامة من الإطار {n}⁩
 	Markers	⁧علامات⁩
-	Matte	⁧قناع خفاء⁩
+	Matte	⁧قناع⁩
 	Matte: keep inside	⁧القناع: الإبقاء على الداخل⁩
 	Matte: keep outside	⁧القناع: الإبقاء على الخارج⁩
 	Merge Current Layer Down	⁧دمج الطبقة الحالية للأسفل⁩
@@ -609,7 +609,7 @@
 	Mirror top and bottom	⁧انعكاس أعلى وأسفل⁩
 	Mirror View	⁧عكس العرض⁩
 	Mirror view	⁧عكس العرض⁩
-	More Onion Settings…	⁧المزيد من إعدادات قشرة البصل…⁩
+	More Onion Settings…	⁧المزيد من إعدادات شفافية الإطارات…⁩
 	More than one, with position jitter, makes a spray	⁧أكثر من ضربة واحدة، مع تذبذب الموضع، تصنع رذاذًا⁩
 	Motion blur	⁧ضبابية الحركة⁩
 	Motion path	⁧مسار الحركة⁩
@@ -656,7 +656,7 @@
 	New shot length	⁧طول اللقطة الجديدة⁩
 	New shot width	⁧عرض اللقطة الجديدة⁩
 	New Shot…	⁧لقطة جديدة…⁩
-	New-shot and onion settings apply to shots made from now on.	⁧تُطبّق إعدادات اللقطة الجديدة وقشرة البصل على اللقطات المُنشأة من الآن فصاعداً.⁩
+	New-shot and onion settings apply to shots made from now on.	⁧تُطبّق إعدادات اللقطة الجديدة وشفافية الإطارات على اللقطات المُنشأة من الآن فصاعدًا.⁩
 	Next Drawing	⁧الرسم التالي⁩
 	Next drawing	⁧الرسم التالي⁩
 	Next Frame	⁧الإطار التالي⁩
@@ -720,18 +720,18 @@
 	Once per stroke	⁧مرة واحدة لكل ضربة⁩
 	One colour change for the whole stroke instead of one per dab	⁧تغيير لوني واحد للضربة بأكملها بدلاً من تغيير لكل لمسة⁩
 	One layer per file name	⁧طبقة واحدة لكل اسم ملف⁩
-	Onion opacity	⁧عتامة قشرة البصل⁩
-	Onion opacity, {n} after	⁧عتامة قشرة البصل، {n} بعد⁩
-	Onion opacity, {n} before	⁧عتامة قشرة البصل، {n} قبل⁩
-	Onion Range	⁧نطاق قشرة البصل⁩
-	Onion Skin	⁧قشرة البصل⁩
-	Onion skin	⁧قشرة البصل⁩
-	Onion skin off	⁧إيقاف قشرة البصل⁩
-	Onion skin on	⁧تشغيل قشرة البصل⁩
-	Onion skin on / off	⁧تشغيل / إيقاف قشرة البصل⁩
-	Onion skin on every visible layer	⁧قشرة البصل على كل طبقة مرئية⁩
-	Onion skin reach after	⁧مدى قشرة البصل بعد⁩
-	Onion skin reach before	⁧مدى قشرة البصل قبل⁩
+	Onion opacity	⁧عتامة شفافية الإطارات⁩
+	Onion opacity, {n} after	⁧عتامة شفافية الإطارات، {n} بعد⁩
+	Onion opacity, {n} before	⁧عتامة شفافية الإطارات، {n} قبل⁩
+	Onion Range	⁧نطاق شفافية الإطارات⁩
+	Onion Skin	⁧شفافية الإطارات⁩
+	Onion skin	⁧شفافية الإطارات⁩
+	Onion skin off	⁧إيقاف شفافية الإطارات⁩
+	Onion skin on	⁧تشغيل شفافية الإطارات⁩
+	Onion skin on / off	⁧تشغيل / إيقاف شفافية الإطارات⁩
+	Onion skin on every visible layer	⁧شفافية الإطارات على كل طبقة مرئية⁩
+	Onion skin reach after	⁧مدى شفافية الإطارات بعد⁩
+	Onion skin reach before	⁧مدى شفافية الإطارات قبل⁩
 	Only for files made that way; most are not	⁧فقط للملفات المنشأة بهذه الطريقة؛ معظمها ليس كذلك⁩
 	Only on paint	⁧على الطلاء فقط⁩
 	Opacity here	⁧العتامة هنا⁩
@@ -758,10 +758,10 @@
 	Other consonants	⁧حروف ساكنة أخرى⁩
 	Other values	⁧قيم أخرى⁩
 	Out	⁧خارج⁩
-	Outline	⁧مخطط⁩
+	Outline	⁧حد خارجي⁩
 	Outline and fill	⁧الحد والتعبئة⁩
 	Outline colour	⁧لون الحد⁩
-	Outlines	⁧المخططات التفصيلية⁩
+	Outlines	⁧الحدود الخارجية⁩
 	Outlines only	⁧الحدود فقط⁩
 	Output black	⁧إخراج الأسود⁩
 	Output white	⁧إخراج الأبيض⁩
@@ -809,15 +809,15 @@
 	Pin light	⁧ضوء مثبت (Pin Light)⁩
 	Pin This Frame	⁧تثبيت هذا الإطار⁩
 	Ping-pong	⁧ذهاب وإياب⁩
-	Pivot X	⁧المحور X⁩
-	Pivot Y	⁧المحور Y⁩
+	Pivot X	⁧نقطة الارتكاز X⁩
+	Pivot Y	⁧نقطة الارتكاز Y⁩
 	Place as New Layer	⁧وضع كطبقة جديدة⁩
 	Place as new layer	⁧وضع كطبقة جديدة⁩
 	Place in Cell	⁧وضع في الخلية⁩
 	Place Text	⁧وضع النص⁩
-	Placement	⁧التنسيب⁩
+	Placement	⁧الموضع⁩
 	Play / stop	⁧تشغيل / إيقاف⁩
-	Play Around	⁧العب حولك⁩
+	Play Around	⁧التشغيل حول الإطار⁩
 	Play around this frame	⁧التشغيل حول هذا الإطار⁩
 	Play Selection	⁧تشغيل التحديد⁩
 	Play Sound	⁧تشغيل الصوت⁩
@@ -833,10 +833,10 @@
 	Point {n} out	⁧خروج النقطة {n}⁩
 	Point {n} X	⁧النقطة {n} X⁩
 	Portrait, 30 fps	⁧عمودي، 30 fps⁩
-	Position jitter	⁧اضطراب الموضع⁩
+	Position jitter	⁧تذبذب الموضع⁩
 	Posterise	⁧تدرج لوني محدود⁩
 	Preferences not saved: {error}	⁧لم تُحفظ التفضيلات: {error}⁩
-	Preset name	⁧اسم محدد مسبقًا⁩
+	Preset name	⁧اسم الإعداد المسبق⁩
 	Press a key…	⁧اضغط مفتاحاً…⁩
 	Pressure used when drawing with a mouse	⁧الضغط المستخدم عند الرسم بالفأرة⁩
 	Previous / next frame	⁧الإطار السابق / التالي⁩
@@ -865,11 +865,11 @@
 	Re-time Between Keys	⁧إعادة التوقيت بين المفاتيح⁩
 	Re-time Layer	⁧إعادة توقيت الطبقة⁩
 	Re-time the selected frames (or the whole layer)	⁧إعادة توقيت الإطارات المحددة (أو الطبقة بأكملها)⁩
-	Re-timed on {n}s; no drawing was deleted	⁧تمت إعادة التوقيت كل {n}؛ لم يُحذف أي رسم⁩
+	Re-timed on {n}s; no drawing was deleted	⁧تمت إعادة التوقيت كل {n} إطارات؛ لم يُحذف أي رسم⁩
 	Reach	⁧المدى⁩
-	Recent colour #{hex}	⁧لون حديث #{hex}⁩
+	Recent colour #{hex}	⁧لون أخير #{hex}⁩
 	Recent colours	⁧الألوان الأخيرة⁩
-	Recent shots	⁧اللقطات الحديثة⁩
+	Recent shots	⁧اللقطات الأخيرة⁩
 	Recent shots not saved: {error}	⁧لم تُحفظ اللقطات الحديثة: {error}⁩
 	Recolour Every Drawing of the Layer	⁧إعادة تلوين كل رسم في الطبقة⁩
 	Recolour Layer	⁧إعادة تلوين الطبقة⁩
@@ -974,7 +974,7 @@
 	Scene Settings…	⁧إعدادات المشهد…⁩
 	Search brushes	⁧البحث في الفرش⁩
 	Search commands	⁧البحث في الأوامر⁩
-	Select a range of frames in the exposure sheet first	⁧حدد نطاقاً من الإطارات في جدول التعريض أولاً⁩
+	Select a range of frames in the exposure sheet first	⁧حدد نطاقاً من الإطارات في ورقة التعريض أولاً⁩
 	Select everything that is not selected (Ctrl+Shift+I)	⁧تحديد كل ما هو غير محدد (Ctrl+Shift+I)⁩
 	Select frames	⁧تحديد إطارات⁩
 	Select Layer Above	⁧تحديد الطبقة أعلاه⁩
@@ -1001,7 +1001,7 @@
 	Shift: 15° lines, squares, circles	⁧Shift: خطوط بزاوية 15°، مربعات، دوائر⁩
 	Shortcut changed	⁧تم تغيير الاختصار⁩
 	Shortcut…	⁧اختصار…⁩
-	Shot	⁧طلقة⁩
+	Shot	⁧لقطة⁩
 	Shot colours	⁧ألوان اللقطة⁩
 	Shot length	⁧طول اللقطة⁩
 	Shots you open or save are listed here.	⁧تُدرج هنا اللقطات التي تفتحها أو تحفظها.⁩
@@ -1009,7 +1009,7 @@
 	Show and edit this value	⁧عرض هذه القيمة وتعديلها⁩
 	Show Layer	⁧إظهار الطبقة⁩
 	Show layers labelled	⁧إظهار الطبقات الموسومة⁩
-	Show onion skin	⁧إظهار قشرة البصل⁩
+	Show onion skin	⁧إظهار شفافية الإطارات⁩
 	Show pinned frames	⁧إظهار الإطارات المثبتة⁩
 	Show the camera frame	⁧إظهار إطار الكاميرا⁩
 	Show the next drawing of the layer here	⁧عرض الرسم التالي للطبقة هنا⁩
@@ -1017,23 +1017,23 @@
 	Show the start window when opening with no shot	⁧إظهار نافذة البداية عند الفتح بدون لقطة⁩
 	Show this drawing at the current frame, leaving the frames after it as they are	⁧عرض هذا الرسم في الإطار الحالي، مع ترك الإطارات التالية كما هي⁩
 	Show this layer only where the layer below has paint	⁧إظهار هذه الطبقة فقط حيث تحتوي الطبقة التي تحتها على طلاء⁩
-	Show this layer's onion skin (when it is the current layer, or with onion skin on every layer)	⁧إظهار قشرة البصل لهذه الطبقة (عندما تكون الطبقة الحالية، أو مع قشرة البصل على كل طبقة)⁩
+	Show this layer's onion skin (when it is the current layer, or with onion skin on every layer)	⁧إظهار شفافية الإطارات لهذه الطبقة (عندما تكون الطبقة الحالية، أو عند تفعيلها على كل طبقة)⁩
 	Show this window at start	⁧إظهار هذه النافذة عند البدء⁩
 	Show {category} brushes	⁧إظهار فرش {category}⁩
 	Show {layer}	⁧إظهار {layer}⁩
 	Show {name} here	⁧إظهار {name} هنا⁩
 	Shows the item's own drawings: drawing on one changes every linked use	⁧يعرض رسومات العنصر الخاصة: الرسم على أحدها يغيّر كل استخدام مرتبط⁩
-	Shrink	⁧يتقلص⁩
+	Shrink	⁧تقليص⁩
 	Shrink Selection	⁧تقليص التحديد⁩
 	Silence below	⁧الصمت أدنى من⁩
 	Similar pixels	⁧وحدات بكسل متشابهة⁩
-	Size jitter	⁧اضطراب الحجم⁩
+	Size jitter	⁧تذبذب الحجم⁩
 	Size preset	⁧إعداد مسبق للحجم⁩
 	Skew along x, degrees	⁧إمالة على محور x، بالدرجات⁩
 	Skew along y, degrees	⁧إمالة على محور y، بالدرجات⁩
 	Slow at both ends	⁧بطء عند الطرفين⁩
-	Slow end (1s to 3s)	⁧نهاية بطيئة (من 1s إلى 3s)⁩
-	Slow start (3s to 1s)	⁧بداية بطيئة (من 3s إلى 1s)⁩
+	Slow end (1s to 3s)	⁧نهاية بطيئة (من كل إطار إلى كل 3 إطارات)⁩
+	Slow start (3s to 1s)	⁧بداية بطيئة (من كل 3 إطارات إلى كل إطار)⁩
 	Smaller / bigger brush	⁧تصغير / تكبير الفرشاة⁩
 	Smaller brush	⁧تصغير الفرشاة⁩
 	Smallest size	⁧أصغر حجم⁩
@@ -1044,11 +1044,11 @@
 	Smudge	⁧تلطيخ⁩
 	Smudges	⁧التلطيخ⁩
 	Snap strokes to grid lines	⁧محاذاة الضربات إلى خطوط الشبكة⁩
-	Snap to grid	⁧التقط على الشبكة⁩
+	Snap to grid	⁧المحاذاة للشبكة⁩
 	Soft airbrush	⁧بخاخ هوائي ناعم⁩
 	Soft blur	⁧تمويه ناعم⁩
 	Soft eraser	⁧ممحاة ناعمة⁩
-	Soft light	⁧فاتح ناعم⁩
+	Soft light	⁧ضوء ناعم⁩
 	Soft mask	⁧قناع ناعم⁩
 	Soft pencil	⁧قلم رصاص ناعم⁩
 	Soft smudge	⁧تلطيخ ناعم⁩
@@ -1062,7 +1062,7 @@
 	Speckle	⁧تبقيع⁩
 	Split clip {n} here	⁧تقسيم المقطع {n} هنا⁩
 	Split opposite	⁧تقسيم معاكس⁩
-	Spray	⁧رش (Spray)⁩
+	Spray	⁧رش⁩
 	Spread under lines	⁧تمدد تحت الخطوط⁩
 	Square, 24 fps	⁧مربع، 24 fps⁩
 	Standard definition, 25 fps	⁧دقة قياسية، 25 fps⁩
@@ -1100,7 +1100,7 @@
 	Swatch {name}, #{hex}	⁧عينة اللون {name}، #{hex}⁩
 	Symmetry	⁧التناظر⁩
 	Teeth on lip (F V)	⁧الأسنان على الشفة (F V)⁩
-	Text dropped	⁧تم إسقاط النص⁩
+	Text dropped	⁧تم إلغاء النص⁩
 	Text placed	⁧تم وضع النص⁩
 	Texture	⁧الملمس⁩
 	TGA Sequence	⁧تسلسل TGA⁩
@@ -1135,7 +1135,7 @@
 	This layer hangs from no peg: add one from the tool options	⁧هذه الطبقة غير معلّقة بأي وتد: أضف واحداً من خيارات الأداة⁩
 	This tool has no brush settings	⁧لا تحتوي هذه الأداة على إعدادات فرشاة⁩
 	Three-way	⁧ثلاثي الاتجاه⁩
-	TIFF Sequence	⁧تسلسل تيف⁩
+	TIFF Sequence	⁧تسلسل TIFF⁩
 	TIFF Sequence…	⁧تسلسل TIFF…⁩
 	Tilt	⁧إمالة⁩
 	Time	⁧وقت⁩
@@ -1144,12 +1144,12 @@
 	Timing preset	⁧إعداد التوقيت المسبق⁩
 	Timing: a tall timeline with the timing, peg and camera panels in front	⁧التوقيت: خط زمني طويل مع لوحات التوقيت والوتد والكاميرا في الواجهة⁩
 	Tint	⁧صبغة⁩
-	Tint after	⁧تظليل بعد⁩
-	Tint before	⁧تظليل قبل⁩
-	Tint colour	⁧لون التظليل⁩
-	Tinted	⁧مظلّل⁩
-	Tinted before and after	⁧مظلّل قبل وبعد⁩
-	Tip	⁧تلميح⁩
+	Tint after	⁧تلوين بعد⁩
+	Tint before	⁧تلوين قبل⁩
+	Tint colour	⁧لون الصبغة⁩
+	Tinted	⁧ملوّن⁩
+	Tinted before and after	⁧ملوّن قبل وبعد⁩
+	Tip	⁧رأس الفرشاة⁩
 	Tip angle	⁧زاوية الرأس⁩
 	Tip from Image…	⁧رأس من صورة…⁩
 	Tip shape	⁧شكل الرأس⁩
@@ -1163,7 +1163,7 @@
 	ToonCraft shot	⁧لقطة ToonCraft⁩
 	Top and bottom	⁧الأعلى والأسفل⁩
 	Touching only	⁧المتلامسة فقط⁩
-	Track	⁧تتبع⁩
+	Track	⁧مسار⁩
 	Track {n}	⁧المسار {n}⁩
 	Transform cancelled	⁧تم إلغاء التحويل⁩
 	Transform layer	⁧تحويل الطبقة⁩
@@ -1191,12 +1191,12 @@
 	Use for This Shot	⁧الاستخدام لهذه اللقطة⁩
 	Use for {mouth}	⁧الاستخدام لـ {mouth}⁩
 	Vector lines	⁧خطوط متجهة⁩
-	Vertical Exposure Sheet	⁧جدول التعريض العمودي⁩
+	Vertical Exposure Sheet	⁧ورقة التعريض العمودية⁩
 	Video (MP4, H.264)	⁧فيديو (MP4, H.264)⁩
 	Video (MP4, H.264)…	⁧فيديو (MP4, H.264)…⁩
 	View rotation; click to set it back to 0°	⁧تدوير العرض؛ انقر لإعادته إلى 0°⁩
-	Vignette	⁧تظليل الحواف (Vignette)⁩
-	Vivid light	⁧ضوء ساطع (Vivid Light)⁩
+	Vignette	⁧تظليل الحواف⁩
+	Vivid light	⁧ضوء زاهٍ⁩
 	Volume	⁧مستوى الصوت⁩
 	Watercolour	⁧ألوان مائية⁩
 	Watercolours	⁧ألوان مائية⁩
@@ -1208,14 +1208,14 @@
 	Wet wash	⁧غسل مائي رطب⁩
 	Whole shot (1 to {n})	⁧كامل اللقطة (1 إلى {n})⁩
 	Wide (E)	⁧عريض (E)⁩
-	Wide chalk	⁧طبشور عريض⁩
+	Wide chalk	⁧طباشير عريض⁩
 	Width and height must be more than zero	⁧يجب أن يكون العرض والارتفاع أكبر من الصفر⁩
 	Window puts it back	⁧قائمة «النافذة» تُعيدها⁩
 	Wrote {file}	⁧تمت كتابة {file}⁩
 	X	X
 	x {x}  y {y}	x {x}  y {y}
-	XDTS Exposure Sheet with Drawings	⁧جدول تعريض XDTS مع الرسومات⁩
-	XDTS Exposure Sheet with Drawings…	⁧جدول تعريض XDTS مع الرسومات…⁩
+	XDTS Exposure Sheet with Drawings	⁧ورقة تعريض XDTS مع الرسومات⁩
+	XDTS Exposure Sheet with Drawings…	⁧ورقة تعريض XDTS مع الرسومات…⁩
 	Y	Y
 	Zoom blur	⁧تمويه تكبيري⁩
 	Zoom in / out	⁧تكبير / تصغير⁩
@@ -1240,7 +1240,7 @@
 	{name} curve: {count} keys	⁧منحنى {name}: {count} مفاتيح⁩
 	{name} is a favourite	⁧{name} ضمن المفضلة⁩
 	{name} is no longer a favourite	⁧لم يعد {name} ضمن المفضلة⁩
-	{name}, {category}	{name}, {category}
+	{name}, {category}	⁧{name}، {category}⁩
 	{name}, {category}, favourite	⁧{name}، {category}، مفضلة⁩
 	{n} brushes	⁧{n} فرش⁩
 	{n} frames	⁧{n} إطارات⁩
