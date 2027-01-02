@@ -4810,13 +4810,28 @@ elif app == "prowave":
         fixed.append("crates/prowave-plugin-host/src/sandbox.rs (Android open instead of shm_open)")
     if fix(
         "crates/prowave-plugin-host/src/sandbox.rs",
+        "                libc::close(fd);\n"
         "                libc::shm_unlink(name.as_ptr());\n",
+        "                libc::close(fd);\n"
         "                #[cfg(target_os = \"android\")]\n"
         "                libc::unlink(name.as_ptr());\n"
         "                #[cfg(not(target_os = \"android\"))]\n"
         "                libc::shm_unlink(name.as_ptr());\n",
     ):
-        fixed.append("crates/prowave-plugin-host/src/sandbox.rs (Android unlink name instead of shm_unlink)")
+        fixed.append("crates/prowave-plugin-host/src/sandbox.rs (Android unlink name on ftruncate error)")
+    if fix(
+        "crates/prowave-plugin-host/src/sandbox.rs",
+        "                if create {\n"
+        "                    libc::shm_unlink(name.as_ptr());\n"
+        "                }\n",
+        "                if create {\n"
+        "                    #[cfg(target_os = \"android\")]\n"
+        "                    libc::unlink(name.as_ptr());\n"
+        "                    #[cfg(not(target_os = \"android\"))]\n"
+        "                    libc::shm_unlink(name.as_ptr());\n"
+        "                }\n",
+    ):
+        fixed.append("crates/prowave-plugin-host/src/sandbox.rs (Android unlink name on mmap error)")
     if fix(
         "crates/prowave-plugin-host/src/sandbox.rs",
         "                libc::shm_unlink(self.name.as_ptr());\n",
