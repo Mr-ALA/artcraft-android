@@ -4781,6 +4781,51 @@ elif app == "prowave":
         "            // Eddy: the loop's repeats, and the handle that drags them out of the region's right\n",
     ):
         fixed.append("crates/prowave-app/src/tracks_area.rs (close Marquee region skip)")
+    # Android Bionic does not expose POSIX shm_open / shm_unlink; use temp_dir() file-backed open/unlink.
+    if fix(
+        "crates/prowave-plugin-host/src/sandbox.rs",
+        "    fn open(name: &str, create: bool) -> Option<Map> {\n"
+        "        let name = CString::new(name).ok()?;\n",
+        "    fn open(name: &str, create: bool) -> Option<Map> {\n"
+        "        #[cfg(target_os = \"android\")]\n"
+        "        let name = CString::new(\n"
+        "            std::env::temp_dir()\n"
+        "                .join(format!(\"prowave-shm-{}\", name.trim_start_matches('/')))\n"
+        "                .to_string_lossy()\n"
+        "                .as_ref(),\n"
+        "        )\n"
+        "        .ok()?;\n"
+        "        #[cfg(not(target_os = \"android\"))]\n"
+        "        let name = CString::new(name).ok()?;\n",
+    ):
+        fixed.append("crates/prowave-plugin-host/src/sandbox.rs (Android temp_dir shm path)")
+    if fix(
+        "crates/prowave-plugin-host/src/sandbox.rs",
+        "            let fd = libc::shm_open(name.as_ptr(), flags, 0o600 as libc::c_uint);\n",
+        "            #[cfg(target_os = \"android\")]\n"
+        "            let fd = libc::open(name.as_ptr(), flags, 0o600 as libc::c_uint);\n"
+        "            #[cfg(not(target_os = \"android\"))]\n"
+        "            let fd = libc::shm_open(name.as_ptr(), flags, 0o600 as libc::c_uint);\n",
+    ):
+        fixed.append("crates/prowave-plugin-host/src/sandbox.rs (Android open instead of shm_open)")
+    if fix(
+        "crates/prowave-plugin-host/src/sandbox.rs",
+        "                libc::shm_unlink(name.as_ptr());\n",
+        "                #[cfg(target_os = \"android\")]\n"
+        "                libc::unlink(name.as_ptr());\n"
+        "                #[cfg(not(target_os = \"android\"))]\n"
+        "                libc::shm_unlink(name.as_ptr());\n",
+    ):
+        fixed.append("crates/prowave-plugin-host/src/sandbox.rs (Android unlink name instead of shm_unlink)")
+    if fix(
+        "crates/prowave-plugin-host/src/sandbox.rs",
+        "                libc::shm_unlink(self.name.as_ptr());\n",
+        "                #[cfg(target_os = \"android\")]\n"
+        "                libc::unlink(self.name.as_ptr());\n"
+        "                #[cfg(not(target_os = \"android\"))]\n"
+        "                libc::shm_unlink(self.name.as_ptr());\n",
+    ):
+        fixed.append("crates/prowave-plugin-host/src/sandbox.rs (Android unlink self.name instead of shm_unlink)")
 
 elif app == "designcraft":
     # Keep the familiar LTR UI layout on Android while Arabic text renders RTL via BiDi shaping.
